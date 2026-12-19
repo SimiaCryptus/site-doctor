@@ -62,4 +62,20 @@ describe("sitedr-wasm parity & site observation tests", () => {
     );
     expect(searchEval.evaluation.allowed).toBe(true);
   });
+
+  it("includes parsed robots and ai_agents in single-page analyzePage results", async () => {
+    const bytes = fs.readFileSync(wasmPath);
+    const bridge = await SitedrWasmBridge.loadFromBytes(bytes);
+    const res = bridge.analyzePage(
+      HEALTHY_REFERENCE_SITE.pages[0],
+      "User-agent: GPTBot\nDisallow: /\n",
+      "# Custom\n\n> Summary\n",
+    );
+    expect(res.robots?.present).toBe(true);
+    expect(res.robots?.raw).toContain("User-agent: GPTBot");
+    expect(res.ai_agents?.llms_txt.present).toBe(true);
+    expect(res.ai_agents?.crawler_matrix.find((c) => c.agent === "GPTBot")?.allowed_root).toBe(
+      false,
+    );
+  });
 });

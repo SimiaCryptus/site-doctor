@@ -344,6 +344,8 @@ export interface PageInspectionResult {
   tls: TlsCertInfo | null;
   redirect_chain: RedirectHop[];
   rendered: RenderedEvidence | null;
+  robots?: RobotsReport | null;
+  ai_agents?: AiAgentsReport | null;
 }
 
 export interface SiteEvidence {

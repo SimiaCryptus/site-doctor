@@ -127,6 +127,11 @@ export const RobotsAiPanel: React.FC<Props> = ({ engine, robots, aiAgents }) => 
               value={rawRobots}
               onChange={(e) => setRawRobots(e.target.value)}
               rows={11}
+              placeholder={
+                robots.present
+                  ? ""
+                  : "No robots.txt found on this site (HTTP 404 or unavailable). Paste or draft rules here to test."
+              }
               className="sd-input w-full p-3 font-mono text-xs"
             />
           </div>

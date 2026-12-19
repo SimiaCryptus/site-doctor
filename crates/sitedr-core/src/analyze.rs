@@ -34,6 +34,13 @@ pub fn analyze_page(
     diagnostics.extend(analyze_http_and_tls(&normalized, &extracted));
 
     let observers = build_observer_views(&normalized, &extracted, &social, robots, llms);
+    let ai_agents = robots.map(|r| {
+        let (mut ai, _) = analyze_ai_agents(&final_url, r, None, None, &extracted.meta_tags);
+        if let Some(l) = llms {
+            ai.llms_txt = l.clone();
+        }
+        ai
+    });
 
     PageInspectionResult {
         schema_version: SCHEMA_VERSION.to_string(),
@@ -47,6 +54,8 @@ pub fn analyze_page(
         tls: normalized.tls,
         redirect_chain: normalized.redirect_chain,
         rendered: normalized.rendered,
+        robots: robots.cloned(),
+        ai_agents,
     }
 }
 

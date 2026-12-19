@@ -206,8 +206,26 @@ class WasmStandaloneClient implements EngineClient {
     if (!resp.ok) {
       throw new Error(`HTTP ${resp.status} fetching ${url}`);
     }
+    const finalUrl = resp.url || url;
     const html = await resp.text();
-    return this.wasm.analyzePage(blankPageEvidence(url, html, resp.status));
+    let robotsTxt: string | undefined;
+    let llmsTxt: string | undefined;
+    try {
+      const origin = new URL(finalUrl).origin;
+      const [robResp, llmsResp] = await Promise.all([
+        fetch(`${origin}/robots.txt`).catch(() => null),
+        fetch(`${origin}/llms.txt`).catch(() => null),
+      ]);
+      if (robResp?.ok) robotsTxt = await robResp.text();
+      if (llmsResp?.ok) llmsTxt = await llmsResp.text();
+    } catch {
+      // Cross-origin robots.txt / llms.txt unavailable in browser mode
+    }
+    return this.wasm.analyzePage(
+      blankPageEvidence(finalUrl, html, resp.status),
+      robotsTxt ?? "",
+      llmsTxt,
+    );
   }
 
   async inspectHtml(

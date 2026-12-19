@@ -29,7 +29,10 @@ export const App: React.FC = () => {
   const [report, setReport] = useState<SiteAuditReport | null>(null);
   const [activePageUrl, setActivePageUrl] = useState<string>("");
   const [activeTab, setActiveTab] = useState<TabId>("previews");
-  const [urlInput, setUrlInput] = useState("https://clinic-demo.example.com/");
+  const [urlInput, setUrlInput] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("url") || "https://clinic-demo.example.com/";
+  });
   const [busyMsg, setBusyMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -55,15 +58,163 @@ export const App: React.FC = () => {
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
+  const syncUrlParam = (params: { url?: string; mode?: "inspect" | "crawl"; sample?: string }) => {
+    const next = new URL(window.location.href);
+    next.searchParams.delete("url");
+    next.searchParams.delete("mode");
+    next.searchParams.delete("sample");
+    if (params.url) {
+      next.searchParams.set("url", params.url);
+      if (params.mode === "crawl") next.searchParams.set("mode", "crawl");
+    } else if (params.sample) {
+      next.searchParams.set("sample", params.sample);
+    }
+    window.history.replaceState(null, "", next.toString());
+  };
+
+  const buildSinglePageReport = (page: PageInspectionResult): SiteAuditReport => {
+    const robots = page.robots ?? {
+      present: false,
+      status: null,
+      raw: "",
+      groups: [],
+      sitemaps: [],
+      byte_size: 0,
+      warnings: [],
+    };
+    const ai_agents = page.ai_agents ?? {
+      crawler_matrix: [],
+      llms_txt: {
+        present: false,
+        url: null,
+        title: null,
+        summary: null,
+        sections: [],
+        links: [],
+        estimated_tokens: 0,
+        llms_full_present: false,
+        llms_full_tokens: null,
+        warnings: [],
+      },
+      ai_meta_signals: [],
+      sensitive_robots_paths: [],
+    };
+    const finding_groups = page.diagnostics.map((d, idx) => ({
+      group_id: `single-${idx}-${d.rule_id}`,
+      rule_id: d.rule_id,
+      domain: d.domain,
+      severity: d.severity,
+      scope: d.scope,
+      maturity: d.maturity,
+      title: d.title,
+      summary: d.message,
+      remediation: d.remediation,
+      affected_count: 1,
+      total_in_scope: 1,
+      template_label: page.extracted.template_label,
+      representative_url: page.final_url,
+      affected_urls: [page.final_url],
+      sample_evidence: d.evidence,
+    }));
+    const countDomain = (dom: string) =>
+      finding_groups.filter(
+        (g) => g.domain === dom && (g.severity === "error" || g.severity === "warning"),
+      ).length;
+
+    return {
+      schema_version: page.schema_version,
+      run_id: `inspect-${Date.now()}`,
+      seed_url: page.final_url,
+      generated_at: new Date().toISOString(),
+      summary: {
+        discovery_issues: countDomain("discovery"),
+        compatibility_issues: countDomain("compatibility"),
+        social_issues: countDomain("social"),
+        search_issues: countDomain("search"),
+        robots_ai_issues: countDomain("robots_ai"),
+        privacy_security_issues: countDomain("privacy_security"),
+        http_tls_issues: countDomain("http_tls"),
+        total_errors: finding_groups.filter((g) => g.severity === "error").length,
+        total_warnings: finding_groups.filter((g) => g.severity === "warning").length,
+        pages_analyzed: 1,
+        rendered_pages: page.rendered ? 1 : 0,
+      },
+      robots,
+      ai_agents,
+      sitemap_diff: {
+        sitemap_url_count: 0,
+        crawled_url_count: 1,
+        in_both_count: 0,
+        orphans_in_sitemap_only: [],
+        linked_missing_from_sitemap: [],
+        dirty_sitemap_urls: [],
+        broken_internal_links: [],
+      },
+      template_clusters: [
+        {
+          template_id: page.extracted.template_id,
+          label: page.extracted.template_label,
+          page_count: 1,
+          representative_urls: [page.final_url],
+          sample_urls: [page.final_url],
+        },
+      ],
+      finding_groups,
+      pages: [page],
+    };
+  };
+
   useEffect(() => {
     let alive = true;
     createEngineClient()
       .then(async (client) => {
         if (!alive) return;
         setEngine(client);
-        const initial = await client.analyzeSiteEvidence(CLINIC_DEMO_SITE);
+
+        const params = new URLSearchParams(window.location.search);
+        const queryUrl = params.get("url")?.trim();
+        const queryMode = params.get("mode");
+        const querySample = params.get("sample");
+
+        if (queryUrl) {
+          setUrlInput(queryUrl);
+          setBusyMsg(
+            queryMode === "crawl" && client.capabilities.unrestrictedCrawl
+              ? `Crawling ${queryUrl}...`
+              : `Inspecting ${queryUrl}...`,
+          );
+          try {
+            if (queryMode === "crawl" && client.capabilities.unrestrictedCrawl) {
+              const res = await client.crawlSite(queryUrl, {
+                maxPages: 40,
+                browser: client.capabilities.browserWorker,
+                onProgress: (m) => alive && setBusyMsg(m),
+              });
+              if (!alive) return;
+              setReport(res);
+              setActivePageUrl(res.pages[0]?.final_url ?? "");
+            } else {
+              const page = await client.inspectUrl(queryUrl, {
+                browser: client.capabilities.browserWorker,
+              });
+              if (!alive) return;
+              const rep = buildSinglePageReport(page);
+              setReport(rep);
+              setActivePageUrl(page.final_url);
+            }
+          } catch (err) {
+            if (alive) setErrorMsg(err instanceof Error ? err.message : String(err));
+          } finally {
+            if (alive) setBusyMsg(null);
+          }
+          return;
+        }
+
+        const sample = querySample === "healthy" ? HEALTHY_REFERENCE_SITE : CLINIC_DEMO_SITE;
+        const initial = await client.analyzeSiteEvidence(sample);
         if (!alive) return;
         setReport(initial);
+        setUrlInput(initial.seed_url);
         setActivePageUrl(initial.pages[0]?.final_url ?? "");
       })
       .catch((err) => {
@@ -87,6 +238,7 @@ export const App: React.FC = () => {
       setReport(res);
       setUrlInput(res.seed_url);
       setActivePageUrl(res.pages[0]?.final_url ?? "");
+      syncUrlParam({ sample: which });
     } catch (e) {
       setErrorMsg(String(e));
     } finally {
@@ -96,11 +248,13 @@ export const App: React.FC = () => {
 
   const handleInspectUrl = async (fullCrawl: boolean) => {
     if (!engine || !urlInput.trim()) return;
+    const targetUrl = urlInput.trim();
     setErrorMsg(null);
-    setBusyMsg(fullCrawl ? `Crawling ${urlInput}...` : `Inspecting ${urlInput}...`);
+    syncUrlParam({ url: targetUrl, mode: fullCrawl ? "crawl" : "inspect" });
+    setBusyMsg(fullCrawl ? `Crawling ${targetUrl}...` : `Inspecting ${targetUrl}...`);
     try {
       if (fullCrawl) {
-        const res = await engine.crawlSite(urlInput.trim(), {
+        const res = await engine.crawlSite(targetUrl, {
           maxPages: 40,
           browser: engine.capabilities.browserWorker,
           onProgress: (m) => setBusyMsg(m),
@@ -108,45 +262,15 @@ export const App: React.FC = () => {
         setReport(res);
         setActivePageUrl(res.pages[0]?.final_url ?? "");
       } else {
-        const page = await engine.inspectUrl(urlInput.trim(), {
+        const page = await engine.inspectUrl(targetUrl, {
           browser: engine.capabilities.browserWorker,
         });
-        // Wrap single page into a minimal report for unified navigation
-        const singleSiteReport = await engine.analyzeSiteEvidence({
-          seed_url: page.final_url,
-          robots_txt: report?.robots.raw ?? null,
-          robots_status: 200,
-          llms_txt: null,
-          llms_full_txt: null,
-          sitemap_urls: [],
-          sitemap_warnings: [],
-          pages: [
-            {
-              url: page.url,
-              final_url: page.final_url,
-              status: page.status,
-              headers: {},
-              redirect_chain: page.redirect_chain,
-              html: customHtml,
-              fetch_duration_ms: 0,
-              depth: 0,
-              image_probes: {},
-              tls: page.tls,
-              rendered: page.rendered,
-            },
-          ],
-          link_statuses: {},
-        });
-        singleSiteReport.pages = [page];
+        const singleSiteReport = buildSinglePageReport(page);
         setReport(singleSiteReport);
         setActivePageUrl(page.final_url);
       }
     } catch (e) {
-      setErrorMsg(
-        e instanceof Error
-          ? e.message
-          : String(e),
-      );
+      setErrorMsg(e instanceof Error ? e.message : String(e));
     } finally {
       setBusyMsg(null);
     }
@@ -381,7 +505,12 @@ export const App: React.FC = () => {
         )}
 
         {activeTab === "robots_ai" && report && engine && (
-          <RobotsAiPanel engine={engine} robots={report.robots} aiAgents={report.ai_agents} />
+          <RobotsAiPanel
+            key={`${report.run_id}:${report.seed_url}`}
+            engine={engine}
+            robots={report.robots}
+            aiAgents={report.ai_agents}
+          />
         )}
 
         {activeTab === "paste_html" && (

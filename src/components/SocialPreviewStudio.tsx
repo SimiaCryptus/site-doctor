@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Check,
@@ -115,6 +115,11 @@ const SocialCard: React.FC<{ card: SocialCardPreview; showSafeZone: boolean }> =
   card,
   showSafeZone,
 }) => {
+  const [imgFailed, setImgFailed] = useState(false);
+  useEffect(() => {
+    setImgFailed(false);
+  }, [card.image_url]);
+
   const isDiscord = card.platform === "Discord";
   const isSlack = card.platform === "Slack";
   const probe = card.image_probe;
@@ -140,21 +145,24 @@ const SocialCard: React.FC<{ card: SocialCardPreview; showSafeZone: boolean }> =
       <div className="relative aspect-[1.91/1] w-full overflow-hidden bg-slate-900/80">
         {card.image_url ? (
           <>
-            <img
-              src={card.image_url}
-              alt={card.title || "Social card preview"}
-              className="h-full w-full object-cover"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = "none";
-              }}
-            />
+            {!imgFailed && (
+              <img
+                key={card.image_url}
+                src={card.image_url}
+                alt={card.title || "Social card preview"}
+                className="h-full w-full object-cover"
+                onError={() => setImgFailed(true)}
+              />
+            )}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-gradient-to-br from-sky-900/30 to-slate-950/40 p-3 text-center">
               <span className="rounded bg-black/55 px-2 py-0.5 text-[11px] text-slate-200 backdrop-blur-sm">
-                {probe?.width && probe?.height
-                  ? `${probe.width}×${probe.height} px · ${
-                      probe.byte_size ? `${(probe.byte_size / 1024).toFixed(0)} KB` : "probed"
-                    }`
-                  : card.image_source || "og:image"}
+                {imgFailed
+                  ? `Image preview blocked or failed (${card.image_url})`
+                  : probe?.width && probe?.height
+                    ? `${probe.width}×${probe.height} px · ${
+                        probe.byte_size ? `${(probe.byte_size / 1024).toFixed(0)} KB` : "probed"
+                      }`
+                    : card.image_source || "og:image"}
               </span>
             </div>
             {showSafeZone && (

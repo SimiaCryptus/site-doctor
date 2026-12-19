@@ -476,6 +476,10 @@ pub struct PageInspectionResult {
     pub tls: Option<TlsCertInfo>,
     pub redirect_chain: Vec<RedirectHop>,
     pub rendered: Option<RenderedEvidence>,
+    #[serde(default)]
+    pub robots: Option<RobotsReport>,
+    #[serde(default)]
+    pub ai_agents: Option<AiAgentsReport>,
 }
 
 /// Complete site-level input bundle for `analyze_site`.

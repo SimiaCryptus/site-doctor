@@ -88,28 +88,30 @@ pub async fn inspect_single_url(
     run_lighthouse: bool,
 ) -> Result<PageInspectionResult> {
     let parsed = Url::parse(url_str)?;
-    let origin = format!(
-        "{}://{}{}",
-        parsed.scheme(),
-        parsed.host_str().ok_or_else(|| anyhow!("missing host"))?,
-        parsed.port().map(|p| format!(":{p}")).unwrap_or_default()
-    );
-
     let client = build_http_client(&default_user_agent(), 20)?;
     let outcome = fetch_with_redirects(&client, url_str, 10).await?;
+    let final_parsed = Url::parse(&outcome.final_url).unwrap_or(parsed);
+    let origin = format!(
+        "{}://{}{}",
+        final_parsed.scheme(),
+        final_parsed.host_str().ok_or_else(|| anyhow!("missing host"))?,
+        final_parsed.port().map(|p| format!(":{p}")).unwrap_or_default()
+    );
     let tls = if outcome.final_url.starts_with("https://") {
         inspect_tls_cert(&outcome.final_url).await.ok()
     } else {
         None
     };
 
-    // Fetch robots.txt & llms.txt best-effort
+    // Fetch robots.txt & llms.txt best-effort from the final origin
     let robots_opt = fetch_text_best_effort(&client, &format!("{origin}/robots.txt")).await;
     let llms_opt = fetch_text_best_effort(&client, &format!("{origin}/llms.txt")).await;
 
-    let robots_report = robots_opt
-        .as_ref()
-        .map(|(st, body)| parse_robots_txt(body, Some(*st)));
+    let robots_report = match &robots_opt {
+        Some((st, body)) if (200..300).contains(st) => parse_robots_txt(body, Some(*st)),
+        Some((st, _)) => parse_robots_txt("", Some(*st)),
+        None => parse_robots_txt("", None),
+    };
     let llms_report = llms_opt
         .as_ref()
         .filter(|(st, _)| (200..300).contains(st))
@@ -159,7 +161,7 @@ pub async fn inspect_single_url(
 
     Ok(analyze_page(
         &page_ev,
-        robots_report.as_ref(),
+        Some(&robots_report),
         llms_report.as_ref(),
     ))
 }
