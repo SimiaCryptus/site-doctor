@@ -35,6 +35,8 @@ pub struct CrawlConfig {
     pub enable_browser_worker: bool,
     #[serde(default)]
     pub run_lighthouse: bool,
+    #[serde(default = "default_max_query_variants")]
+    pub max_query_variants: usize,
 }
 
 fn default_max_pages() -> usize {
@@ -52,6 +54,9 @@ fn default_user_agent() -> String {
 fn default_respect_robots() -> bool {
     true
 }
+fn default_max_query_variants() -> usize {
+    5
+}
 
 impl Default for CrawlConfig {
     fn default() -> Self {
@@ -64,6 +69,7 @@ impl Default for CrawlConfig {
             respect_robots: default_respect_robots(),
             enable_browser_worker: false,
             run_lighthouse: false,
+            max_query_variants: default_max_query_variants(),
         }
     }
 }
@@ -274,6 +280,7 @@ pub async fn crawl_and_audit_site(
     // 4. Polite BFS crawl (seed + internal links)
     let mut queue: VecDeque<(String, usize)> = VecDeque::new();
     let mut visited: HashSet<String> = HashSet::new();
+    let mut query_variants_by_base: BTreeMap<String, HashSet<String>> = BTreeMap::new();
     queue.push_back((config.seed_url.clone(), 0));
     visited.insert(normalize_visit_key(&config.seed_url));
 
@@ -306,15 +313,32 @@ pub async fn crawl_and_audit_site(
         link_statuses.insert(url.clone(), outcome.status);
         link_statuses.insert(outcome.final_url.clone(), outcome.status);
 
+        // Treat non-HTML responses (e.g. text/markdown, text/plain, application/json, images) as assets, not pages
+        if !is_html_response(&outcome.headers, outcome.status) && depth > 0 {
+            continue;
+        }
+
         let extracted = extract_html(&outcome.final_url, &outcome.body);
 
-        // Enqueue discovered internal links
+        // Enqueue discovered internal HTML links (skipping asset extensions & capping query variants per base path)
         if depth < config.max_depth && outcome.status < 400 {
             for link in &extracted.links {
                 if link.is_internal {
                     if let Some(target) = &link.resolved_url {
                         if let Ok(tu) = Url::parse(target) {
-                            if tu.host_str() == Some(seed_host.as_str()) {
+                            if tu.host_str() == Some(seed_host.as_str())
+                                && !is_non_html_asset_path(tu.path())
+                            {
+                                if let Some(q) = tu.query() {
+                                    if !q.is_empty() {
+                                        let base = base_path_key(&tu);
+                                        let seen_q = query_variants_by_base.entry(base).or_default();
+                                        if !seen_q.contains(q) && seen_q.len() >= config.max_query_variants {
+                                            continue;
+                                        }
+                                        seen_q.insert(q.to_string());
+                                    }
+                                }
                                 let key = normalize_visit_key(target);
                                 if visited.insert(key) {
                                     queue.push_back((target.clone(), depth + 1));
@@ -488,4 +512,102 @@ async fn fetch_sitemap_text(client: &Client, url: &str) -> Option<(u16, String)>
 
 fn normalize_visit_key(url: &str) -> String {
     url.trim().trim_end_matches('/').to_string()
+}
+
+fn base_path_key(u: &Url) -> String {
+    format!(
+        "{}://{}{}",
+        u.scheme(),
+        u.host_str().unwrap_or(""),
+        u.path().trim_end_matches('/')
+    )
+}
+
+fn is_non_html_asset_path(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    let Some(ext) = lower.rsplit('.').next() else {
+        return false;
+    };
+    if !lower.contains('.') || ext.contains('/') {
+        return false;
+    }
+    matches!(
+        ext,
+        "md" | "markdown"
+            | "mdx"
+            | "txt"
+            | "rst"
+            | "tex"
+            | "bib"
+            | "log"
+            | "json"
+            | "xml"
+            | "rss"
+            | "atom"
+            | "yaml"
+            | "yml"
+            | "toml"
+            | "csv"
+            | "tsv"
+            | "png"
+            | "jpg"
+            | "jpeg"
+            | "gif"
+            | "webp"
+            | "avif"
+            | "svg"
+            | "ico"
+            | "bmp"
+            | "tiff"
+            | "pdf"
+            | "zip"
+            | "gz"
+            | "tar"
+            | "tgz"
+            | "7z"
+            | "rar"
+            | "mp3"
+            | "wav"
+            | "ogg"
+            | "flac"
+            | "mp4"
+            | "webm"
+            | "mov"
+            | "avi"
+            | "mkv"
+            | "woff"
+            | "woff2"
+            | "ttf"
+            | "otf"
+            | "eot"
+            | "css"
+            | "js"
+            | "mjs"
+            | "cjs"
+            | "map"
+            | "wasm"
+            | "webmanifest"
+            | "tartlet"
+            | "ecdc"
+            | "bpe"
+            | "stl"
+            | "obj"
+            | "glb"
+            | "gltf"
+    )
+}
+
+fn is_html_response(headers: &BTreeMap<String, Vec<String>>, status: u16) -> bool {
+    if status >= 400 {
+        return true;
+    }
+    for (k, vals) in headers {
+        if k.eq_ignore_ascii_case("content-type") {
+            return vals.iter().any(|v| {
+                let ct = v.to_ascii_lowercase();
+                ct.contains("text/html") || ct.contains("application/xhtml")
+            });
+        }
+    }
+    true
 }

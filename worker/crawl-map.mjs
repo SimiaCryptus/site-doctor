@@ -20,6 +20,9 @@ import { createRequire } from 'node:module';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { renderCrawlHtmlReport } from './crawl-report-html.mjs';
+import { createIconProber } from './icon-probe.mjs';
+
+const iconProber = createIconProber();
 
 const execFileAsync = promisify(execFile);
 const require = createRequire(import.meta.url);
@@ -42,7 +45,7 @@ const c = {
 };
 
 const NON_HTML_EXT_RE =
-  /\.(?:png|jpe?g|gif|webp|avif|svg|ico|bmp|tiff|pdf|zip|gz|tar|tgz|7z|rar|mp3|wav|ogg|flac|mp4|webm|mov|avi|mkv|woff2?|ttf|otf|eot|css|js|mjs|cjs|map|json|xml|rss|atom|txt|csv|tsv|wasm|bin|exe|dmg|apk|deb|rpm|webmanifest|tartlet)$/i;
+  /\.(?:md|markdown|mdx|rst|tex|bib|log|yaml|yml|toml|png|jpe?g|gif|webp|avif|svg|ico|bmp|tiff|pdf|zip|gz|tar|tgz|7z|rar|mp3|wav|ogg|flac|mp4|webm|mov|avi|mkv|woff2?|ttf|otf|eot|css|js|mjs|cjs|map|json|xml|rss|atom|txt|csv|tsv|wasm|bin|exe|dmg|apk|deb|rpm|webmanifest|tartlet|ecdc|bpe|stl|obj|glb|gltf|py|rs|ts|tsx|jsx|sh|sql)$/i;
 
 function printHelp() {
   console.log(`
@@ -63,6 +66,7 @@ Options:
   --sitedr <path>             Path to sitedr binary
   --max-pages <n>             Max pages per site (default: 120)
   --max-depth <n>             Max BFS crawl depth per site (default: 4)
+  --max-query-variants <n>    Max distinct query-string variants per base path (default: 5)
   --max-orphans <n>           Max sitemap-only / JS-only extra pages per site (default: 40)
   --site-concurrency <n>      Concurrent sitedr site audits (default: 3)
   --pw-concurrency <n>        Concurrent Playwright page loads (default: 4)
@@ -89,6 +93,7 @@ function parseArgs(argv) {
     sitedrBin: process.env.SITEDR_BIN || DEFAULT_SITEDR_BIN,
     maxPages: 120,
     maxDepth: 4,
+    maxQueryVariants: 5,
     maxOrphans: 40,
     siteConcurrency: 3,
     pwConcurrency: 4,
@@ -151,6 +156,12 @@ function parseArgs(argv) {
     } else if (a.startsWith('--max-depth=')) {
       const v = Number.parseInt(a.slice('--max-depth='.length), 10);
       opts.maxDepth = Number.isNaN(v) ? 4 : Math.max(0, v);
+    } else if (a === '--max-query-variants' && args[i + 1]) {
+      const v = Number.parseInt(args[++i], 10);
+      opts.maxQueryVariants = Number.isNaN(v) ? 5 : Math.max(0, v);
+    } else if (a.startsWith('--max-query-variants=')) {
+      const v = Number.parseInt(a.slice('--max-query-variants='.length), 10);
+      opts.maxQueryVariants = Number.isNaN(v) ? 5 : Math.max(0, v);
     } else if (a === '--max-orphans' && args[i + 1]) {
       const v = Number.parseInt(args[++i], 10);
       opts.maxOrphans = Number.isNaN(v) ? 40 : Math.max(0, v);
@@ -425,7 +436,35 @@ async function mapPool(items, concurrency, worker) {
   return results;
 }
 
-async function runSitedrAudit(sitedrBin, seedUrl, { maxPages, maxDepth }) {
+function isHtmlContentType(ct) {
+  if (!ct) return true;
+  const lower = String(ct).toLowerCase();
+  return lower.includes('text/html') || lower.includes('application/xhtml');
+}
+
+function createQueryVariantTracker(maxVariants) {
+  const byBase = new Map();
+  return function allowUrl(rawUrl) {
+    try {
+      const u = new URL(rawUrl);
+      if (!u.search || u.search === '?') return true;
+      const base = `${u.origin}${u.pathname.replace(/\/+$/, '')}`;
+      let seen = byBase.get(base);
+      if (!seen) {
+        seen = new Set();
+        byBase.set(base, seen);
+      }
+      if (seen.has(u.search)) return true;
+      if (seen.size >= maxVariants) return false;
+      seen.add(u.search);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+}
+
+async function runSitedrAudit(sitedrBin, seedUrl, { maxPages, maxDepth, maxQueryVariants }) {
   const tmpFile = path.join(os.tmpdir(), `sitedr-audit-${hashShort(seedUrl)}-${Date.now()}.json`);
   try {
     const { stderr } = await execFileAsync(
@@ -437,6 +476,8 @@ async function runSitedrAudit(sitedrBin, seedUrl, { maxPages, maxDepth }) {
         String(maxPages),
         '--max-depth',
         String(maxDepth),
+        '--max-query-variants',
+        String(maxQueryVariants),
         '--concurrency',
         '6',
         '--browser',
@@ -659,10 +700,13 @@ async function inspectWithPlaywright(browser, url, { siteSlug, snapshotsDir, rep
   let loaded = false;
   let loadError = null;
   let httpStatus = null;
+  let mainContentType = null;
   let finalUrl = url;
   let renderedTitle = null;
   let renderedLinks = [];
   let snapshotRelPath = null;
+  let icons = [];
+  let iconSummary = { primaryUrl: null, primaryFormat: null, totalCount: 0, okCount: 0, brokenCount: 0, uniqueHashes: 0 };
 
   try {
     let response = null;
@@ -675,9 +719,10 @@ async function inspectWithPlaywright(browser, url, { siteSlug, snapshotsDir, rep
 
     loaded = true;
     httpStatus = response ? response.status() : null;
+    mainContentType = response ? (response.headers()['content-type'] || null) : null;
     finalUrl = page.url() || url;
 
-    const domInfo = await page.evaluate(() => {
+    const domInfo = await page.evaluate(async () => {
       const links = [];
       for (const a of document.querySelectorAll('a[href]')) {
         const href = a.href;
@@ -685,6 +730,41 @@ async function inspectWithPlaywright(browser, url, { siteSlug, snapshotsDir, rep
           links.push(href);
         }
       }
+      const rawIcons = [];
+      const absUrl = (href, base = location.href) => {
+        try { return new URL(href, base).toString(); } catch { return null; }
+      };
+      for (const el of document.querySelectorAll('link[rel]')) {
+        const rel = (el.getAttribute('rel') || '').toLowerCase().trim();
+        if (/\bicon\b|apple-touch-icon|mask-icon|fluid-icon/.test(rel)) {
+          const u = absUrl(el.getAttribute('href'));
+          if (u) rawIcons.push({ url: u, rel, sizes: el.getAttribute('sizes') || null, type: el.getAttribute('type') || null, purpose: null, source: 'html' });
+        }
+      }
+      const msTile = document.querySelector('meta[name="msapplication-TileImage"]')?.getAttribute('content');
+      if (msTile) {
+        const u = absUrl(msTile);
+        if (u) rawIcons.push({ url: u, rel: 'msapplication-TileImage', sizes: null, type: null, purpose: null, source: 'meta' });
+      }
+      const manifestHref = document.querySelector('link[rel="manifest"]')?.getAttribute('href');
+      if (manifestHref) {
+        const manifestUrl = absUrl(manifestHref);
+        if (manifestUrl) {
+          try {
+            const resp = await fetch(manifestUrl);
+            if (resp.ok) {
+              const mj = await resp.json();
+              for (const ic of mj?.icons || []) {
+                const u = absUrl(ic.src, manifestUrl);
+                if (u) rawIcons.push({ url: u, rel: 'manifest-icon', sizes: ic.sizes || null, type: ic.type || null, purpose: ic.purpose || null, source: 'manifest' });
+              }
+            }
+          } catch {}
+        }
+      }
+      const fallbackIco = absUrl('/favicon.ico', location.origin);
+      if (fallbackIco) rawIcons.push({ url: fallbackIco, rel: 'favicon.ico', sizes: null, type: null, purpose: null, source: 'default-fallback' });
+
       const perfEntries = (performance.getEntriesByType('resource') || []).map((e) => ({
         name: e.name,
         startTime: Math.round(e.startTime),
@@ -695,12 +775,16 @@ async function inspectWithPlaywright(browser, url, { siteSlug, snapshotsDir, rep
       return {
         title: document.title || null,
         links: Array.from(new Set(links)).slice(0, 500),
+        rawIcons,
         perfEntries,
       };
     });
 
     renderedTitle = domInfo.title;
     renderedLinks = domInfo.links;
+    const iconProbeRes = await iconProber.probePageIcons(domInfo.rawIcons || []);
+    icons = iconProbeRes.icons;
+    iconSummary = iconProbeRes.summary;
 
     const perfByUrl = new Map();
     for (const pe of domInfo.perfEntries || []) {
@@ -758,6 +842,7 @@ async function inspectWithPlaywright(browser, url, { siteSlug, snapshotsDir, rep
     loaded,
     loadError,
     httpStatus,
+    mainContentType,
     finalUrl,
     loadTimeMs: Date.now() - start,
     renderedTitle,
@@ -776,6 +861,8 @@ async function inspectWithPlaywright(browser, url, { siteSlug, snapshotsDir, rep
       totalBytes,
       timelineMs: maxEndMs || Date.now() - start,
     },
+    icons,
+    iconSummary,
     renderedLinks,
   };
 }
@@ -1234,6 +1321,7 @@ async function main() {
         const audit = await runSitedrAudit(opts.sitedrBin, site.seedUrl, {
           maxPages: opts.maxPages,
           maxDepth: opts.maxDepth,
+          maxQueryVariants: opts.maxQueryVariants,
         });
         return { site, audit };
       });
@@ -1241,6 +1329,7 @@ async function main() {
       for (const { site, audit } of waveAudits) {
         const siteSlug = slugifySite(site.key);
         const sitePagesByKey = new Map();
+        const allowQuery = createQueryVariantTracker(opts.maxQueryVariants);
 
         let sitedrSiteSummary = null;
         let robotsStatus = null;
@@ -1269,6 +1358,7 @@ async function main() {
             const pUrl = normalizePageUrl(rawPage.final_url || rawPage.url, opts.allowDomains);
             if (!pUrl || !isHtmlLikeUrl(pUrl)) continue;
             if (!isInSiteScope(pUrl, site)) continue;
+            if (!allowQuery(pUrl)) continue;
             const k = pageKey(pUrl, opts.allowDomains);
             if (!sitePagesByKey.has(k)) {
               const sd = summarizeSitedrPage(rawPage, opts.allowDomains);
@@ -1292,7 +1382,7 @@ async function main() {
             const orphanCandidates = (r.sitemap_diff?.orphans_in_sitemap_only || [])
               .map((u) => normalizePageUrl(u, opts.allowDomains))
               .filter(
-                (u) => u && isHtmlLikeUrl(u) && isInSiteScope(u, site) && !sitePagesByKey.has(pageKey(u, opts.allowDomains))
+                (u) => u && isHtmlLikeUrl(u) && isInSiteScope(u, site) && !sitePagesByKey.has(pageKey(u, opts.allowDomains)) && allowQuery(u)
               )
               .slice(0, Math.min(opts.maxOrphans, Math.max(0, opts.maxPages - sitePagesByKey.size)));
 
@@ -1366,7 +1456,7 @@ async function main() {
                   enqueueAllowedHost(u.hostname, site.key);
                 }
                 const norm = normalizePageUrl(link, opts.allowDomains);
-                if (norm && isHtmlLikeUrl(norm) && isInSiteScope(norm, site) && !sitePagesByKey.has(pageKey(norm, opts.allowDomains))) {
+                if (norm && isHtmlLikeUrl(norm) && isInSiteScope(norm, site) && !sitePagesByKey.has(pageKey(norm, opts.allowDomains)) && allowQuery(norm)) {
                   jsExtraUrls.add(norm);
                 }
               } catch {
@@ -1388,11 +1478,22 @@ async function main() {
               httpErrors: pwRes.httpErrors,
               networkAssets: pwRes.networkAssets,
               networkSummary: pwRes.networkSummary,
+              icons: pwRes.icons,
+              iconSummary: pwRes.iconSummary,
               discoveredHosts: [...pwHosts].sort(),
             };
             if (!p.httpStatus && pwRes.httpStatus) p.httpStatus = pwRes.httpStatus;
+            if (pwRes.httpStatus && pwRes.httpStatus < 400 && pwRes.mainContentType && !isHtmlContentType(pwRes.mainContentType)) {
+              p._nonHtmlAsset = true;
+            }
             p._pwLinks = (pwRes.renderedLinks || []).filter((u) => isHtmlLikeUrl(u));
           });
+          for (const [k, v] of sitePagesByKey.entries()) {
+            if (v._nonHtmlAsset && k !== pageKey(site.seedUrl, opts.allowDomains)) {
+              sitePagesByKey.delete(k);
+            }
+          }
+          sitePages = [...sitePagesByKey.values()];
 
           const remainingBudget = Math.min(opts.maxOrphans, Math.max(0, opts.maxPages - sitePagesByKey.size));
           const extraList = [...jsExtraUrls].slice(0, remainingBudget);
@@ -1409,6 +1510,9 @@ async function main() {
                   timeoutMs: opts.pwTimeout,
                 }),
               ]);
+              if (pwRes.httpStatus && pwRes.httpStatus < 400 && pwRes.mainContentType && !isHtmlContentType(pwRes.mainContentType)) {
+                return;
+              }
               const sd = sdRes.ok && sdRes.page ? summarizeSitedrPage(sdRes.page, opts.allowDomains) : null;
               if (sd) {
                 for (const h of sd.linkedHosts) enqueueAllowedHost(h, site.key);
@@ -1447,6 +1551,8 @@ async function main() {
                   httpErrors: pwRes.httpErrors,
                   networkAssets: pwRes.networkAssets,
                   networkSummary: pwRes.networkSummary,
+                  icons: pwRes.icons,
+                  iconSummary: pwRes.iconSummary,
                 },
                 _pwLinks: (pwRes.renderedLinks || []).filter((u) => isHtmlLikeUrl(u)),
               });
@@ -1525,6 +1631,104 @@ async function main() {
 
   buildInterPageLinks(allPages, opts.allowDomains);
 
+  const idxByKey = new Map(allPages.map((p, i) => [pageKey(p.finalUrl, opts.allowDomains), i]));
+  const pageEdgeSet = new Set();
+  const pageEdges = [];
+  allPages.forEach((p, i) => {
+    for (const l of p.links?.outgoing || []) {
+      if (l.inCrawl && l.sameSite) {
+        const j = idxByKey.get(pageKey(l.url, opts.allowDomains));
+        if (j !== undefined && j !== i) {
+          const u = Math.min(i, j);
+          const v = Math.max(i, j);
+          const id = `${u}-${v}`;
+          if (!pageEdgeSet.has(id)) {
+            pageEdgeSet.add(id);
+            pageEdges.push([u, v]);
+          }
+        }
+      }
+    }
+  });
+
+  const summary = computeSummary(siteResults, allPages);
+  summary.totalAssets = allPages.reduce((acc, p) => acc + (p.playwright?.networkAssets?.length || 0), 0);
+
+  const compactPages = allPages.map((p) => {
+    const siteSlug = slugifySite(p.siteKey);
+    const siteSnapDir = path.join(opts.snapshotsDir, siteSlug);
+    fs.mkdirSync(siteSnapDir, { recursive: true });
+    const detailFile = path.join(siteSnapDir, `${hashShort(p.finalUrl)}.detail.json`);
+    const detailRelPath = path.relative(reportDir, detailFile).split(path.sep).join('/');
+
+    const detailPayload = {
+      url: p.url,
+      finalUrl: p.finalUrl,
+      httpStatus: p.httpStatus,
+      canonical: p.sitedr?.canonical || null,
+      discoveredVia: p.discoveredVia,
+      loadTimeMs: p.playwright?.loadTimeMs ?? null,
+      icons: p.playwright?.icons || [],
+      iconSummary: p.playwright?.iconSummary || null,
+      links: p.links || null,
+      social: p.sitedr?.social || null,
+      consoleLogs: p.playwright?.consoleLogs || [],
+      consoleCounts: p.playwright?.consoleCounts || null,
+      pageErrors: p.playwright?.pageErrors || [],
+      failedRequests: p.playwright?.failedRequests || [],
+      httpErrors: p.playwright?.httpErrors || [],
+      networkAssets: p.playwright?.networkAssets || [],
+      networkSummary: p.playwright?.networkSummary || null,
+      diagnostics: p.sitedr?.diagnostics || [],
+      observers: p.sitedr?.observers || [],
+    };
+    fs.writeFileSync(detailFile, JSON.stringify(detailPayload), 'utf8');
+
+    return {
+      siteKey: p.siteKey,
+      siteHost: p.siteHost,
+      siteCategory: p.siteCategory,
+      siteLabel: p.siteLabel,
+      url: p.url,
+      finalUrl: p.finalUrl,
+      httpStatus: p.httpStatus,
+      discoveredVia: p.discoveredVia,
+      title: p.playwright?.renderedTitle || p.sitedr?.title || null,
+      snapshotPath: p.playwright?.snapshotPath || null,
+      detailPath: detailRelPath,
+      icon: p.playwright?.iconSummary || null,
+      health: p.health,
+      playwright: p.playwright
+        ? {
+            loaded: p.playwright.loaded,
+            loadError: p.playwright.loadError,
+            loadTimeMs: p.playwright.loadTimeMs,
+            renderedTitle: p.playwright.renderedTitle,
+            snapshotPath: p.playwright.snapshotPath,
+            consoleCounts: p.playwright.consoleCounts,
+            pageErrorCount: p.playwright.pageErrors.length,
+            failedRequestCount: p.playwright.failedRequests.length,
+            httpErrorCount: p.playwright.httpErrors.length,
+            networkSummary: p.playwright.networkSummary,
+          }
+        : null,
+      sitedr: p.sitedr
+        ? {
+            status: p.sitedr.status,
+            title: p.sitedr.title,
+            canonical: p.sitedr.canonical,
+            diagCounts: p.sitedr.diagCounts,
+          }
+        : null,
+      links: {
+        incomingCount: p.links?.incomingCount || 0,
+        outgoingCount: p.links?.outgoingCount || 0,
+        inCrawlOutCount: p.links?.inCrawlOutCount || 0,
+        externalOutCount: p.links?.externalOutCount || 0,
+      },
+    };
+  });
+
   const report = {
     meta: {
       title: opts.title || 'Site Doctor — Page-Level Site Map Report',
@@ -1533,15 +1737,17 @@ async function main() {
       durationMs: Date.now() - startedAt,
       sitedrBin: opts.sitedrBin,
       playwrightEnabled: opts.usePlaywright,
+      sidecarDetails: true,
       allowDomains: opts.allowDomains,
       maxPagesPerSite: opts.maxPages,
       maxDepth: opts.maxDepth,
       filter: opts.filter,
     },
-    summary: computeSummary(siteResults, allPages),
+    summary,
     sites: siteResults,
     siteEdges: [...siteEdges.values()],
-    pages: allPages,
+    pageEdges,
+    pages: compactPages,
   };
 
   fs.mkdirSync(path.dirname(opts.json), { recursive: true });

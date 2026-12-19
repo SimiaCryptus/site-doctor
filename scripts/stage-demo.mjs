@@ -76,10 +76,12 @@ if (fs.existsSync(snapshotsSrc)) {
 
 // Write lightweight demo-summary.json for HomeLanding.tsx
 const report = JSON.parse(fs.readFileSync(jsonSrc, "utf8"));
-const totalAssets = (report.pages || []).reduce(
-  (acc, p) => acc + (p.playwright?.networkAssets?.length || 0),
-  0,
-);
+const totalAssets =
+  report.summary?.totalAssets ??
+  (report.pages || []).reduce(
+    (acc, p) => acc + (p.playwright?.networkSummary?.totalRequests || p.playwright?.networkAssets?.length || 0),
+    0,
+  );
 const summary = {
   generatedAt: report.meta?.generatedAt || new Date().toISOString(),
   totalSites: report.summary?.totalSites ?? 0,

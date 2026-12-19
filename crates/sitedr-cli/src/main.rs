@@ -39,6 +39,8 @@ enum Commands {
         max_pages: usize,
         #[arg(long, default_value_t = 4)]
         max_depth: usize,
+        #[arg(long, default_value_t = 5)]
+        max_query_variants: usize,
         #[arg(long, default_value_t = 6)]
         concurrency: usize,
         #[arg(long, default_value = "off")]
@@ -109,6 +111,9 @@ enum Commands {
         /// Max BFS crawl depth per site
         #[arg(long, default_value_t = 4)]
         max_depth: usize,
+        /// Max distinct query-string variants per base path (default: 5)
+        #[arg(long, default_value_t = 5)]
+        max_query_variants: usize,
         /// Max sitemap-only or JS-rendered extra pages per site
         #[arg(long, default_value_t = 40)]
         max_orphans: usize,
@@ -155,6 +160,7 @@ async fn main() -> Result<()> {
             url,
             max_pages,
             max_depth,
+            max_query_variants,
             concurrency,
             browser,
             lighthouse,
@@ -171,6 +177,7 @@ async fn main() -> Result<()> {
                 seed_url: url,
                 max_pages,
                 max_depth,
+                max_query_variants,
                 concurrency,
                 enable_browser_worker,
                 run_lighthouse: lighthouse,
@@ -267,6 +274,7 @@ async fn main() -> Result<()> {
             home_url,
             max_pages,
             max_depth,
+            max_query_variants,
             max_orphans,
             site_concurrency,
             pw_concurrency,
@@ -291,6 +299,8 @@ async fn main() -> Result<()> {
                 .arg(max_pages.to_string())
                 .arg("--max-depth")
                 .arg(max_depth.to_string())
+                .arg("--max-query-variants")
+                .arg(max_query_variants.to_string())
                 .arg("--max-orphans")
                 .arg(max_orphans.to_string())
                 .arg("--site-concurrency")
