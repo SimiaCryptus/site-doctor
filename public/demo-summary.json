@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-19T20:22:09.547Z",
-  "totalSites": 48,
-  "totalPages": 696,
-  "snapshotsCaptured": 695,
-  "totalAssets": 14422,
-  "pagesWithConsoleErrors": 205,
-  "pagesWithConsoleWarnings": 22,
-  "httpErrorPages": 6,
+  "generatedAt": "2026-12-19T23:14:15.350Z",
+  "totalSites": 50,
+  "totalPages": 739,
+  "snapshotsCaptured": 738,
+  "totalAssets": 14435,
+  "pagesWithConsoleErrors": 230,
+  "pagesWithConsoleWarnings": 21,
+  "httpErrorPages": 21,
   "webringCount": 4,
-  "linkedCount": 15,
+  "linkedCount": 17,
   "githubPagesCount": 29
 }

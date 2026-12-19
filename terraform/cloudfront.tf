@@ -1,3 +1,22 @@
+resource "aws_cloudfront_function" "rewrite_index" {
+  name    = "${replace(var.domain_name, ".", "-")}-rewrite-index"
+  runtime = "cloudfront-js-2.0"
+  comment = "Rewrite directory requests to index.html so nested paths like /demos/cognotik-crawl/ resolve"
+  publish = true
+  code    = <<-EOT
+    function handler(event) {
+      var request = event.request;
+      var uri = request.uri;
+      if (uri.endsWith('/')) {
+        request.uri = uri + 'index.html';
+      } else if (!uri.includes('.')) {
+        request.uri = uri + '/index.html';
+      }
+      return request;
+    }
+  EOT
+}
+
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   is_ipv6_enabled     = true
@@ -18,6 +37,12 @@ resource "aws_cloudfront_distribution" "site" {
     compress               = true
 
     response_headers_policy_id = aws_cloudfront_response_headers_policy.security_headers.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.rewrite_index.arn
+    }
+
     forwarded_values {
       query_string = false
       cookies {
