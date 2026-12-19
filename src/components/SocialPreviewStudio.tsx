@@ -145,7 +145,8 @@ const SocialCard: React.FC<{ card: SocialCardPreview; showSafeZone: boolean }> =
       <div className="relative aspect-[1.91/1] w-full overflow-hidden bg-slate-900/80">
         {card.image_url ? (
           <>
-            {!imgFailed && (
+            {!imgFailed &&
+              !/^https?:\/\/([^/]+\.)?example\.(com|org|net)(\/|$)/i.test(card.image_url) && (
               <img
                 key={card.image_url}
                 src={card.image_url}

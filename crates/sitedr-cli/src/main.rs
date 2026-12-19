@@ -75,6 +75,62 @@ enum Commands {
         #[arg(long)]
         fail_on_regressions: bool,
     },
+    /// Crawl one or more sites with Site Doctor + Playwright to generate an interactive page-level map report
+    Map {
+        /// Seed URL(s) to crawl
+        urls: Vec<String>,
+        /// Recursively discover and crawl linked subdomains of this domain (repeatable)
+        #[arg(long = "allow-domain")]
+        allow_domains: Vec<String>,
+        /// Load additional seed URLs from a text file, JSON array, or module-health.json
+        #[arg(long = "seeds-file")]
+        seeds_files: Vec<PathBuf>,
+        /// HTML report output path
+        #[arg(short, long, default_value = "site-map.html")]
+        out: PathBuf,
+        /// JSON report output path (defaults to <out-stem>.json)
+        #[arg(long)]
+        json: Option<PathBuf>,
+        /// Directory for Playwright snapshots (defaults to <out-dir>/snapshots)
+        #[arg(long)]
+        snapshots_dir: Option<PathBuf>,
+        /// Re-render HTML report from an existing JSON file without re-crawling
+        #[arg(long)]
+        from_json: Option<PathBuf>,
+        /// Custom report title
+        #[arg(long)]
+        title: Option<String>,
+        /// Optional back-link URL displayed in the report header
+        #[arg(long)]
+        home_url: Option<String>,
+        /// Max pages per site
+        #[arg(long, default_value_t = 120)]
+        max_pages: usize,
+        /// Max BFS crawl depth per site
+        #[arg(long, default_value_t = 4)]
+        max_depth: usize,
+        /// Max sitemap-only or JS-rendered extra pages per site
+        #[arg(long, default_value_t = 40)]
+        max_orphans: usize,
+        /// Concurrent sitedr site audits
+        #[arg(long, default_value_t = 3)]
+        site_concurrency: usize,
+        /// Concurrent Playwright page loads
+        #[arg(long, default_value_t = 4)]
+        pw_concurrency: usize,
+        /// Playwright navigation timeout in milliseconds
+        #[arg(long, default_value_t = 20000)]
+        pw_timeout: u64,
+        /// Only crawl sites whose URL, host, or label matches this substring
+        #[arg(long)]
+        filter: Option<String>,
+        /// Skip Playwright snapshots, console logs, and network waterfall capture
+        #[arg(long)]
+        no_playwright: bool,
+        /// Skip inspecting sitemap-only orphan pages
+        #[arg(long)]
+        no_sitemap_orphans: bool,
+    },
 }
 
 #[tokio::main]
@@ -199,9 +255,115 @@ async fn main() -> Result<()> {
                 std::process::exit(1);
             }
         }
+        Commands::Map {
+            urls,
+            allow_domains,
+            seeds_files,
+            out,
+            json,
+            snapshots_dir,
+            from_json,
+            title,
+            home_url,
+            max_pages,
+            max_depth,
+            max_orphans,
+            site_concurrency,
+            pw_concurrency,
+            pw_timeout,
+            filter,
+            no_playwright,
+            no_sitemap_orphans,
+        } => {
+            let script_path = find_map_script().ok_or_else(|| {
+                anyhow::anyhow!(
+                    "Site Doctor map worker script (worker/crawl-map.mjs) not found. Set SITEDR_MAP_SCRIPT or run from the site-doctor repo."
+                )
+            })?;
+            let current_exe = std::env::current_exe()?;
+            let mut cmd = std::process::Command::new("node");
+            cmd.arg(&script_path)
+                .arg("--sitedr")
+                .arg(&current_exe)
+                .arg("--output")
+                .arg(&out)
+                .arg("--max-pages")
+                .arg(max_pages.to_string())
+                .arg("--max-depth")
+                .arg(max_depth.to_string())
+                .arg("--max-orphans")
+                .arg(max_orphans.to_string())
+                .arg("--site-concurrency")
+                .arg(site_concurrency.to_string())
+                .arg("--pw-concurrency")
+                .arg(pw_concurrency.to_string())
+                .arg("--pw-timeout")
+                .arg(pw_timeout.to_string());
+
+            for d in &allow_domains {
+                cmd.arg("--allow-domain").arg(d);
+            }
+            for f in &seeds_files {
+                cmd.arg("--seeds-file").arg(f);
+            }
+            if let Some(j) = &json {
+                cmd.arg("--json").arg(j);
+            }
+            if let Some(s) = &snapshots_dir {
+                cmd.arg("--snapshots-dir").arg(s);
+            }
+            if let Some(fj) = &from_json {
+                cmd.arg("--from-json").arg(fj);
+            }
+            if let Some(t) = &title {
+                cmd.arg("--title").arg(t);
+            }
+            if let Some(h) = &home_url {
+                cmd.arg("--home-url").arg(h);
+            }
+            if let Some(fl) = &filter {
+                cmd.arg("--filter").arg(fl);
+            }
+            if no_playwright {
+                cmd.arg("--no-playwright");
+            }
+            if no_sitemap_orphans {
+                cmd.arg("--no-sitemap-orphans");
+            }
+            for u in &urls {
+                cmd.arg(u);
+            }
+
+            let status = cmd.status()?;
+            if !status.success() {
+                std::process::exit(status.code().unwrap_or(1));
+            }
+        }
     }
 
     Ok(())
+}
+
+fn find_map_script() -> Option<PathBuf> {
+    if let Ok(env_path) = std::env::var("SITEDR_MAP_SCRIPT") {
+        let p = PathBuf::from(env_path);
+        if p.is_file() {
+            return Some(p);
+        }
+    }
+    let mut candidates = vec![
+        PathBuf::from("worker/crawl-map.mjs"),
+        PathBuf::from("../worker/crawl-map.mjs"),
+    ];
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("worker/crawl-map.mjs"));
+            candidates.push(dir.join("../worker/crawl-map.mjs"));
+            candidates.push(dir.join("../../worker/crawl-map.mjs"));
+        }
+    }
+    candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../worker/crawl-map.mjs"));
+    candidates.into_iter().find(|p| p.is_file())
 }
 
 fn default_db_path() -> PathBuf {

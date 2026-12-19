@@ -8,6 +8,7 @@ import {
   Cpu,
   Globe,
   Download,
+  Home,
 } from "lucide-react";
 import type { EngineCapabilities } from "../engine/client";
 
@@ -18,6 +19,8 @@ interface TopBarProps {
   onOpenAbout: () => void;
   onInstallPwa?: () => void;
   canInstallPwa: boolean;
+  isHome?: boolean;
+  onGoHome?: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -27,6 +30,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenAbout,
   onInstallPwa,
   canInstallPwa,
+  isHome,
+  onGoHome,
 }) => {
   const isLocal = capabilities?.mode === "local-rust";
 
@@ -40,16 +45,34 @@ export const TopBar: React.FC<TopBarProps> = ({
     >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <img src="./favicon.svg" alt="Site Doctor logo" className="h-7 w-7 rounded-md" />
-          <div className="flex items-baseline gap-2">
-            <span className="text-base font-bold tracking-tight">Site Doctor</span>
-            <span
-              className="hidden text-xs sm:inline"
-              style={{ color: "var(--text-muted)" }}
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="flex cursor-pointer items-center gap-3 text-left hover:opacity-90"
+            title="Site Doctor Home & Demo Reports"
+          >
+            <img src="./favicon.svg" alt="Site Doctor logo" className="h-7 w-7 rounded-md" />
+            <div className="flex items-baseline gap-2">
+              <span className="text-base font-bold tracking-tight">Site Doctor</span>
+              <span
+                className="hidden text-xs sm:inline"
+                style={{ color: "var(--text-muted)" }}
+              >
+                Website Visibility, Identity &amp; Exposure Inspector
+              </span>
+            </div>
+          </button>
+          {!isHome && onGoHome && (
+            <button
+              type="button"
+              onClick={onGoHome}
+              className="sd-pill inline-flex cursor-pointer items-center gap-1 px-2.5 py-0.5 text-xs font-medium hover:opacity-80"
+              style={{ color: "var(--accent)" }}
             >
-              Website Visibility, Identity &amp; Exposure Inspector
-            </span>
-          </div>
+              <Home className="h-3 w-3" />
+              Demos
+            </button>
+          )}
           <a
             href="https://tools.cognotik.com"
             target="_blank"

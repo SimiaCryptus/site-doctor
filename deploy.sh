@@ -31,6 +31,9 @@ cp target/wasm32-unknown-unknown/release/sitedr_wasm.wasm public/sitedr.wasm
 log "Building standalone PWA bundle (dist/)"
 npm run build
 
+log "Staging Cognotik crawl report demo UI (dist/demos/cognotik-crawl/)"
+node scripts/stage-demo.mjs
+
 if [[ "$RUN_INFRA" == "1" ]]; then
   log "Applying Terraform for ${BUCKET}"
   (cd terraform && terraform init -input=false && terraform apply -input=false -auto-approve)

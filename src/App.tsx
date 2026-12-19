@@ -17,10 +17,19 @@ import { SocialPreviewStudio } from "./components/SocialPreviewStudio";
 import { ObserverSimulator } from "./components/ObserverSimulator";
 import { RobotsAiPanel } from "./components/RobotsAiPanel";
 import { FindingsAndDiscovery } from "./components/FindingsAndDiscovery";
+import { HomeLanding } from "./components/HomeLanding";
 
 type TabId = "previews" | "findings" | "robots_ai" | "paste_html";
+type ViewMode = "home" | "studio";
 
 export const App: React.FC = () => {
+  const [viewMode, setViewMode] = useState<ViewMode>(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("url") || params.get("sample") || params.get("view")) {
+      return "studio";
+    }
+    return "home";
+  });
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     const saved = localStorage.getItem("sitedr:theme");
     return saved === "light" ? "light" : "dark";
@@ -28,7 +37,10 @@ export const App: React.FC = () => {
   const [engine, setEngine] = useState<EngineClient | null>(null);
   const [report, setReport] = useState<SiteAuditReport | null>(null);
   const [activePageUrl, setActivePageUrl] = useState<string>("");
-  const [activeTab, setActiveTab] = useState<TabId>("previews");
+  const [activeTab, setActiveTab] = useState<TabId>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("view") === "paste_html" ? "paste_html" : "previews";
+  });
   const [urlInput, setUrlInput] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get("url") || "https://clinic-demo.example.com/";
@@ -58,16 +70,19 @@ export const App: React.FC = () => {
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
-  const syncUrlParam = (params: { url?: string; mode?: "inspect" | "crawl"; sample?: string }) => {
+  const syncUrlParam = (params: { url?: string; mode?: "inspect" | "crawl"; sample?: string; view?: string }) => {
     const next = new URL(window.location.href);
     next.searchParams.delete("url");
     next.searchParams.delete("mode");
     next.searchParams.delete("sample");
+    next.searchParams.delete("view");
     if (params.url) {
       next.searchParams.set("url", params.url);
       if (params.mode === "crawl") next.searchParams.set("mode", "crawl");
     } else if (params.sample) {
       next.searchParams.set("sample", params.sample);
+    } else if (params.view) {
+      next.searchParams.set("view", params.view);
     }
     window.history.replaceState(null, "", next.toString());
   };
@@ -354,6 +369,11 @@ export const App: React.FC = () => {
         capabilities={engine?.capabilities ?? null}
         onOpenAbout={() => setAboutOpen(true)}
         canInstallPwa={Boolean(deferredPrompt)}
+        isHome={viewMode === "home"}
+        onGoHome={() => {
+          setViewMode("home");
+          syncUrlParam({});
+        }}
         onInstallPwa={async () => {
           if (!deferredPrompt) return;
           deferredPrompt.prompt();
@@ -362,6 +382,25 @@ export const App: React.FC = () => {
         }}
       />
 
+      {viewMode === "home" ? (
+        <HomeLanding
+          isLocalServer={engine?.capabilities.mode === "local-rust"}
+          onSelectSample={(which) => {
+            setViewMode("studio");
+            setActiveTab("previews");
+            void loadSample(which);
+          }}
+          onOpenPasteHtml={() => {
+            setViewMode("studio");
+            setActiveTab("paste_html");
+            syncUrlParam({ view: "paste_html" });
+          }}
+          onOpenStudio={() => {
+            setViewMode("studio");
+            syncUrlParam({ view: "studio" });
+          }}
+        />
+      ) : (
       <main className="mx-auto max-w-7xl space-y-6 px-4 pt-5">
         {/* URL & Sample Control Bar */}
         <section className="sd-card p-4">
@@ -544,6 +583,7 @@ export const App: React.FC = () => {
           </section>
         )}
       </main>
+      )}
 
       <AboutModal
         open={aboutOpen}

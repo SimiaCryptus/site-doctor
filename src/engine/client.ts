@@ -44,7 +44,17 @@ export interface EngineClient {
  */
 export async function createEngineClient(): Promise<EngineClient> {
   const isServerBuild = import.meta.env.VITE_SITEDR_MODE === "server";
-  const candidateBases = isServerBuild ? [""] : ["", "http://127.0.0.1:7880"];
+  const isLocalHost =
+    typeof window !== "undefined" &&
+    /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname);
+  const forcedLocal =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("backend") === "local";
+  const candidateBases = isServerBuild
+    ? [""]
+    : isLocalHost || forcedLocal
+      ? ["", "http://127.0.0.1:7880"]
+      : [];
 
   for (const base of candidateBases) {
     try {

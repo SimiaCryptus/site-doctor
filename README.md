@@ -24,6 +24,12 @@ sitedr preview https://example.com
 # Full site crawl, sitemap-vs-link-graph diff, and template-clustered findings
 sitedr audit https://example.com --max-pages 100 --format markdown --out report.md
 
+# Interactive page-level site map with Playwright snapshots, console logs, social previews, & network waterfall
+sitedr map https://example.com --allow-domain example.com --out site-map.html
+
+# Re-render HTML map report from an existing JSON snapshot without re-crawling
+sitedr map --from-json site-map.json --out site-map.html
+
 # Interactive RFC 9309 robots.txt & AI crawler check
 sitedr robots https://example.com --agent GPTBot --path /articles/hello
 

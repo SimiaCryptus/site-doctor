@@ -64,6 +64,8 @@ export default defineConfig(({ mode }) => {
               workbox: {
                 maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
                 globPatterns: ["**/*.{js,css,html,svg,png,wasm}"],
+                globIgnores: ["demos/**"],
+                navigateFallbackDenylist: [/^\/demos\//],
               },
             }),
           ]
