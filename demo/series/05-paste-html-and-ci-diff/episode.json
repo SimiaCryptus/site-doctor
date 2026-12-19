@@ -3,7 +3,7 @@
   "slug": "05-paste-html-and-ci-diff",
   "title": "Episode 5 — Offline HTML Sandbox & CI Regression Diff",
   "projectName": "Site Doctor",
-  "generatedAt": "2026-12-19T21:12:19.692Z",
+  "generatedAt": "2026-12-19T21:20:05.919Z",
   "theme": "dark",
   "stats": {
     "sectionsTotal": 1,
@@ -11,7 +11,16 @@
     "sectionsFailed": 0,
     "screenshots": 3
   },
-  "video": null,
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "elevenlabs",
+    "ttsVoice": "eVbXsk380msCd98VvvmQ",
+    "ttsModel": "eleven_v4",
+    "durationSec": 57.8,
+    "cueCount": 5
+  },
   "timelineRelPath": "timeline.json",
   "sections": [
     {
@@ -32,7 +41,7 @@
         },
         {
           "kind": "command",
-          "text": "sitedr audit http://127.0.0.1:41689 --max-pages 10 --out baseline.sitedr.json"
+          "text": "sitedr audit http://127.0.0.1:36615 --max-pages 10 --out baseline.sitedr.json"
         },
         {
           "kind": "command",
@@ -45,7 +54,7 @@
           "alt": "sitedr diff detecting metadata regressions and returning exit code 1 for CI."
         }
       ],
-      "durationMs": 3284
+      "durationMs": 57411
     }
   ]
 }

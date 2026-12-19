@@ -3,54 +3,157 @@
   "slug": "05-paste-html-and-ci-diff",
   "title": "Episode 5 — Offline HTML Sandbox & CI Regression Diff",
   "projectName": "Site Doctor",
-  "generatedAt": "2026-12-19T21:12:19.691Z",
-  "clockOriginEpochMs": 1797714736417,
+  "generatedAt": "2026-12-19T21:20:05.917Z",
+  "clockOriginEpochMs": 1797715143208,
   "viewport": {
     "width": 1440,
     "height": 1000
   },
   "video": {
-    "durationMs": 3274
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "durationMs": 57800,
+    "rawVideoDurationMs": 57280
   },
   "segments": {
-    "introSplash": null,
+    "introSplash": {
+      "startMs": 115,
+      "endMs": 2579,
+      "durationMs": 2464,
+      "label": "HTML Sandbox & CI Diff"
+    },
     "gameplay": {
-      "startMs": 0,
-      "endMs": 3274,
-      "durationMs": 3274,
+      "startMs": 2579,
+      "endMs": 53221,
+      "durationMs": 50642,
       "label": "gameplay"
     },
-    "outroSplash": null,
+    "outroSplash": {
+      "startMs": 53221,
+      "endMs": 57095,
+      "durationMs": 3874,
+      "label": "Explore Site Doctor · Visibility & Exposure Inspector"
+    },
     "sections": [
       {
         "title": "Episode 5: Offline Paste HTML Sandbox and sitedr diff CI regression gate",
         "status": "passed",
         "startMs": 0,
-        "endMs": 3253,
-        "durationMs": 3284
+        "endMs": 57352,
+        "durationMs": 57411
       }
     ]
   },
   "events": [
     {
+      "kind": "splash_intro",
+      "label": "HTML Sandbox & CI Diff",
+      "startMs": 115,
+      "endMs": 2579,
+      "box": {
+        "x": 168.4,
+        "y": 313.7,
+        "width": 1103.2,
+        "height": 408.5,
+        "normX": 0.1169,
+        "normY": 0.3137,
+        "normWidth": 0.7661,
+        "normHeight": 0.4085
+      },
+      "data": {
+        "badge": "Episode 5",
+        "title": "HTML Sandbox & CI Diff",
+        "subtitle": "Inspect draft HTML 100% offline in WebAssembly and gate CI deployments with sitedr diff.",
+        "commands": [
+          "Paste HTML",
+          "sitedr audit",
+          "sitedr diff --fail-on-regressions"
+        ],
+        "theme": "system"
+      },
+      "id": 1,
+      "durationMs": 2464
+    },
+    {
+      "kind": "narration",
+      "label": "cue-1",
+      "startMs": 2892,
+      "endMs": 12492,
+      "durationMs": 9600,
+      "data": {
+        "cueIndex": 1,
+        "text": "Need to check a draft page before publishing? The Paste HTML Sandbox runs the full Rust analysis engine locally in WebAssembly with zero server calls.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 2
+    },
+    {
       "kind": "screenshot",
       "label": "paste-html-sandbox",
-      "startMs": 357,
-      "endMs": 839,
+      "startMs": 12962,
+      "endMs": 13444,
       "data": {
         "slug": "paste-html-sandbox",
         "narrative": "Offline Paste HTML Sandbox view.",
         "imageRelPath": "screenshots/01-paste-html-sandbox.webp",
         "index": 1
       },
-      "id": 1,
+      "id": 3,
       "durationMs": 482
+    },
+    {
+      "kind": "narration",
+      "label": "cue-2",
+      "startMs": 13444,
+      "endMs": 24644,
+      "durationMs": 11200,
+      "data": {
+        "cueIndex": 2,
+        "text": "Paste your HTML, click Analyze HTML, and immediately spot missing Open Graph images or card warnings. You can also switch between dark and light themes at any time.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 4
+    },
+    {
+      "kind": "click",
+      "label": "click",
+      "startMs": 14095,
+      "endMs": 14280,
+      "point": {
+        "x": 720,
+        "y": 354,
+        "normX": 0.5,
+        "normY": 0.354
+      },
+      "box": {
+        "x": 117,
+        "y": 337,
+        "width": 1206,
+        "height": 34,
+        "normX": 0.0813,
+        "normY": 0.337,
+        "normWidth": 0.8375,
+        "normHeight": 0.034
+      },
+      "target": {
+        "tag": "input",
+        "className": "sd-input w-full px-3 py-2 text-xs"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 13472
+      },
+      "id": 5,
+      "durationMs": 185
     },
     {
       "kind": "type",
       "label": "fill",
-      "startMs": 839,
-      "endMs": 879,
+      "startMs": 14280,
+      "endMs": 14604,
       "point": {
         "x": 720,
         "y": 354,
@@ -74,14 +177,47 @@
       "data": {
         "text": "https://acme-edge.example.com/launch"
       },
-      "id": 2,
-      "durationMs": 40
+      "id": 6,
+      "durationMs": 324
+    },
+    {
+      "kind": "click",
+      "label": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\" /> <meta name=\"vie",
+      "startMs": 15255,
+      "endMs": 15433,
+      "point": {
+        "x": 720,
+        "y": 508,
+        "normX": 0.5,
+        "normY": 0.508
+      },
+      "box": {
+        "x": 117,
+        "y": 383,
+        "width": 1206,
+        "height": 250,
+        "normX": 0.0813,
+        "normY": 0.383,
+        "normWidth": 0.8375,
+        "normHeight": 0.25
+      },
+      "target": {
+        "tag": "textarea",
+        "className": "sd-input w-full p-3 font-mono text-xs",
+        "text": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\" /> <meta name=\"vie"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 14622
+      },
+      "id": 7,
+      "durationMs": 178
     },
     {
       "kind": "type",
       "label": "fill",
-      "startMs": 879,
-      "endMs": 909,
+      "startMs": 15433,
+      "endMs": 15811,
       "point": {
         "x": 720,
         "y": 508,
@@ -106,14 +242,14 @@
       "data": {
         "text": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Launch Announcement — Acme Edge</title>\n  <meta name=\"description\" content=\"Introducing zero-cold-start workers across 40 regions.\">\n  <meta property=\"og:title\" content=\"Launch Announcement — Acme Edge\">\n  <meta property=\"og:description\" content=\"Introducing zero-cold-start workers across 40 regions.\">\n  <meta name=\"twitter:card\" content=\"summary_large_image\">\n</head>\n<body>\n  <main><h1>Acme Edge 2.0</h1><p>Deploy globally in seconds.</p></main>\n</body>\n</html>"
       },
-      "id": 3,
-      "durationMs": 30
+      "id": 8,
+      "durationMs": 378
     },
     {
       "kind": "click",
       "label": "Analyze HTML & Render Previews",
-      "startMs": 909,
-      "endMs": 961,
+      "startMs": 16496,
+      "endMs": 17069,
       "point": {
         "x": 241,
         "y": 667,
@@ -136,16 +272,17 @@
         "text": "Analyze HTML & Render Previews"
       },
       "data": {
-        "button": "left"
+        "button": "left",
+        "glideStartMs": 15811
       },
-      "id": 4,
-      "durationMs": 52
+      "id": 9,
+      "durationMs": 573
     },
     {
       "kind": "click",
       "label": "Toggle color theme",
-      "startMs": 969,
-      "endMs": 1021,
+      "startMs": 17759,
+      "endMs": 18301,
       "point": {
         "x": 1262.5,
         "y": 25,
@@ -168,54 +305,131 @@
         "ariaLabel": "Toggle color theme"
       },
       "data": {
-        "button": "left"
+        "button": "left",
+        "glideStartMs": 17079
       },
-      "id": 5,
-      "durationMs": 52
+      "id": 10,
+      "durationMs": 542
     },
     {
       "kind": "marker",
       "label": "wasm-html-analyzed",
-      "startMs": 1021,
-      "endMs": 1021,
-      "id": 6,
+      "startMs": 25108,
+      "endMs": 25108,
+      "id": 11,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "wasm-analysis-light",
-      "startMs": 1028,
-      "endMs": 1798,
+      "startMs": 25118,
+      "endMs": 25818,
       "data": {
         "slug": "wasm-analysis-light",
         "narrative": "Instant offline WASM social preview analysis shown in light theme.",
         "imageRelPath": "screenshots/02-wasm-analysis-light.webp",
         "index": 2
       },
-      "id": 7,
-      "durationMs": 770
+      "id": 12,
+      "durationMs": 700
+    },
+    {
+      "kind": "narration",
+      "label": "cue-3",
+      "startMs": 26287,
+      "endMs": 33327,
+      "durationMs": 7040,
+      "data": {
+        "cueIndex": 3,
+        "text": "For automated CI pipelines, sitedr audit saves structured JSON reports that you can archive as baselines.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 13
+    },
+    {
+      "kind": "narration",
+      "label": "cue-4",
+      "startMs": 33781,
+      "endMs": 44101,
+      "durationMs": 10320,
+      "data": {
+        "cueIndex": 4,
+        "text": "When a deployment drops metadata or breaks canonicals, sitedr diff with fail-on-regressions lists every new finding and exits non-zero to block the regression.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 14
     },
     {
       "kind": "marker",
       "label": "ci-regression-detected",
-      "startMs": 2514,
-      "endMs": 2514,
-      "id": 8,
+      "startMs": 44555,
+      "endMs": 44555,
+      "id": 15,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "cli-ci-diff",
-      "startMs": 2519,
-      "endMs": 2999,
+      "startMs": 44563,
+      "endMs": 45003,
       "data": {
         "slug": "cli-ci-diff",
         "narrative": "sitedr diff detecting metadata regressions and returning exit code 1 for CI.",
         "imageRelPath": "screenshots/03-cli-ci-diff.webp",
         "index": 3
       },
-      "id": 9,
-      "durationMs": 480
+      "id": 16,
+      "durationMs": 440
+    },
+    {
+      "kind": "narration",
+      "label": "cue-5",
+      "startMs": 45003,
+      "endMs": 52763,
+      "durationMs": 7760,
+      "data": {
+        "cueIndex": 5,
+        "text": "From local drafting in the browser to automated CI gates in the terminal, Site Doctor keeps your web presence crisp and observable.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 17
+    },
+    {
+      "kind": "splash_outro",
+      "label": "Explore Site Doctor · Visibility & Exposure Inspector",
+      "startMs": 53221,
+      "endMs": 57095,
+      "box": {
+        "x": 168.4,
+        "y": 203.7,
+        "width": 1103.2,
+        "height": 628.6,
+        "normX": 0.1169,
+        "normY": 0.2037,
+        "normWidth": 0.7661,
+        "normHeight": 0.6286
+      },
+      "data": {
+        "heading": "Explore Site Doctor · Visibility & Exposure Inspector",
+        "repoUrl": "https://sitedr.cognotik.com/",
+        "installCmd": "./install.sh && sitedr serve --port 7880",
+        "theme": "system",
+        "qrBox": {
+          "x": 945.6,
+          "y": 377.6,
+          "width": 254.1,
+          "height": 280.7,
+          "normX": 0.6566,
+          "normY": 0.3776,
+          "normWidth": 0.1765,
+          "normHeight": 0.2807
+        }
+      },
+      "id": 18,
+      "durationMs": 3874
     }
   ]
 }

@@ -1,0 +1,22 @@
+WEBVTT
+
+1
+00:00:02.759 --> 00:00:13.719
+Site Doctor includes an RFC 9309 robots.txt simulator and an AI crawler policy matrix so you can verify exact bot access before shipping.
+
+2
+00:00:14.962 --> 00:00:25.282
+Select a crawler user-agent such as OAI-SearchBot and enter any path. The engine evaluates longest-match rules and highlights the exact winning line number.
+
+3
+00:00:26.509 --> 00:00:35.389
+Edit robots.txt live in the sandbox to separate AI training crawlers from AI search bots, and watch the verdict flip immediately.
+
+4
+00:00:36.648 --> 00:00:46.248
+The AI and External Crawler Policy Matrix summarizes every major bot and flags sensitive paths accidentally advertised in robots.txt.
+
+5
+00:00:47.461 --> 00:00:58.101
+Switching to the healthy reference snapshot also lets you inspect a curated /llms.txt manifest, including estimated token count and indexed documentation links.
+
