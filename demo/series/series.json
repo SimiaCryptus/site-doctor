@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "projectName": "Site Doctor",
+  "generatedAt": "2026-12-19T21:12:19.895Z",
+  "episodes": [
+    {
+      "slug": "01-cli-and-launch",
+      "title": "Episode 1 — CLI Quickstart & Local Server Launch",
+      "hasVideo": false,
+      "hasSrt": false,
+      "hasVtt": false,
+      "hasReport": true,
+      "hasManifest": true,
+      "hasTimeline": true
+    },
+    {
+      "slug": "02-social-previews-and-observers",
+      "title": "Episode 2 — Social Preview Studio & 5-Persona Observers",
+      "hasVideo": false,
+      "hasSrt": false,
+      "hasVtt": false,
+      "hasReport": true,
+      "hasManifest": true,
+      "hasTimeline": true
+    },
+    {
+      "slug": "03-findings-and-discovery",
+      "title": "Episode 3 — Root-Cause Findings, Sitemap Diff & Templates",
+      "hasVideo": false,
+      "hasSrt": false,
+      "hasVtt": false,
+      "hasReport": true,
+      "hasManifest": true,
+      "hasTimeline": true
+    },
+    {
+      "slug": "04-robots-and-ai-policy",
+      "title": "Episode 4 — Interactive Robots.txt & AI Crawler Matrix",
+      "hasVideo": false,
+      "hasSrt": false,
+      "hasVtt": false,
+      "hasReport": true,
+      "hasManifest": true,
+      "hasTimeline": true
+    },
+    {
+      "slug": "05-paste-html-and-ci-diff",
+      "title": "Episode 5 — Offline HTML Sandbox & CI Regression Diff",
+      "hasVideo": false,
+      "hasSrt": false,
+      "hasVtt": false,
+      "hasReport": true,
+      "hasManifest": true,
+      "hasTimeline": true
+    }
+  ]
+}

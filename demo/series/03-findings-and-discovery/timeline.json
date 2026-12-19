@@ -1,0 +1,469 @@
+{
+  "schemaVersion": 1,
+  "slug": "03-findings-and-discovery",
+  "title": "Episode 3 — Root-Cause Findings, Sitemap Diff & Templates",
+  "projectName": "Site Doctor",
+  "generatedAt": "2026-12-19T21:17:28.419Z",
+  "clockOriginEpochMs": 1797714983151,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "durationMs": 60200,
+    "rawVideoDurationMs": 59680
+  },
+  "segments": {
+    "introSplash": {
+      "startMs": 2,
+      "endMs": 2464,
+      "durationMs": 2462,
+      "label": "Findings & Site Discovery"
+    },
+    "gameplay": {
+      "startMs": 2464,
+      "endMs": 55876,
+      "durationMs": 53412,
+      "label": "gameplay"
+    },
+    "outroSplash": {
+      "startMs": 55876,
+      "endMs": 59735,
+      "durationMs": 3859,
+      "label": "Explore Site Doctor · Visibility & Exposure Inspector"
+    },
+    "sections": [
+      {
+        "title": "Episode 3: Findings filtering, sitemap reconciliation, and template clusters",
+        "status": "passed",
+        "startMs": 0,
+        "endMs": 59736,
+        "durationMs": 59797
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "splash_intro",
+      "label": "Findings & Site Discovery",
+      "startMs": 2,
+      "endMs": 2464,
+      "box": {
+        "x": 168.4,
+        "y": 313.7,
+        "width": 1103.2,
+        "height": 408.5,
+        "normX": 0.1169,
+        "normY": 0.3137,
+        "normWidth": 0.7661,
+        "normHeight": 0.4085
+      },
+      "data": {
+        "badge": "Episode 3",
+        "title": "Findings & Site Discovery",
+        "subtitle": "Filter template-clustered root causes and reconcile sitemap.xml against the real internal link graph.",
+        "commands": [
+          "Domain Filter",
+          "Scope Clustering",
+          "Sitemap Diff"
+        ],
+        "theme": "system"
+      },
+      "id": 1,
+      "durationMs": 2462
+    },
+    {
+      "kind": "narration",
+      "label": "cue-1",
+      "startMs": 2780,
+      "endMs": 11820,
+      "durationMs": 9040,
+      "data": {
+        "cueIndex": 1,
+        "text": "Instead of an opaque 73 out of 100 SEO score, Site Doctor organizes findings by diagnostic domain and root-cause scope.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 2
+    },
+    {
+      "kind": "click",
+      "label": "Site-Wide Findings & Discovery (19)",
+      "startMs": 3513,
+      "endMs": 4148,
+      "point": {
+        "x": 454.3,
+        "y": 223,
+        "normX": 0.3155,
+        "normY": 0.223
+      },
+      "box": {
+        "x": 323.8,
+        "y": 206,
+        "width": 261.1,
+        "height": 34,
+        "normX": 0.2249,
+        "normY": 0.206,
+        "normWidth": 0.1813,
+        "normHeight": 0.034
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-pill inline-flex cursor-pointer items-center gap-2 px-3.5 py-2 text-xs font-s",
+        "text": "Site-Wide Findings & Discovery (19)"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 2781
+      },
+      "id": 3,
+      "durationMs": 635
+    },
+    {
+      "kind": "marker",
+      "label": "findings-tab",
+      "startMs": 12284,
+      "endMs": 12284,
+      "id": 4,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "findings-summary",
+      "startMs": 12296,
+      "endMs": 13606,
+      "data": {
+        "slug": "findings-summary",
+        "narrative": "Site-Wide Diagnostic Summary grouped by domain without arbitrary scores.",
+        "imageRelPath": "screenshots/01-findings-summary.webp",
+        "index": 1
+      },
+      "id": 5,
+      "durationMs": 1310
+    },
+    {
+      "kind": "narration",
+      "label": "cue-2",
+      "startMs": 13606,
+      "endMs": 22806,
+      "durationMs": 9200,
+      "data": {
+        "cueIndex": 2,
+        "text": "Click any domain card, such as Social or Discovery, to isolate findings in that category, then clear the filter to view the full site summary.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 6
+    },
+    {
+      "kind": "click",
+      "label": "Social 3",
+      "startMs": 14439,
+      "endMs": 15068,
+      "point": {
+        "x": 546.3,
+        "y": 378.3,
+        "normX": 0.3794,
+        "normY": 0.3782
+      },
+      "box": {
+        "x": 464.4,
+        "y": 341,
+        "width": 163.7,
+        "height": 74.5,
+        "normX": 0.3225,
+        "normY": 0.341,
+        "normWidth": 0.1137,
+        "normHeight": 0.0745
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-card cursor-pointer p-3 text-left transition hover:border-sky-500/50",
+        "text": "Social 3"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 13606
+      },
+      "id": 7,
+      "durationMs": 629
+    },
+    {
+      "kind": "click",
+      "label": "Clear Filter",
+      "startMs": 16683,
+      "endMs": 17267,
+      "point": {
+        "x": 1281.1,
+        "y": 305,
+        "normX": 0.8896,
+        "normY": 0.305
+      },
+      "box": {
+        "x": 1239.2,
+        "y": 292,
+        "width": 83.8,
+        "height": 26,
+        "normX": 0.8605,
+        "normY": 0.292,
+        "normWidth": 0.0582,
+        "normHeight": 0.026
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-pill cursor-pointer px-2.5 py-1 text-xs",
+        "text": "Clear Filter"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 15878
+      },
+      "id": 8,
+      "durationMs": 584
+    },
+    {
+      "kind": "narration",
+      "label": "cue-3",
+      "startMs": 23270,
+      "endMs": 30630,
+      "durationMs": 7360,
+      "data": {
+        "cueIndex": 3,
+        "text": "Filter by scope to separate site-wide configuration bugs from shared template issues that affect multiple pages at once.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 9
+    },
+    {
+      "kind": "click",
+      "label": "Shared Template",
+      "startMs": 24087,
+      "endMs": 24696,
+      "point": {
+        "x": 403.7,
+        "y": 444.5,
+        "normX": 0.2803,
+        "normY": 0.4445
+      },
+      "box": {
+        "x": 342.8,
+        "y": 431.5,
+        "width": 121.7,
+        "height": 26,
+        "normX": 0.2381,
+        "normY": 0.4315,
+        "normWidth": 0.0845,
+        "normHeight": 0.026
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-pill cursor-pointer px-3 py-1 text-xs",
+        "text": "Shared Template"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 23270
+      },
+      "id": 10,
+      "durationMs": 609
+    },
+    {
+      "kind": "click",
+      "label": "All Scopes",
+      "startMs": 26299,
+      "endMs": 26890,
+      "point": {
+        "x": 160,
+        "y": 444.5,
+        "normX": 0.1111,
+        "normY": 0.4445
+      },
+      "box": {
+        "x": 117,
+        "y": 431.5,
+        "width": 85.9,
+        "height": 26,
+        "normX": 0.0813,
+        "normY": 0.4315,
+        "normWidth": 0.0597,
+        "normHeight": 0.026
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-pill cursor-pointer px-3 py-1 text-xs",
+        "text": "All Scopes"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 25504
+      },
+      "id": 11,
+      "durationMs": 591
+    },
+    {
+      "kind": "marker",
+      "label": "scope-filtered",
+      "startMs": 31094,
+      "endMs": 31094,
+      "id": 12,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "findings-grouped",
+      "startMs": 31107,
+      "endMs": 32407,
+      "data": {
+        "slug": "findings-grouped",
+        "narrative": "Root-cause findings clustered by scope with suggested remediation.",
+        "imageRelPath": "screenshots/02-findings-grouped.webp",
+        "index": 2
+      },
+      "id": 13,
+      "durationMs": 1300
+    },
+    {
+      "kind": "narration",
+      "label": "cue-4",
+      "startMs": 32444,
+      "endMs": 44364,
+      "durationMs": 11920,
+      "data": {
+        "cueIndex": 4,
+        "text": "Further down, Site Doctor reconciles sitemap.xml against the real internal link graph to flag orphan pages, missing URLs, and dirty entries alongside structural template clusters.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 14
+    },
+    {
+      "kind": "marker",
+      "label": "sitemap-reconciliation",
+      "startMs": 44838,
+      "endMs": 44838,
+      "id": 15,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "sitemap-and-templates",
+      "startMs": 44852,
+      "endMs": 46175,
+      "data": {
+        "slug": "sitemap-and-templates",
+        "narrative": "Sitemap vs. internal link graph diff and structural template clusters.",
+        "imageRelPath": "screenshots/03-sitemap-and-templates.webp",
+        "index": 3
+      },
+      "id": 16,
+      "durationMs": 1323
+    },
+    {
+      "kind": "narration",
+      "label": "cue-5",
+      "startMs": 46175,
+      "endMs": 54575,
+      "durationMs": 8400,
+      "data": {
+        "cueIndex": 5,
+        "text": "Clicking Inspect on any finding jumps directly to the representative page in the Social Preview Studio so you can verify the exact evidence.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 17
+    },
+    {
+      "kind": "click",
+      "label": "Inspect 3/3",
+      "startMs": 47054,
+      "endMs": 47669,
+      "point": {
+        "x": 1265.5,
+        "y": 503.8,
+        "normX": 0.8788,
+        "normY": 0.5038
+      },
+      "box": {
+        "x": 1225,
+        "y": 490.5,
+        "width": 81,
+        "height": 26.5,
+        "normX": 0.8507,
+        "normY": 0.4905,
+        "normWidth": 0.0562,
+        "normHeight": 0.0265
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-pill shrink-0 cursor-pointer px-2.5 py-1 text-[11px] hover:border-sky-400",
+        "text": "Inspect 3/3"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 46227
+      },
+      "id": 18,
+      "durationMs": 615
+    },
+    {
+      "kind": "marker",
+      "label": "finding-drilldown",
+      "startMs": 55037,
+      "endMs": 55037,
+      "id": 19,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "drilldown-preview",
+      "startMs": 55048,
+      "endMs": 55872,
+      "data": {
+        "slug": "drilldown-preview",
+        "narrative": "Drilling down from a finding directly into the representative page preview.",
+        "imageRelPath": "screenshots/04-drilldown-preview.webp",
+        "index": 4
+      },
+      "id": 20,
+      "durationMs": 824
+    },
+    {
+      "kind": "splash_outro",
+      "label": "Explore Site Doctor · Visibility & Exposure Inspector",
+      "startMs": 55876,
+      "endMs": 59735,
+      "box": {
+        "x": 168.4,
+        "y": 203.7,
+        "width": 1103.2,
+        "height": 628.6,
+        "normX": 0.1169,
+        "normY": 0.2037,
+        "normWidth": 0.7661,
+        "normHeight": 0.6286
+      },
+      "data": {
+        "heading": "Explore Site Doctor · Visibility & Exposure Inspector",
+        "repoUrl": "https://sitedr.cognotik.com/",
+        "installCmd": "./install.sh && sitedr serve --port 7880",
+        "theme": "dark",
+        "qrBox": {
+          "x": 945.6,
+          "y": 377.6,
+          "width": 254.1,
+          "height": 280.7,
+          "normX": 0.6566,
+          "normY": 0.3776,
+          "normWidth": 0.1765,
+          "normHeight": 0.2807
+        }
+      },
+      "id": 21,
+      "durationMs": 3859
+    }
+  ]
+}

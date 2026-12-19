@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "slug": "05-paste-html-and-ci-diff",
+  "title": "Episode 5 — Offline HTML Sandbox & CI Regression Diff",
+  "projectName": "Site Doctor",
+  "generatedAt": "2026-12-19T21:12:19.691Z",
+  "clockOriginEpochMs": 1797714736417,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "durationMs": 3274
+  },
+  "segments": {
+    "introSplash": null,
+    "gameplay": {
+      "startMs": 0,
+      "endMs": 3274,
+      "durationMs": 3274,
+      "label": "gameplay"
+    },
+    "outroSplash": null,
+    "sections": [
+      {
+        "title": "Episode 5: Offline Paste HTML Sandbox and sitedr diff CI regression gate",
+        "status": "passed",
+        "startMs": 0,
+        "endMs": 3253,
+        "durationMs": 3284
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "screenshot",
+      "label": "paste-html-sandbox",
+      "startMs": 357,
+      "endMs": 839,
+      "data": {
+        "slug": "paste-html-sandbox",
+        "narrative": "Offline Paste HTML Sandbox view.",
+        "imageRelPath": "screenshots/01-paste-html-sandbox.webp",
+        "index": 1
+      },
+      "id": 1,
+      "durationMs": 482
+    },
+    {
+      "kind": "type",
+      "label": "fill",
+      "startMs": 839,
+      "endMs": 879,
+      "point": {
+        "x": 720,
+        "y": 354,
+        "normX": 0.5,
+        "normY": 0.354
+      },
+      "box": {
+        "x": 117,
+        "y": 337,
+        "width": 1206,
+        "height": 34,
+        "normX": 0.0813,
+        "normY": 0.337,
+        "normWidth": 0.8375,
+        "normHeight": 0.034
+      },
+      "target": {
+        "tag": "input",
+        "className": "sd-input w-full px-3 py-2 text-xs"
+      },
+      "data": {
+        "text": "https://acme-edge.example.com/launch"
+      },
+      "id": 2,
+      "durationMs": 40
+    },
+    {
+      "kind": "type",
+      "label": "fill",
+      "startMs": 879,
+      "endMs": 909,
+      "point": {
+        "x": 720,
+        "y": 508,
+        "normX": 0.5,
+        "normY": 0.508
+      },
+      "box": {
+        "x": 117,
+        "y": 383,
+        "width": 1206,
+        "height": 250,
+        "normX": 0.0813,
+        "normY": 0.383,
+        "normWidth": 0.8375,
+        "normHeight": 0.25
+      },
+      "target": {
+        "tag": "textarea",
+        "className": "sd-input w-full p-3 font-mono text-xs",
+        "text": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\" /> <meta name=\"vie"
+      },
+      "data": {
+        "text": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Launch Announcement — Acme Edge</title>\n  <meta name=\"description\" content=\"Introducing zero-cold-start workers across 40 regions.\">\n  <meta property=\"og:title\" content=\"Launch Announcement — Acme Edge\">\n  <meta property=\"og:description\" content=\"Introducing zero-cold-start workers across 40 regions.\">\n  <meta name=\"twitter:card\" content=\"summary_large_image\">\n</head>\n<body>\n  <main><h1>Acme Edge 2.0</h1><p>Deploy globally in seconds.</p></main>\n</body>\n</html>"
+      },
+      "id": 3,
+      "durationMs": 30
+    },
+    {
+      "kind": "click",
+      "label": "Analyze HTML & Render Previews",
+      "startMs": 909,
+      "endMs": 961,
+      "point": {
+        "x": 241,
+        "y": 667,
+        "normX": 0.1674,
+        "normY": 0.667
+      },
+      "box": {
+        "x": 117,
+        "y": 651,
+        "width": 248,
+        "height": 32,
+        "normX": 0.0813,
+        "normY": 0.651,
+        "normWidth": 0.1723,
+        "normHeight": 0.032
+      },
+      "target": {
+        "tag": "button",
+        "className": "inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 ",
+        "text": "Analyze HTML & Render Previews"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 4,
+      "durationMs": 52
+    },
+    {
+      "kind": "click",
+      "label": "Toggle color theme",
+      "startMs": 969,
+      "endMs": 1021,
+      "point": {
+        "x": 1262.5,
+        "y": 25,
+        "normX": 0.8767,
+        "normY": 0.025
+      },
+      "box": {
+        "x": 1247.5,
+        "y": 10,
+        "width": 30,
+        "height": 30,
+        "normX": 0.8663,
+        "normY": 0.01,
+        "normWidth": 0.0208,
+        "normHeight": 0.03
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-pill inline-flex cursor-pointer items-center p-1.5 hover:opacity-80",
+        "ariaLabel": "Toggle color theme"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 5,
+      "durationMs": 52
+    },
+    {
+      "kind": "marker",
+      "label": "wasm-html-analyzed",
+      "startMs": 1021,
+      "endMs": 1021,
+      "id": 6,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "wasm-analysis-light",
+      "startMs": 1028,
+      "endMs": 1798,
+      "data": {
+        "slug": "wasm-analysis-light",
+        "narrative": "Instant offline WASM social preview analysis shown in light theme.",
+        "imageRelPath": "screenshots/02-wasm-analysis-light.webp",
+        "index": 2
+      },
+      "id": 7,
+      "durationMs": 770
+    },
+    {
+      "kind": "marker",
+      "label": "ci-regression-detected",
+      "startMs": 2514,
+      "endMs": 2514,
+      "id": 8,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "cli-ci-diff",
+      "startMs": 2519,
+      "endMs": 2999,
+      "data": {
+        "slug": "cli-ci-diff",
+        "narrative": "sitedr diff detecting metadata regressions and returning exit code 1 for CI.",
+        "imageRelPath": "screenshots/03-cli-ci-diff.webp",
+        "index": 3
+      },
+      "id": 9,
+      "durationMs": 480
+    }
+  ]
+}

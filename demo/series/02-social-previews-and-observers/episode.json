@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "slug": "02-social-previews-and-observers",
+  "title": "Episode 2 — Social Preview Studio & 5-Persona Observers",
+  "projectName": "Site Doctor",
+  "generatedAt": "2026-12-19T21:16:10.716Z",
+  "theme": "dark",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 5
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "ttsProvider": "elevenlabs",
+    "ttsVoice": "eVbXsk380msCd98VvvmQ",
+    "ttsModel": "eleven_v4",
+    "durationSec": 72.76,
+    "cueCount": 6
+  },
+  "timelineRelPath": "timeline.json",
+  "sections": [
+    {
+      "title": "Episode 2: Social Preview Studio and External Observer Simulator",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "screenshot",
+          "text": "Site Doctor home landing and demo picker.",
+          "imageRelPath": "screenshots/01-home-landing.webp",
+          "alt": "Site Doctor home landing and demo picker."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Social Preview Studio highlighting defects on the Clinic Demo Site.",
+          "imageRelPath": "screenshots/02-clinic-social-cards.webp",
+          "alt": "Social Preview Studio highlighting defects on the Clinic Demo Site."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Desktop social cards with 1080×600 safe-zone overlay toggled on.",
+          "imageRelPath": "screenshots/03-social-safe-zone.webp",
+          "alt": "Desktop social cards with 1080×600 safe-zone overlay toggled on."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Healthy reference baseline with complete Open Graph and Twitter metadata.",
+          "imageRelPath": "screenshots/04-healthy-social-cards.webp",
+          "alt": "Healthy reference baseline with complete Open Graph and Twitter metadata."
+        },
+        {
+          "kind": "screenshot",
+          "text": "External Observer Simulator inspecting the Privacy Inspector persona.",
+          "imageRelPath": "screenshots/05-observer-simulator.webp",
+          "alt": "External Observer Simulator inspecting the Privacy Inspector persona."
+        }
+      ],
+      "durationMs": 72386
+    }
+  ]
+}

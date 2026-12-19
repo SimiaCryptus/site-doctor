@@ -9,3 +9,7 @@ worker/dist/
 *.db-wal
 .terraform/
 terraform/*.tfstate*
+e2e/node_modules/
+e2e/.tts-cache/
+e2e/test-results/
+e2e/playwright-report/

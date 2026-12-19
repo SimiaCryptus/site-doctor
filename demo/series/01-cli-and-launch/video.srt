@@ -1,0 +1,24 @@
+1
+00:00:03,117 --> 00:00:10,397
+Site Doctor ships as a single native Rust binary called sitedr. Let's check the version and available subcommands.
+
+2
+00:00:11,309 --> 00:00:19,069
+Run sitedr preview against any URL to inspect social link cards and five external observer verdicts right from your terminal.
+
+3
+00:00:19,996 --> 00:00:28,556
+Now launch sitedr serve to start the local Rust host with its embedded Web UI, SQLite history, and unrestricted HTTP crawling.
+
+4
+00:00:29,787 --> 00:00:37,867
+Opening the local URL connects straight to the Local Rust Agent. Let's open the Interactive Studio and inspect our local site live.
+
+5
+00:00:39,178 --> 00:00:49,658
+Enter the target URL and click Inspect URL. The native Rust engine fetches the page, probes social images, and renders every platform card immediately.
+
+6
+00:00:50,986 --> 00:00:57,546
+You get full native crawling locally, or zero-install offline analysis via WebAssembly in the browser.
+

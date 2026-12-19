@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "slug": "04-robots-and-ai-policy",
+  "title": "Episode 4 — Interactive Robots.txt & AI Crawler Matrix",
+  "projectName": "Site Doctor",
+  "generatedAt": "2026-12-19T21:12:16.352Z",
+  "theme": "dark",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 5
+  },
+  "video": null,
+  "timelineRelPath": "timeline.json",
+  "sections": [
+    {
+      "title": "Episode 4: RFC 9309 robots.txt evaluator, AI matrix, and /llms.txt inspector",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "screenshot",
+          "text": "Interactive RFC 9309 robots.txt simulator with line-numbered match highlight.",
+          "imageRelPath": "screenshots/01-robots-initial.webp",
+          "alt": "Interactive RFC 9309 robots.txt simulator with line-numbered match highlight."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Evaluating OAI-SearchBot against /articles/getting-started.",
+          "imageRelPath": "screenshots/02-robots-oai-search.webp",
+          "alt": "Evaluating OAI-SearchBot against /articles/getting-started."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Live robots.txt edit allowing OAI-SearchBot on /articles/ while blocking GPTBot.",
+          "imageRelPath": "screenshots/03-robots-live-edit.webp",
+          "alt": "Live robots.txt edit allowing OAI-SearchBot on /articles/ while blocking GPTBot."
+        },
+        {
+          "kind": "screenshot",
+          "text": "AI & External Crawler Policy Matrix with sensitive path advisory.",
+          "imageRelPath": "screenshots/04-ai-crawler-matrix.webp",
+          "alt": "AI & External Crawler Policy Matrix with sensitive path advisory."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Parsed /llms.txt roadmap with token estimate and indexed links.",
+          "imageRelPath": "screenshots/05-llms-txt-inspector.webp",
+          "alt": "Parsed /llms.txt roadmap with token estimate and indexed links."
+        }
+      ],
+      "durationMs": 4576
+    }
+  ]
+}

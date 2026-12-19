@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 1,
+  "slug": "02-social-previews-and-observers",
+  "title": "Episode 2 — Social Preview Studio & 5-Persona Observers",
+  "projectName": "Site Doctor",
+  "generatedAt": "2026-12-19T21:16:10.714Z",
+  "clockOriginEpochMs": 1797714892107,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "durationMs": 72760,
+    "rawVideoDurationMs": 72240
+  },
+  "segments": {
+    "introSplash": {
+      "startMs": 11,
+      "endMs": 2536,
+      "durationMs": 2525,
+      "label": "Social Previews & Observers"
+    },
+    "gameplay": {
+      "startMs": 2536,
+      "endMs": 68401,
+      "durationMs": 65865,
+      "label": "gameplay"
+    },
+    "outroSplash": {
+      "startMs": 68401,
+      "endMs": 72284,
+      "durationMs": 3883,
+      "label": "Explore Site Doctor · Visibility & Exposure Inspector"
+    },
+    "sections": [
+      {
+        "title": "Episode 2: Social Preview Studio and External Observer Simulator",
+        "status": "passed",
+        "startMs": 0,
+        "endMs": 72287,
+        "durationMs": 72386
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "splash_intro",
+      "label": "Social Previews & Observers",
+      "startMs": 11,
+      "endMs": 2536,
+      "box": {
+        "x": 168.4,
+        "y": 313.7,
+        "width": 1103.2,
+        "height": 408.5,
+        "normX": 0.1169,
+        "normY": 0.3137,
+        "normWidth": 0.7661,
+        "normHeight": 0.4085
+      },
+      "data": {
+        "badge": "Episode 2",
+        "title": "Social Previews & Observers",
+        "subtitle": "Preview link unfurls across 5 platforms and simulate how search, AI, and privacy auditors read your page.",
+        "commands": [
+          "Social Studio",
+          "Safe Zone",
+          "5 Observers"
+        ],
+        "theme": "system"
+      },
+      "id": 1,
+      "durationMs": 2525
+    },
+    {
+      "kind": "narration",
+      "label": "cue-1",
+      "startMs": 2898,
+      "endMs": 12258,
+      "durationMs": 9360,
+      "data": {
+        "cueIndex": 1,
+        "text": "Welcome to Site Doctor. From the home screen you can explore published crawl maps or launch built-in snapshots directly in the offline WebAssembly studio.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 2
+    },
+    {
+      "kind": "screenshot",
+      "label": "home-landing",
+      "startMs": 12743,
+      "endMs": 13295,
+      "data": {
+        "slug": "home-landing",
+        "narrative": "Site Doctor home landing and demo picker.",
+        "imageRelPath": "screenshots/01-home-landing.webp",
+        "index": 1
+      },
+      "id": 3,
+      "durationMs": 552
+    },
+    {
+      "kind": "narration",
+      "label": "cue-2",
+      "startMs": 13295,
+      "endMs": 20575,
+      "durationMs": 7280,
+      "data": {
+        "cueIndex": 2,
+        "text": "Let's open the Clinic Demo Site, which intentionally includes common SEO, social, and privacy defects.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 4
+    },
+    {
+      "kind": "click",
+      "label": "Issues Demo Clinic Demo Site (Broken SEO & AI) Explore how Site Doctor diagnoses",
+      "startMs": 13997,
+      "endMs": 14600,
+      "point": {
+        "x": 341.3,
+        "y": 865.5,
+        "normX": 0.237,
+        "normY": 0.8655
+      },
+      "box": {
+        "x": 160,
+        "y": 755.5,
+        "width": 362.7,
+        "height": 220,
+        "normX": 0.1111,
+        "normY": 0.7555,
+        "normWidth": 0.2518,
+        "normHeight": 0.22
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-card group flex flex-col justify-between p-5 text-left transition hover:borde",
+        "text": "Issues Demo Clinic Demo Site (Broken SEO & AI) Explore how Site Doctor diagnoses"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 13296
+      },
+      "id": 5,
+      "durationMs": 603
+    },
+    {
+      "kind": "marker",
+      "label": "clinic-loaded",
+      "startMs": 21038,
+      "endMs": 21038,
+      "id": 6,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "clinic-social-cards",
+      "startMs": 21047,
+      "endMs": 21874,
+      "data": {
+        "slug": "clinic-social-cards",
+        "narrative": "Social Preview Studio highlighting defects on the Clinic Demo Site.",
+        "imageRelPath": "screenshots/02-clinic-social-cards.webp",
+        "index": 2
+      },
+      "id": 7,
+      "durationMs": 827
+    },
+    {
+      "kind": "narration",
+      "label": "cue-3",
+      "startMs": 21874,
+      "endMs": 34994,
+      "durationMs": 13120,
+      "data": {
+        "cueIndex": 3,
+        "text": "Social Preview Studio simulates link cards for X, Open Graph, LinkedIn, Discord, and Slack. Toggle between Desktop and Mobile layouts, or enable the 1080 by 600 safe-zone overlay.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 8
+    },
+    {
+      "kind": "click",
+      "label": "Mobile",
+      "startMs": 22666,
+      "endMs": 23274,
+      "point": {
+        "x": 1155.5,
+        "y": 286.5,
+        "normX": 0.8024,
+        "normY": 0.2865
+      },
+      "box": {
+        "x": 1117.4,
+        "y": 274.5,
+        "width": 76.2,
+        "height": 24,
+        "normX": 0.776,
+        "normY": 0.2745,
+        "normWidth": 0.0529,
+        "normHeight": 0.024
+      },
+      "target": {
+        "tag": "button",
+        "className": "inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1",
+        "text": "Mobile"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 21874
+      },
+      "id": 9,
+      "durationMs": 608
+    },
+    {
+      "kind": "click",
+      "label": "Desktop",
+      "startMs": 24716,
+      "endMs": 25253,
+      "point": {
+        "x": 1073.9,
+        "y": 286.5,
+        "normX": 0.7457,
+        "normY": 0.2865
+      },
+      "box": {
+        "x": 1031.4,
+        "y": 274.5,
+        "width": 84.9,
+        "height": 24,
+        "normX": 0.7162,
+        "normY": 0.2745,
+        "normWidth": 0.059,
+        "normHeight": 0.024
+      },
+      "target": {
+        "tag": "button",
+        "className": "inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1",
+        "text": "Desktop"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 23984
+      },
+      "id": 10,
+      "durationMs": 537
+    },
+    {
+      "kind": "click",
+      "label": "Show Safe Zone",
+      "startMs": 26065,
+      "endMs": 26625,
+      "point": {
+        "x": 1274.3,
+        "y": 286.5,
+        "normX": 0.8849,
+        "normY": 0.2865
+      },
+      "box": {
+        "x": 1204.6,
+        "y": 271.5,
+        "width": 139.4,
+        "height": 30,
+        "normX": 0.8365,
+        "normY": 0.2715,
+        "normWidth": 0.0968,
+        "normHeight": 0.03
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-pill inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font",
+        "text": "Show Safe Zone"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 25253
+      },
+      "id": 11,
+      "durationMs": 560
+    },
+    {
+      "kind": "marker",
+      "label": "safe-zone-enabled",
+      "startMs": 35460,
+      "endMs": 35460,
+      "id": 12,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "social-safe-zone",
+      "startMs": 35470,
+      "endMs": 36331,
+      "data": {
+        "slug": "social-safe-zone",
+        "narrative": "Desktop social cards with 1080×600 safe-zone overlay toggled on.",
+        "imageRelPath": "screenshots/03-social-safe-zone.webp",
+        "index": 3
+      },
+      "id": 13,
+      "durationMs": 861
+    },
+    {
+      "kind": "narration",
+      "label": "cue-4",
+      "startMs": 36331,
+      "endMs": 45051,
+      "durationMs": 8720,
+      "data": {
+        "cueIndex": 4,
+        "text": "Switch to the Cognotik Reference snapshot to compare against a healthy baseline with verified preview images, clean metadata, and zero card warnings.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 14
+    },
+    {
+      "kind": "click",
+      "label": "Cognotik Reference (healthy)",
+      "startMs": 37135,
+      "endMs": 37736,
+      "point": {
+        "x": 524.9,
+        "y": 151.5,
+        "normX": 0.3645,
+        "normY": 0.1515
+      },
+      "box": {
+        "x": 430.9,
+        "y": 138.5,
+        "width": 188,
+        "height": 26,
+        "normX": 0.2992,
+        "normY": 0.1385,
+        "normWidth": 0.1306,
+        "normHeight": 0.026
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-pill cursor-pointer px-2.5 py-1 hover:border-sky-400",
+        "text": "Cognotik Reference (healthy)"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 36331
+      },
+      "id": 15,
+      "durationMs": 601
+    },
+    {
+      "kind": "marker",
+      "label": "healthy-loaded",
+      "startMs": 45512,
+      "endMs": 45512,
+      "id": 16,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "healthy-social-cards",
+      "startMs": 45520,
+      "endMs": 46413,
+      "data": {
+        "slug": "healthy-social-cards",
+        "narrative": "Healthy reference baseline with complete Open Graph and Twitter metadata.",
+        "imageRelPath": "screenshots/04-healthy-social-cards.webp",
+        "index": 4
+      },
+      "id": 17,
+      "durationMs": 893
+    },
+    {
+      "kind": "narration",
+      "label": "cue-5",
+      "startMs": 46458,
+      "endMs": 59258,
+      "durationMs": 12800,
+      "data": {
+        "cueIndex": 5,
+        "text": "Below the cards, the External Observer Simulator projects five distinct perspectives from the same evidence: Search Engine, Social Platform, AI Crawler, Privacy Inspector, and Ordinary Visitor.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 18
+    },
+    {
+      "kind": "click",
+      "label": "AI Crawler",
+      "startMs": 47221,
+      "endMs": 47807,
+      "point": {
+        "x": 456.8,
+        "y": 591.3,
+        "normX": 0.3172,
+        "normY": 0.5913
+      },
+      "box": {
+        "x": 401.9,
+        "y": 576.3,
+        "width": 109.8,
+        "height": 30,
+        "normX": 0.2791,
+        "normY": 0.5763,
+        "normWidth": 0.0763,
+        "normHeight": 0.03
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-pill inline-flex cursor-pointer items-center gap-2 px-3 py-1.5 text-xs font-m",
+        "text": "AI Crawler"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 46458
+      },
+      "id": 19,
+      "durationMs": 586
+    },
+    {
+      "kind": "click",
+      "label": "Privacy Inspector",
+      "startMs": 49519,
+      "endMs": 50130,
+      "point": {
+        "x": 594.8,
+        "y": 591.3,
+        "normX": 0.4131,
+        "normY": 0.5913
+      },
+      "box": {
+        "x": 519.7,
+        "y": 576.3,
+        "width": 150.2,
+        "height": 30,
+        "normX": 0.3609,
+        "normY": 0.5763,
+        "normWidth": 0.1043,
+        "normHeight": 0.03
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-pill inline-flex cursor-pointer items-center gap-2 px-3 py-1.5 text-xs font-m",
+        "text": "Privacy Inspector"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 48716
+      },
+      "id": 20,
+      "durationMs": 611
+    },
+    {
+      "kind": "marker",
+      "label": "observer-personas",
+      "startMs": 59724,
+      "endMs": 59724,
+      "id": 21,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "observer-simulator",
+      "startMs": 59736,
+      "endMs": 60639,
+      "data": {
+        "slug": "observer-simulator",
+        "narrative": "External Observer Simulator inspecting the Privacy Inspector persona.",
+        "imageRelPath": "screenshots/05-observer-simulator.webp",
+        "index": 5
+      },
+      "id": 22,
+      "durationMs": 903
+    },
+    {
+      "kind": "narration",
+      "label": "cue-6",
+      "startMs": 60639,
+      "endMs": 67919,
+      "durationMs": 7280,
+      "data": {
+        "cueIndex": 6,
+        "text": "Every verdict shows exact highlights and agent-readable body text so you can see your site the way external systems do.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 23
+    },
+    {
+      "kind": "splash_outro",
+      "label": "Explore Site Doctor · Visibility & Exposure Inspector",
+      "startMs": 68401,
+      "endMs": 72284,
+      "box": {
+        "x": 168.4,
+        "y": 203.7,
+        "width": 1103.2,
+        "height": 628.6,
+        "normX": 0.1169,
+        "normY": 0.2037,
+        "normWidth": 0.7661,
+        "normHeight": 0.6286
+      },
+      "data": {
+        "heading": "Explore Site Doctor · Visibility & Exposure Inspector",
+        "repoUrl": "https://sitedr.cognotik.com/",
+        "installCmd": "./install.sh && sitedr serve --port 7880",
+        "theme": "dark",
+        "qrBox": {
+          "x": 945.6,
+          "y": 377.6,
+          "width": 254.1,
+          "height": 280.7,
+          "normX": 0.6566,
+          "normY": 0.3776,
+          "normWidth": 0.1765,
+          "normHeight": 0.2807
+        }
+      },
+      "id": 24,
+      "durationMs": 3883
+    }
+  ]
+}

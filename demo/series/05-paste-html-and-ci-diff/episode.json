@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "slug": "05-paste-html-and-ci-diff",
+  "title": "Episode 5 — Offline HTML Sandbox & CI Regression Diff",
+  "projectName": "Site Doctor",
+  "generatedAt": "2026-12-19T21:12:19.692Z",
+  "theme": "dark",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 3
+  },
+  "video": null,
+  "timelineRelPath": "timeline.json",
+  "sections": [
+    {
+      "title": "Episode 5: Offline Paste HTML Sandbox and sitedr diff CI regression gate",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "screenshot",
+          "text": "Offline Paste HTML Sandbox view.",
+          "imageRelPath": "screenshots/01-paste-html-sandbox.webp",
+          "alt": "Offline Paste HTML Sandbox view."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Instant offline WASM social preview analysis shown in light theme.",
+          "imageRelPath": "screenshots/02-wasm-analysis-light.webp",
+          "alt": "Instant offline WASM social preview analysis shown in light theme."
+        },
+        {
+          "kind": "command",
+          "text": "sitedr audit http://127.0.0.1:41689 --max-pages 10 --out baseline.sitedr.json"
+        },
+        {
+          "kind": "command",
+          "text": "sitedr diff baseline.sitedr.json current.sitedr.json --fail-on-regressions"
+        },
+        {
+          "kind": "screenshot",
+          "text": "sitedr diff detecting metadata regressions and returning exit code 1 for CI.",
+          "imageRelPath": "screenshots/03-cli-ci-diff.webp",
+          "alt": "sitedr diff detecting metadata regressions and returning exit code 1 for CI."
+        }
+      ],
+      "durationMs": 3284
+    }
+  ]
+}

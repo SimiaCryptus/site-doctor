@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 1,
+  "slug": "04-robots-and-ai-policy",
+  "title": "Episode 4 — Interactive Robots.txt & AI Crawler Matrix",
+  "projectName": "Site Doctor",
+  "generatedAt": "2026-12-19T21:12:16.351Z",
+  "clockOriginEpochMs": 1797714731794,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "durationMs": 4557
+  },
+  "segments": {
+    "introSplash": null,
+    "gameplay": {
+      "startMs": 0,
+      "endMs": 4557,
+      "durationMs": 4557,
+      "label": "gameplay"
+    },
+    "outroSplash": null,
+    "sections": [
+      {
+        "title": "Episode 4: RFC 9309 robots.txt evaluator, AI matrix, and /llms.txt inspector",
+        "status": "passed",
+        "startMs": 0,
+        "endMs": 4541,
+        "durationMs": 4576
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "click",
+      "label": "Robots & AI Agents",
+      "startMs": 234,
+      "endMs": 328,
+      "point": {
+        "x": 675.3,
+        "y": 223,
+        "normX": 0.4689,
+        "normY": 0.223
+      },
+      "box": {
+        "x": 592.9,
+        "y": 206,
+        "width": 164.8,
+        "height": 34,
+        "normX": 0.4117,
+        "normY": 0.206,
+        "normWidth": 0.1145,
+        "normHeight": 0.034
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-pill inline-flex cursor-pointer items-center gap-2 px-3.5 py-2 text-xs font-s",
+        "text": "Robots & AI Agents"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 1,
+      "durationMs": 94
+    },
+    {
+      "kind": "marker",
+      "label": "robots-tab",
+      "startMs": 338,
+      "endMs": 338,
+      "id": 2,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "robots-initial",
+      "startMs": 346,
+      "endMs": 1174,
+      "data": {
+        "slug": "robots-initial",
+        "narrative": "Interactive RFC 9309 robots.txt simulator with line-numbered match highlight.",
+        "imageRelPath": "screenshots/01-robots-initial.webp",
+        "index": 1
+      },
+      "id": 3,
+      "durationMs": 828
+    },
+    {
+      "kind": "select",
+      "label": "select",
+      "startMs": 1174,
+      "endMs": 1206,
+      "point": {
+        "x": 314,
+        "y": 378.5,
+        "normX": 0.2181,
+        "normY": 0.3785
+      },
+      "box": {
+        "x": 117,
+        "y": 361,
+        "width": 394,
+        "height": 35,
+        "normX": 0.0813,
+        "normY": 0.361,
+        "normWidth": 0.2736,
+        "normHeight": 0.035
+      },
+      "target": {
+        "tag": "select",
+        "className": "sd-input w-full px-3 py-2 text-xs",
+        "text": "GPTBot OAI-SearchBot ChatGPT-User ClaudeBot Claude-SearchBot PerplexityBot Googl"
+      },
+      "data": {
+        "value": "OAI-SearchBot"
+      },
+      "id": 4,
+      "durationMs": 32
+    },
+    {
+      "kind": "type",
+      "label": "fill",
+      "startMs": 1206,
+      "endMs": 1235,
+      "point": {
+        "x": 923,
+        "y": 378,
+        "normX": 0.641,
+        "normY": 0.378
+      },
+      "box": {
+        "x": 523,
+        "y": 361,
+        "width": 800,
+        "height": 34,
+        "normX": 0.3632,
+        "normY": 0.361,
+        "normWidth": 0.5556,
+        "normHeight": 0.034
+      },
+      "target": {
+        "tag": "input",
+        "className": "sd-input w-full px-3 py-2 text-xs"
+      },
+      "data": {
+        "text": "/admin/export"
+      },
+      "id": 5,
+      "durationMs": 29
+    },
+    {
+      "kind": "type",
+      "label": "fill",
+      "startMs": 1235,
+      "endMs": 1263,
+      "point": {
+        "x": 923,
+        "y": 378,
+        "normX": 0.641,
+        "normY": 0.378
+      },
+      "box": {
+        "x": 523,
+        "y": 361,
+        "width": 800,
+        "height": 34,
+        "normX": 0.3632,
+        "normY": 0.361,
+        "normWidth": 0.5556,
+        "normHeight": 0.034
+      },
+      "target": {
+        "tag": "input",
+        "className": "sd-input w-full px-3 py-2 text-xs"
+      },
+      "data": {
+        "text": "/articles/getting-started"
+      },
+      "id": 6,
+      "durationMs": 28
+    },
+    {
+      "kind": "marker",
+      "label": "robots-agent-tested",
+      "startMs": 1263,
+      "endMs": 1263,
+      "id": 7,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "robots-oai-search",
+      "startMs": 1267,
+      "endMs": 2061,
+      "data": {
+        "slug": "robots-oai-search",
+        "narrative": "Evaluating OAI-SearchBot against /articles/getting-started.",
+        "imageRelPath": "screenshots/02-robots-oai-search.webp",
+        "index": 2
+      },
+      "id": 8,
+      "durationMs": 794
+    },
+    {
+      "kind": "type",
+      "label": "fill",
+      "startMs": 2061,
+      "endMs": 2095,
+      "point": {
+        "x": 414.5,
+        "y": 610,
+        "normX": 0.2878,
+        "normY": 0.61
+      },
+      "box": {
+        "x": 117,
+        "y": 509,
+        "width": 595,
+        "height": 202,
+        "normX": 0.0813,
+        "normY": 0.509,
+        "normWidth": 0.4132,
+        "normHeight": 0.202
+      },
+      "target": {
+        "tag": "textarea",
+        "className": "sd-input w-full p-3 font-mono text-xs",
+        "text": "# Clinic Demo Site robots.txt User-agent: GPTBot Disallow: / User-agent: ClaudeB"
+      },
+      "data": {
+        "text": "User-agent: GPTBot\nDisallow: /\n\nUser-agent: OAI-SearchBot\nAllow: /articles/\nDisallow: /admin/\n\nUser-agent: *\nAllow: /"
+      },
+      "id": 9,
+      "durationMs": 34
+    },
+    {
+      "kind": "marker",
+      "label": "robots-live-edited",
+      "startMs": 2103,
+      "endMs": 2103,
+      "id": 10,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "robots-live-edit",
+      "startMs": 2107,
+      "endMs": 2876,
+      "data": {
+        "slug": "robots-live-edit",
+        "narrative": "Live robots.txt edit allowing OAI-SearchBot on /articles/ while blocking GPTBot.",
+        "imageRelPath": "screenshots/03-robots-live-edit.webp",
+        "index": 3
+      },
+      "id": 11,
+      "durationMs": 769
+    },
+    {
+      "kind": "marker",
+      "label": "ai-matrix",
+      "startMs": 2896,
+      "endMs": 2896,
+      "id": 12,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "ai-crawler-matrix",
+      "startMs": 2902,
+      "endMs": 3696,
+      "data": {
+        "slug": "ai-crawler-matrix",
+        "narrative": "AI & External Crawler Policy Matrix with sensitive path advisory.",
+        "imageRelPath": "screenshots/04-ai-crawler-matrix.webp",
+        "index": 4
+      },
+      "id": 13,
+      "durationMs": 794
+    },
+    {
+      "kind": "click",
+      "label": "Cognotik Reference (healthy)",
+      "startMs": 3712,
+      "endMs": 3768,
+      "point": {
+        "x": 524.9,
+        "y": 151.5,
+        "normX": 0.3645,
+        "normY": 0.1515
+      },
+      "box": {
+        "x": 430.9,
+        "y": 138.5,
+        "width": 188,
+        "height": 26,
+        "normX": 0.2992,
+        "normY": 0.1385,
+        "normWidth": 0.1306,
+        "normHeight": 0.026
+      },
+      "target": {
+        "tag": "button",
+        "className": "sd-pill cursor-pointer px-2.5 py-1 hover:border-sky-400",
+        "text": "Cognotik Reference (healthy)"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 14,
+      "durationMs": 56
+    },
+    {
+      "kind": "marker",
+      "label": "llms-txt-inspected",
+      "startMs": 3805,
+      "endMs": 3805,
+      "id": 15,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "llms-txt-inspector",
+      "startMs": 3810,
+      "endMs": 4540,
+      "data": {
+        "slug": "llms-txt-inspector",
+        "narrative": "Parsed /llms.txt roadmap with token estimate and indexed links.",
+        "imageRelPath": "screenshots/05-llms-txt-inspector.webp",
+        "index": 5
+      },
+      "id": 16,
+      "durationMs": 730
+    }
+  ]
+}
