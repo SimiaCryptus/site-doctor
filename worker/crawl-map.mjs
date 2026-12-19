@@ -795,12 +795,17 @@ function summarizeSitedrPage(p, allowDomains) {
   }
 
   const outboundLinks = [];
+  const allResolvedLinks = new Set();
   const linkedHosts = new Set();
   for (const link of p.extracted?.links || []) {
     const target = link.resolved_url || link.href;
     if (!target) continue;
     try {
       const u = new URL(target);
+      if (u.protocol === 'http:' || u.protocol === 'https:') {
+        const norm = normalizePageUrl(u.toString(), allowDomains);
+        if (norm && isHtmlLikeUrl(norm)) allResolvedLinks.add(norm);
+      }
       if (matchesAllowedDomain(u.hostname, allowDomains)) {
         linkedHosts.add(u.hostname.toLowerCase());
       }
@@ -861,7 +866,86 @@ function summarizeSitedrPage(p, allowDomains) {
     })),
     linkedHosts: [...linkedHosts].sort(),
     outboundLinkCount: outboundLinks.length,
+    _rawLinks: [...allResolvedLinks],
   };
+}
+
+function buildInterPageLinks(allPages, allowDomains) {
+  const byKey = new Map();
+  for (const p of allPages) {
+    byKey.set(pageKey(p.finalUrl, allowDomains), p);
+    p.links = {
+      outgoing: [],
+      incoming: [],
+      outgoingCount: 0,
+      incomingCount: 0,
+      inCrawlOutCount: 0,
+      externalOutCount: 0,
+    };
+  }
+
+  for (const p of allPages) {
+    const srcKey = pageKey(p.finalUrl, allowDomains);
+    const rawSet = new Set();
+    for (const u of p.sitedr?._rawLinks || []) rawSet.add(u);
+    for (const u of p._pwLinks || []) rawSet.add(u);
+
+    const seenTargetKeys = new Set();
+    const inCrawlOut = [];
+    const extOut = [];
+
+    for (const rawUrl of rawSet) {
+      const norm = normalizePageUrl(rawUrl, allowDomains);
+      if (!norm || !isHtmlLikeUrl(norm)) continue;
+      const tKey = pageKey(norm, allowDomains);
+      if (tKey === srcKey || seenTargetKeys.has(tKey)) continue;
+      seenTargetKeys.add(tKey);
+
+      const targetPage = byKey.get(tKey);
+      if (targetPage) {
+        const sameSite = targetPage.siteKey === p.siteKey;
+        inCrawlOut.push({
+          url: targetPage.finalUrl,
+          title: targetPage.playwright?.renderedTitle || targetPage.sitedr?.title || null,
+          siteKey: targetPage.siteKey,
+          sameSite,
+          inCrawl: true,
+        });
+        targetPage.links.incoming.push({
+          url: p.finalUrl,
+          title: p.playwright?.renderedTitle || p.sitedr?.title || null,
+          siteKey: p.siteKey,
+          sameSite,
+        });
+      } else {
+        let sameSite = false;
+        try {
+          sameSite = new URL(norm).hostname.toLowerCase() === p.siteHost.toLowerCase();
+        } catch {
+          // ignore
+        }
+        extOut.push({
+          url: norm,
+          title: null,
+          siteKey: null,
+          sameSite,
+          inCrawl: false,
+        });
+      }
+    }
+
+    p.links.inCrawlOutCount = inCrawlOut.length;
+    p.links.externalOutCount = extOut.length;
+    p.links.outgoingCount = inCrawlOut.length + extOut.length;
+    p.links.outgoing = [...inCrawlOut, ...extOut.slice(0, 60)];
+
+    if (p.sitedr) delete p.sitedr._rawLinks;
+    delete p._pwLinks;
+  }
+
+  for (const p of allPages) {
+    p.links.incomingCount = p.links.incoming.length;
+  }
 }
 
 function evaluatePageHealth(page, allowDomains) {
@@ -1307,6 +1391,7 @@ async function main() {
               discoveredHosts: [...pwHosts].sort(),
             };
             if (!p.httpStatus && pwRes.httpStatus) p.httpStatus = pwRes.httpStatus;
+            p._pwLinks = (pwRes.renderedLinks || []).filter((u) => isHtmlLikeUrl(u));
           });
 
           const remainingBudget = Math.min(opts.maxOrphans, Math.max(0, opts.maxPages - sitePagesByKey.size));
@@ -1363,6 +1448,7 @@ async function main() {
                   networkAssets: pwRes.networkAssets,
                   networkSummary: pwRes.networkSummary,
                 },
+                _pwLinks: (pwRes.renderedLinks || []).filter((u) => isHtmlLikeUrl(u)),
               });
             });
             sitePages = [...sitePagesByKey.values()];
@@ -1436,6 +1522,8 @@ async function main() {
     const sb = siteOrder.get(b.siteKey) ?? 9999;
     return sa !== sb ? sa - sb : a.finalUrl.localeCompare(b.finalUrl);
   });
+
+  buildInterPageLinks(allPages, opts.allowDomains);
 
   const report = {
     meta: {
