@@ -1,0 +1,18 @@
+[package]
+name = "sitedr-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure-Rust website visibility, identity, exposure, and compatibility observation engine"
+
+[dependencies]
+hex.workspace = true
+psl.workspace = true
+quick-xml.workspace = true
+regex.workspace = true
+scraper.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+url.workspace = true
