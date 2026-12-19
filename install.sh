@@ -12,6 +12,14 @@ cargo build --release --target wasm32-unknown-unknown -p sitedr-wasm
 cp target/wasm32-unknown-unknown/release/sitedr_wasm.wasm public/sitedr.wasm
 
 echo "==> Building embedded Web UI (dist-server/)"
+if [[ ! -d node_modules || ! -d node_modules/vite ]]; then
+  echo "==> Installing Web UI dependencies"
+  if [[ -f package-lock.json ]]; then
+    npm ci
+  else
+    npm install
+  fi
+fi
 npm run build:server
 
 echo "==> Building sitedr native binary with embedded UI"
