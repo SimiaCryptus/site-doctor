@@ -9,7 +9,6 @@ description = "Native async HTTP/TLS transport, sitemap discovery, and polite BF
 anyhow.workspace = true
 chrono.workspace = true
 flate2.workspace = true
-futures.workspace = true
 imagesize.workspace = true
 reqwest.workspace = true
 rustls.workspace = true

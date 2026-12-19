@@ -3,7 +3,7 @@ use crate::privacy::classify_third_party_host;
 use regex::Regex;
 use scraper::{Html, Selector};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 use url::Url;
 
@@ -134,9 +134,8 @@ pub fn extract_html(page_url: &str, html_str: &str) -> ExtractedHtml {
     }
 
     // Headings
-    for level in 1..=6 {
-        let tag = format!("h{level}");
-        if let Ok(sel) = Selector::parse(&tag) {
+    for (level, tag) in [(1, "h1"), (2, "h2"), (3, "h3"), (4, "h4"), (5, "h5"), (6, "h6")] {
+        if let Ok(sel) = Selector::parse(tag) {
             let mut count = 0usize;
             for el in document.select(&sel) {
                 count += 1;
@@ -148,7 +147,7 @@ pub fn extract_html(page_url: &str, html_str: &str) -> ExtractedHtml {
                 }
             }
             if count > 0 {
-                out.heading_counts.insert(tag, count);
+                out.heading_counts.insert(tag.to_string(), count);
             }
         }
     }

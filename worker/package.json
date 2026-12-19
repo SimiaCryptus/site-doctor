@@ -1,0 +1,20 @@
+{
+  "name": "sitedr-browser-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "playwright": "^1.52.0"
+  },
+  "optionalDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "lighthouse": "^12.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.8.2"
+  }
+}
