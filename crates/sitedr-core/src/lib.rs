@@ -142,7 +142,10 @@ Sitemap: https://example.com/sitemap.xml
         };
 
         let report = analyze_site(&site, "test-run".into(), "2026-12-19T00:00:00Z".into());
-        assert_eq!(report.sitemap_diff.orphans_in_sitemap_only, vec!["https://example.com/orphan"]);
+        assert_eq!(
+            report.sitemap_diff.orphans_in_sitemap_only,
+            vec!["https://example.com/orphan"]
+        );
         assert_eq!(report.sitemap_diff.linked_missing_from_sitemap.len(), 3);
         assert!(report.ai_agents.llms_txt.present);
         assert_eq!(report.ai_agents.llms_txt.links.len(), 1);

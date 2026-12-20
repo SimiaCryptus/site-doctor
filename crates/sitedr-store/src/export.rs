@@ -2,7 +2,10 @@ use sitedr_core::{Severity, SiteAuditReport};
 
 pub fn export_markdown(report: &SiteAuditReport) -> String {
     let mut out = String::new();
-    out.push_str(&format!("# Site Doctor Audit Report: {}\n\n", report.seed_url));
+    out.push_str(&format!(
+        "# Site Doctor Audit Report: {}\n\n",
+        report.seed_url
+    ));
     out.push_str(&format!(
         "- **Run ID**: `{}`\n- **Generated**: {}\n- **Pages Analyzed**: {} ({} browser-rendered)\n- **Errors / Warnings**: {} / {}\n\n",
         report.run_id,
@@ -15,13 +18,28 @@ pub fn export_markdown(report: &SiteAuditReport) -> String {
 
     out.push_str("## Domain Summary\n\n");
     out.push_str("| Domain | Actionable Findings |\n| :--- | :---: |\n");
-    out.push_str(&format!("| Discovery | {} |\n", report.summary.discovery_issues));
-    out.push_str(&format!("| Compatibility | {} |\n", report.summary.compatibility_issues));
+    out.push_str(&format!(
+        "| Discovery | {} |\n",
+        report.summary.discovery_issues
+    ));
+    out.push_str(&format!(
+        "| Compatibility | {} |\n",
+        report.summary.compatibility_issues
+    ));
     out.push_str(&format!("| Social | {} |\n", report.summary.social_issues));
     out.push_str(&format!("| Search | {} |\n", report.summary.search_issues));
-    out.push_str(&format!("| Robots & AI | {} |\n", report.summary.robots_ai_issues));
-    out.push_str(&format!("| Privacy & Security | {} |\n", report.summary.privacy_security_issues));
-    out.push_str(&format!("| HTTP & TLS | {} |\n\n", report.summary.http_tls_issues));
+    out.push_str(&format!(
+        "| Robots & AI | {} |\n",
+        report.summary.robots_ai_issues
+    ));
+    out.push_str(&format!(
+        "| Privacy & Security | {} |\n",
+        report.summary.privacy_security_issues
+    ));
+    out.push_str(&format!(
+        "| HTTP & TLS | {} |\n\n",
+        report.summary.http_tls_issues
+    ));
 
     out.push_str("## Grouped Findings (Root-Cause Scope)\n\n");
     for g in &report.finding_groups {

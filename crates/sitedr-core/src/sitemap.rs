@@ -97,7 +97,8 @@ pub fn parse_sitemap(raw: &str) -> SitemapParseResult {
             }
             Ok(Event::Eof) => break,
             Err(e) => {
-                res.warnings.push(format!("XML parse error in sitemap: {e}"));
+                res.warnings
+                    .push(format!("XML parse error in sitemap: {e}"));
                 break;
             }
             _ => {}
@@ -149,10 +150,7 @@ pub fn reconcile_sitemap_and_graph(
     };
     let mut diags = Vec::new();
 
-    let sitemap_set: HashSet<String> = sitemap_urls
-        .iter()
-        .map(|u| canonical_key(&u.loc))
-        .collect();
+    let sitemap_set: HashSet<String> = sitemap_urls.iter().map(|u| canonical_key(&u.loc)).collect();
 
     // Build set of URLs linked by at least one internal page
     let mut inbound_linked: HashSet<String> = HashSet::new();
@@ -167,8 +165,11 @@ pub fn reconcile_sitemap_and_graph(
                     inbound_linked.insert(canonical_key(target));
                     if let Some(&status) = link_statuses.get(target) {
                         if status >= 400 {
-                            diff.broken_internal_links
-                                .push((p.final_url.clone(), target.clone(), status));
+                            diff.broken_internal_links.push((
+                                p.final_url.clone(),
+                                target.clone(),
+                                status,
+                            ));
                         }
                     }
                 }
@@ -273,7 +274,9 @@ pub fn reconcile_sitemap_and_graph(
                 diff.linked_missing_from_sitemap.len()
             ),
             message: "Crawled HTTP 200 indexable pages are absent from sitemap.xml.".into(),
-            remediation: Some("Regenerate sitemap.xml so all canonical, indexable pages are included.".into()),
+            remediation: Some(
+                "Regenerate sitemap.xml so all canonical, indexable pages are included.".into(),
+            ),
             evidence: serde_json::json!({ "missing": diff.linked_missing_from_sitemap }),
         });
     }
@@ -293,7 +296,9 @@ pub fn reconcile_sitemap_and_graph(
                 diff.dirty_sitemap_urls.len()
             ),
             message: "Sitemaps should list only canonical HTTP 200 indexable URLs.".into(),
-            remediation: Some("Remove non-200, redirecting, blocked, or noindex URLs from sitemap.xml.".into()),
+            remediation: Some(
+                "Remove non-200, redirecting, blocked, or noindex URLs from sitemap.xml.".into(),
+            ),
             evidence: serde_json::json!({ "entries": diff.dirty_sitemap_urls }),
         });
     }
@@ -308,7 +313,10 @@ pub fn reconcile_sitemap_and_graph(
             maturity: StandardMaturity::Established,
             url: diff.broken_internal_links[0].0.clone(),
             template_id: None,
-            title: format!("{} broken internal link(s) detected", diff.broken_internal_links.len()),
+            title: format!(
+                "{} broken internal link(s) detected",
+                diff.broken_internal_links.len()
+            ),
             message: "Internal links point to URLs returning HTTP 4xx/5xx.".into(),
             remediation: Some("Update or remove broken href targets.".into()),
             evidence: serde_json::json!({ "links": diff.broken_internal_links }),

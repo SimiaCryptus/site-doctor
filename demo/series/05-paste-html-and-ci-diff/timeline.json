@@ -65,11 +65,7 @@
         "badge": "Episode 5",
         "title": "HTML Sandbox & CI Diff",
         "subtitle": "Inspect draft HTML 100% offline in WebAssembly and gate CI deployments with sitedr diff.",
-        "commands": [
-          "Paste HTML",
-          "sitedr audit",
-          "sitedr diff --fail-on-regressions"
-        ],
+        "commands": ["Paste HTML", "sitedr audit", "sitedr diff --fail-on-regressions"],
         "theme": "system"
       },
       "id": 1,

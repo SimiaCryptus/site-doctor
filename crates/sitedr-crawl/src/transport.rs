@@ -51,10 +51,7 @@ pub async fn fetch_with_redirects(
         }
 
         if matches!(status, 301 | 302 | 303 | 307 | 308) {
-            let loc = headers
-                .get("location")
-                .and_then(|v| v.first())
-                .cloned();
+            let loc = headers.get("location").and_then(|v| v.first()).cloned();
             chain.push(RedirectHop {
                 url: current.clone(),
                 status,

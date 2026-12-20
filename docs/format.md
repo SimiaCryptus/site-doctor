@@ -3,6 +3,7 @@
 ## 1. `.sitedr.json` Audit Snapshot (`schema_version: "1.0.0"`)
 
 A self-contained JSON export of `SiteAuditReport` containing:
+
 - `summary`: Clickable domain issue counts (no composite SEO score).
 - `robots`: Parsed RFC 9309 groups, line-numbered rules, sitemaps, and warnings.
 - `ai_agents`: Curated crawler policy matrix + parsed `/llms.txt` report + sensitive path alerts.
@@ -16,7 +17,11 @@ A self-contained JSON export of `SiteAuditReport` containing:
 The Rust host spawns `node worker/dist/index.js` and exchanges newline-delimited JSON messages:
 
 ```json
-{"id":"req-1","method":"audit_page","params":{"url":"https://example.com/","run_lighthouse":false,"timeout_ms":25000}}
+{
+  "id": "req-1",
+  "method": "audit_page",
+  "params": { "url": "https://example.com/", "run_lighthouse": false, "timeout_ms": 25000 }
+}
 ```
 
 The worker responds with a single JSON line containing `{ "id": "req-1", "result": RenderedEvidence }` or `{ "id": "req-1", "error": "..." }`.

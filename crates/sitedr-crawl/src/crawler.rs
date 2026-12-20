@@ -77,13 +77,37 @@ impl Default for CrawlConfig {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum CrawlEvent {
-    Started { run_id: String, seed_url: String },
-    ArtifactLoaded { kind: String, url: String, status: u16 },
-    PageFetched { url: String, status: u16, fetched: usize, max_pages: usize },
-    BrowserAudited { url: String, overflow_px: u32 },
-    Completed { run_id: String, pages: usize, errors: usize, warnings: usize },
-    Cancelled { run_id: String },
-    Error { message: String },
+    Started {
+        run_id: String,
+        seed_url: String,
+    },
+    ArtifactLoaded {
+        kind: String,
+        url: String,
+        status: u16,
+    },
+    PageFetched {
+        url: String,
+        status: u16,
+        fetched: usize,
+        max_pages: usize,
+    },
+    BrowserAudited {
+        url: String,
+        overflow_px: u32,
+    },
+    Completed {
+        run_id: String,
+        pages: usize,
+        errors: usize,
+        warnings: usize,
+    },
+    Cancelled {
+        run_id: String,
+    },
+    Error {
+        message: String,
+    },
 }
 
 /// Fast single-URL observation including redirects, TLS cert, robots.txt, llms.txt,
@@ -100,8 +124,13 @@ pub async fn inspect_single_url(
     let origin = format!(
         "{}://{}{}",
         final_parsed.scheme(),
-        final_parsed.host_str().ok_or_else(|| anyhow!("missing host"))?,
-        final_parsed.port().map(|p| format!(":{p}")).unwrap_or_default()
+        final_parsed
+            .host_str()
+            .ok_or_else(|| anyhow!("missing host"))?,
+        final_parsed
+            .port()
+            .map(|p| format!(":{p}"))
+            .unwrap_or_default()
     );
     let tls = if outcome.final_url.starts_with("https://") {
         inspect_tls_cert(&outcome.final_url).await.ok()
@@ -213,17 +242,25 @@ pub async fn crawl_and_audit_site(
     };
 
     // 2. Fetch robots.txt, llms.txt, llms-full.txt
-    let (robots_status, robots_txt) = match fetch_text_best_effort(&client, &format!("{origin}/robots.txt")).await {
-        Some((st, body)) => {
-            emit(CrawlEvent::ArtifactLoaded {
-                kind: "robots_txt".into(),
-                url: format!("{origin}/robots.txt"),
-                status: st,
-            });
-            (Some(st), if (200..300).contains(&st) { Some(body) } else { None })
-        }
-        None => (None, None),
-    };
+    let (robots_status, robots_txt) =
+        match fetch_text_best_effort(&client, &format!("{origin}/robots.txt")).await {
+            Some((st, body)) => {
+                emit(CrawlEvent::ArtifactLoaded {
+                    kind: "robots_txt".into(),
+                    url: format!("{origin}/robots.txt"),
+                    status: st,
+                });
+                (
+                    Some(st),
+                    if (200..300).contains(&st) {
+                        Some(body)
+                    } else {
+                        None
+                    },
+                )
+            }
+            None => (None, None),
+        };
     let robots_parsed = parse_robots_txt(robots_txt.as_deref().unwrap_or(""), robots_status);
 
     let llms_txt = fetch_text_best_effort(&client, &format!("{origin}/llms.txt"))
@@ -257,7 +294,10 @@ pub async fn crawl_and_audit_site(
     let mut sitemap_warnings: Vec<String> = Vec::new();
 
     while let Some(sm_url) = sitemap_queue.pop_front() {
-        if cancel.is_cancelled() || !seen_sitemaps.insert(sm_url.clone()) || seen_sitemaps.len() > 25 {
+        if cancel.is_cancelled()
+            || !seen_sitemaps.insert(sm_url.clone())
+            || seen_sitemaps.len() > 25
+        {
             continue;
         }
         if let Some((st, body)) = fetch_sitemap_text(&client, &sm_url).await {
@@ -289,13 +329,17 @@ pub async fn crawl_and_audit_site(
 
     while let Some((url, depth)) = queue.pop_front() {
         if cancel.is_cancelled() {
-            emit(CrawlEvent::Cancelled { run_id: run_id.clone() });
+            emit(CrawlEvent::Cancelled {
+                run_id: run_id.clone(),
+            });
             break;
         }
         if page_evidences.len() >= config.max_pages {
             break;
         }
-        if config.respect_robots && !evaluate_robots(&robots_parsed, &config.user_agent, &url).allowed {
+        if config.respect_robots
+            && !evaluate_robots(&robots_parsed, &config.user_agent, &url).allowed
+        {
             continue;
         }
 
@@ -332,8 +376,11 @@ pub async fn crawl_and_audit_site(
                                 if let Some(q) = tu.query() {
                                     if !q.is_empty() {
                                         let base = base_path_key(&tu);
-                                        let seen_q = query_variants_by_base.entry(base).or_default();
-                                        if !seen_q.contains(q) && seen_q.len() >= config.max_query_variants {
+                                        let seen_q =
+                                            query_variants_by_base.entry(base).or_default();
+                                        if !seen_q.contains(q)
+                                            && seen_q.len() >= config.max_query_variants
+                                        {
                                             continue;
                                         }
                                         seen_q.insert(q.to_string());
@@ -413,14 +460,13 @@ pub async fn crawl_and_audit_site(
                 if cancel.is_cancelled() {
                     break;
                 }
-                if let Some(page_ev) = page_evidences.iter_mut().find(|p| &p.final_url == target_url) {
-                    if let Ok(rendered) = run_browser_audit(
-                        &worker_script,
-                        target_url,
-                        config.run_lighthouse,
-                        25_000,
-                    )
-                    .await
+                if let Some(page_ev) = page_evidences
+                    .iter_mut()
+                    .find(|p| &p.final_url == target_url)
+                {
+                    if let Ok(rendered) =
+                        run_browser_audit(&worker_script, target_url, config.run_lighthouse, 25_000)
+                            .await
                     {
                         let overflow = rendered.scroll_width.saturating_sub(rendered.client_width);
                         let has_failure = overflow > 1
@@ -453,7 +499,8 @@ pub async fn crawl_and_audit_site(
                         if let Ok(rendered) =
                             run_browser_audit(&worker_script, url, false, 20_000).await
                         {
-                            let overflow = rendered.scroll_width.saturating_sub(rendered.client_width);
+                            let overflow =
+                                rendered.scroll_width.saturating_sub(rendered.client_width);
                             page_ev.rendered = Some(rendered);
                             extra += 1;
                             emit(CrawlEvent::BrowserAudited {

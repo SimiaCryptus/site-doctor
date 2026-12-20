@@ -133,7 +133,10 @@ pub fn analyze_search_visibility(
             url: page.final_url.clone(),
             template_id: tid.clone(),
             title: "Multiple canonical URLs declared".into(),
-            message: format!("Found {} canonical link tags; search engines may ignore all of them.", extracted.canonicals.len()),
+            message: format!(
+                "Found {} canonical link tags; search engines may ignore all of them.",
+                extracted.canonicals.len()
+            ),
             remediation: Some("Emit exactly one <link rel=\"canonical\"> per page.".into()),
             evidence: serde_json::json!({ "canonicals": extracted.canonicals }),
         });
@@ -150,7 +153,9 @@ pub fn analyze_search_visibility(
                 url: page.final_url.clone(),
                 template_id: tid.clone(),
                 title: "Canonical link uses a relative URL".into(),
-                message: format!("Canonical href is '{raw_can}'; Google strongly recommends absolute URLs."),
+                message: format!(
+                    "Canonical href is '{raw_can}'; Google strongly recommends absolute URLs."
+                ),
                 remediation: Some(format!(
                     "Use the absolute URL '{}'.",
                     resolve_url(base_url.as_ref(), raw_can)
@@ -203,7 +208,9 @@ pub fn analyze_search_visibility(
                 template_id: tid.clone(),
                 title: "Invalid JSON-LD structured data".into(),
                 message: block.errors.join("; "),
-                remediation: Some("Fix the JSON syntax and ensure @context and @type are declared.".into()),
+                remediation: Some(
+                    "Fix the JSON syntax and ensure @context and @type are declared.".into(),
+                ),
                 evidence: serde_json::json!({ "errors": block.errors }),
             });
         }

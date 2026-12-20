@@ -4,11 +4,7 @@ Disregard `Unlighthouse` - we can do better
 
 ---
 
-
-
-
 ---
-
 
 Ah, that changes the framing substantially.
 
@@ -26,15 +22,15 @@ That encompasses search engines, social networks, AI agents, crawlers, and ordin
 
 Arguably the most visually compelling feature, and an excellent centerpiece for the demo.
 
-* Open Graph metadata  
-* Twitter/X Cards  
-* LinkedIn previews  
-* Facebook previews  
-* Discord embeds  
-* Slack unfurls  
-* Image dimensions and aspect ratios  
-* Favicon and application icons  
-* Missing or conflicting metadata
+- Open Graph metadata
+- Twitter/X Cards
+- LinkedIn previews
+- Facebook previews
+- Discord embeds
+- Slack unfurls
+- Image dimensions and aspect ratios
+- Favicon and application icons
+- Missing or conflicting metadata
 
 **Show actual rendered preview cards**, not merely a list of metadata fields.
 
@@ -42,24 +38,24 @@ Distinguish between a simulated preview and what a platform actually renders, si
 
 ### **2\. Search visibility**
 
-* Titles and descriptions  
-* Canonical URLs  
-* Sitemaps  
-* Indexing directives  
-* Structured data  
-* Internal linking  
-* Search-engine accessibility
+- Titles and descriptions
+- Canonical URLs
+- Sitemaps
+- Indexing directives
+- Structured data
+- Internal linking
+- Search-engine accessibility
 
 No arbitrary SEO scores.
 
 ### **3\. Robots and crawlers**
 
-* `robots.txt` parsing  
-* User-agent-specific rules  
-* Sitemap declarations  
-* Crawl-delay directives where applicable  
-* Bot-specific access policies  
-* Conflicting rules
+- `robots.txt` parsing
+- User-agent-specific rules
+- Sitemap declarations
+- Crawl-delay directives where applicable
+- Bot-specific access policies
+- Conflicting rules
 
 I'd make this interactive:
 
@@ -69,12 +65,12 @@ I'd make this interactive:
 
 A distinct area, although it overlaps with robots.
 
-* AI crawler permissions  
-* AI-oriented metadata and discovery conventions  
-* `llms.txt` inspection  
-* Agent-accessible content  
-* Machine-readable structured data  
-* Differences between crawler access and actual authorization
+- AI crawler permissions
+- AI-oriented metadata and discovery conventions
+- `llms.txt` inspection
+- Agent-accessible content
+- Machine-readable structured data
+- Differences between crawler access and actual authorization
 
 Importantly, distinguish established standards from emerging conventions.
 
@@ -82,28 +78,28 @@ Importantly, distinguish established standards from emerging conventions.
 
 This is potentially the most interesting category.
 
-* Third-party scripts  
-* External fonts and resources  
-* Analytics and tracking integrations  
-* Cookie declarations  
-* Referrer policy  
-* Content Security Policy  
-* Permissions Policy  
-* Exposed metadata  
-* Accidental indexing of sensitive paths
+- Third-party scripts
+- External fonts and resources
+- Analytics and tracking integrations
+- Cookie declarations
+- Referrer policy
+- Content Security Policy
+- Permissions Policy
+- Exposed metadata
+- Accidental indexing of sensitive paths
 
 A static inspection can identify potential exposure, but it cannot establish complete privacy compliance or prove that a tracker executes.
 
 ### **6\. HTTP and delivery**
 
-* Redirects  
-* Response headers  
-* HTTPS  
-* MIME types  
-* Compression  
-* Cache behavior  
-* Certificate information  
-* CORS configuration
+- Redirects
+- Response headers
+- HTTPS
+- MIME types
+- Compression
+- Cache behavior
+- Certificate information
+- CORS configuration
 
 This is where the native Rust transport becomes particularly valuable.
 
@@ -115,31 +111,32 @@ I would change the earlier design slightly.
 
 Instead of an SEO audit engine, build a **website observation engine**.
 
-      	Website / URL  
-            	\|  
-    	Observation Layer  
-            	\|  
-   	Collected Evidence  
-            	\|  
-	\+-----------+-----------+  
-	\|       	\|       	\|  
-  Search  	Social  	Privacy  
-	\|       	\|       	\|  
-  Robots  	Agents   	HTTP  
-	\|       	\|       	\|  
-	\+-----------+-----------+  
-            	\|  
-     	Unified Report
+      	Website / URL
+            	\|
+    	Observation Layer
+            	\|
+    Collected Evidence
+            	\|
+    \+-----------+-----------+
+    \|       	\|       	\|
+
+Search Social Privacy  
+\| \| \|  
+Robots Agents HTTP  
+\| \| \|  
+\+-----------+-----------+  
+\|  
+Unified Report
 
 The distinction matters because multiple analyses depend on the same evidence.
 
 For example, a single HTML document might contain:
 
-* A canonical URL relevant to search.  
-* An Open Graph image relevant to social previews.  
-* A robots directive relevant to indexing.  
-* Third-party scripts relevant to privacy.  
-* JSON-LD relevant to search engines and AI consumers.
+- A canonical URL relevant to search.
+- An Open Graph image relevant to social previews.
+- A robots directive relevant to indexing.
+- Third-party scripts relevant to privacy.
+- JSON-LD relevant to search engines and AI consumers.
 
 **Fetch once, analyze many ways.**
 
@@ -151,11 +148,11 @@ And retain the raw evidence so findings are reproducible.
 
 Rather than organizing everything around abstract diagnostics, let users select a perspective:
 
-* 🔎 Search engine  
-* 💬 Social platform  
-* 🤖 AI crawler  
-* 🕵️ Privacy inspector  
-* 🌐 Ordinary visitor
+- 🔎 Search engine
+- 💬 Social platform
+- 🤖 AI crawler
+- 🕵️ Privacy inspector
+- 🌐 Ordinary visitor
 
 Then show what that observer can discover and how it interprets the page.
 
@@ -181,16 +178,16 @@ We're building a **website auditing and diagnostics tool**, with social previews
 
 This is the foundation.
 
-* Discover and parse `sitemap.xml`.  
-* Support sitemap indexes, nested sitemaps, and compressed sitemaps.  
-* Discover sitemaps declared in `robots.txt`.  
-* Crawl internal links to find pages absent from sitemaps.  
-* Detect sitemap entries returning errors or redirects.  
-* Detect orphaned pages, where discoverable through sitemaps or other inputs.  
-* Identify duplicate URLs and canonical conflicts.  
-* Detect broken internal and external links.  
-* Respect robots rules and configurable crawl limits.  
-* Track crawl progress and support cancellation.
+- Discover and parse `sitemap.xml`.
+- Support sitemap indexes, nested sitemaps, and compressed sitemaps.
+- Discover sitemaps declared in `robots.txt`.
+- Crawl internal links to find pages absent from sitemaps.
+- Detect sitemap entries returning errors or redirects.
+- Detect orphaned pages, where discoverable through sitemaps or other inputs.
+- Identify duplicate URLs and canonical conflicts.
+- Detect broken internal and external links.
+- Respect robots rules and configurable crawl limits.
+- Track crawl progress and support cancellation.
 
 **Crucially, compare the sitemap inventory against the actual link graph.**
 
@@ -202,64 +199,64 @@ Every discovered page should undergo a configurable audit.
 
 **Mobile compatibility**
 
-* Viewport configuration.  
-* Responsive CSS indicators.  
-* Fixed-width elements.  
-* Horizontal overflow.  
-* Touch target sizing.  
-* Font readability.  
-* Mobile rendering errors.
+- Viewport configuration.
+- Responsive CSS indicators.
+- Fixed-width elements.
+- Horizontal overflow.
+- Touch target sizing.
+- Font readability.
+- Mobile rendering errors.
 
 **Technical correctness**
 
-* HTTP errors and redirects.  
-* Missing resources.  
-* JavaScript exceptions.  
-* Mixed content.  
-* Invalid HTML.  
-* Duplicate IDs.  
-* Missing image alternatives.  
-* Accessibility problems.  
-* Performance indicators.
+- HTTP errors and redirects.
+- Missing resources.
+- JavaScript exceptions.
+- Mixed content.
+- Invalid HTML.
+- Duplicate IDs.
+- Missing image alternatives.
+- Accessibility problems.
+- Performance indicators.
 
 Some checks require actual browser rendering. Static HTML inspection alone cannot reliably determine whether a page works on mobile.
 
 ### **3\. Social previews**
 
-* Open Graph.  
-* Twitter/X cards.  
-* LinkedIn, Discord, Slack, Facebook previews.  
-* Image accessibility and dimensions.  
-* Simulated mobile and desktop previews.  
-* Missing metadata and fallback behavior.
+- Open Graph.
+- Twitter/X cards.
+- LinkedIn, Discord, Slack, Facebook previews.
+- Image accessibility and dimensions.
+- Simulated mobile and desktop previews.
+- Missing metadata and fallback behavior.
 
 ### **4\. Search and indexing**
 
-* Titles and descriptions.  
-* Canonicals.  
-* Meta robots and `X-Robots-Tag`.  
-* Structured data.  
-* Indexability.  
-* Internal linking.  
-* Sitemap consistency.
+- Titles and descriptions.
+- Canonicals.
+- Meta robots and `X-Robots-Tag`.
+- Structured data.
+- Indexability.
+- Internal linking.
+- Sitemap consistency.
 
 ### **5\. Robots and AI agents**
 
-* Robots rules by user agent.  
-* AI crawler permissions.  
-* `llms.txt`.  
-* Agent discovery conventions.  
-* Machine-readable content.  
-* Conflicting or ambiguous policies.
+- Robots rules by user agent.
+- AI crawler permissions.
+- `llms.txt`.
+- Agent discovery conventions.
+- Machine-readable content.
+- Conflicting or ambiguous policies.
 
 ### **6\. Privacy and security**
 
-* Cookies and third-party requests.  
-* Tracking scripts.  
-* CSP, referrer, and permissions policies.  
-* Sensitive metadata exposure.  
-* HTTPS and TLS diagnostics.  
-* Security-related HTTP headers.
+- Cookies and third-party requests.
+- Tracking scripts.
+- CSP, referrer, and permissions policies.
+- Sensitive metadata exposure.
+- HTTPS and TLS diagnostics.
+- Security-related HTTP headers.
 
 ---
 
@@ -267,33 +264,33 @@ Some checks require actual browser rendering. Static HTML inspection alone canno
 
 I'd separate **three levels of observation**:
 
-| Level | Mechanism | What it establishes |
-| ----- | ----- | ----- |
-| 1\. Static | HTTP \+ HTML parsing | Metadata, links, directives, resources |
-| 2\. Rendered | Headless browser | Layout, JavaScript, mobile behavior |
-| 3\. Network | Browser instrumentation \+ HTTP diagnostics | Requests, cookies, redirects, failures |
+| Level        | Mechanism                                   | What it establishes                    |
+| ------------ | ------------------------------------------- | -------------------------------------- |
+| 1\. Static   | HTTP \+ HTML parsing                        | Metadata, links, directives, resources |
+| 2\. Rendered | Headless browser                            | Layout, JavaScript, mobile behavior    |
+| 3\. Network  | Browser instrumentation \+ HTTP diagnostics | Requests, cookies, redirects, failures |
 
 This matters for the PWA/Rust split.
 
 ### **PWA demo**
 
-* Sitemap inspection where CORS permits.  
-* HTML and metadata analysis.  
-* Social preview simulation.  
-* Static accessibility checks.  
-* Limited crawling.  
-* Uploaded HTML and sitemap analysis.
+- Sitemap inspection where CORS permits.
+- HTML and metadata analysis.
+- Social preview simulation.
+- Static accessibility checks.
+- Limited crawling.
+- Uploaded HTML and sitemap analysis.
 
 ### **Native Rust application**
 
 Everything above, plus:
 
-* Unrestricted HTTP crawling, subject to network access and site policies.  
-* Browser-based mobile rendering tests.  
-* JavaScript error collection.  
-* Network request inspection.  
-* Detailed redirect and TLS diagnostics.  
-* Full-site audit persistence.
+- Unrestricted HTTP crawling, subject to network access and site policies.
+- Browser-based mobile rendering tests.
+- JavaScript error collection.
+- Network request inspection.
+- Detailed redirect and TLS diagnostics.
+- Full-site audit persistence.
 
 For rendered audits, I'd use a browser automation component rather than trying to recreate browser layout behavior in Rust.
 
@@ -310,7 +307,7 @@ For example:
 > Likely shared template issue.
 
 > Affected pages: 18  
->  Representative page: `/articles/example`
+> Representative page: `/articles/example`
 
 > Suggested fix: Add the viewport declaration to the shared HTML template.
 
@@ -318,9 +315,9 @@ That's much more useful than 18 independent warnings.
 
 The system should distinguish:
 
-1. **Page-specific errors**  
-2. **Site-wide configuration errors**  
-3. **Shared-template errors**  
+1. **Page-specific errors**
+2. **Site-wide configuration errors**
+3. **Shared-template errors**
 4. **Discovery and navigation errors**
 
 The shared-template classification can initially be heuristic rather than requiring sophisticated page clustering.
@@ -329,12 +326,12 @@ The shared-template classification can initially be heuristic rather than requir
 
 Instead, show independently meaningful results:
 
-* **Discovery:** 42 pages found, 3 sitemap inconsistencies.  
-* **Compatibility:** 4 mobile rendering problems.  
-* **Social:** 6 pages missing preview images.  
-* **Privacy:** 2 unexpected third-party domains.  
-* **Robots:** 1 conflicting crawler policy.  
-* **Technical:** 3 broken internal links.
+- **Discovery:** 42 pages found, 3 sitemap inconsistencies.
+- **Compatibility:** 4 mobile rendering problems.
+- **Social:** 6 pages missing preview images.
+- **Privacy:** 2 unexpected third-party domains.
+- **Robots:** 1 conflicting crawler policy.
+- **Technical:** 3 broken internal links.
 
 And make each number clickable.
 
@@ -346,14 +343,14 @@ And there are some surprisingly good open-source options. One in particular, **U
 
 ## **1\. The tools I'd seriously consider**
 
-| Tool | What we'd outsource | Integration |
-| ----- | ----- | ----- |
-| **Lighthouse** | Mobile performance, accessibility, SEO, best practices | Node CLI / JSON |
-| **Unlighthouse** | Site-wide Lighthouse audits, crawling, sampling | Node CLI / library |
-| **Playwright** | Mobile emulation, screenshots, browser errors | Node / browser automation |
-| **axe-core** | Accessibility diagnostics | JS / Playwright |
-| **Spider** | Fast site crawling and link discovery | Rust crate |
-| **PageSpeed Insights API** | Remote mobile performance audits | HTTP / JSON |
+| Tool                       | What we'd outsource                                    | Integration               |
+| -------------------------- | ------------------------------------------------------ | ------------------------- |
+| **Lighthouse**             | Mobile performance, accessibility, SEO, best practices | Node CLI / JSON           |
+| **Unlighthouse**           | Site-wide Lighthouse audits, crawling, sampling        | Node CLI / library        |
+| **Playwright**             | Mobile emulation, screenshots, browser errors          | Node / browser automation |
+| **axe-core**               | Accessibility diagnostics                              | JS / Playwright           |
+| **Spider**                 | Fast site crawling and link discovery                  | Rust crate                |
+| **PageSpeed Insights API** | Remote mobile performance audits                       | HTTP / JSON               |
 
 ### **Lighthouse**
 
@@ -361,12 +358,12 @@ Google's open-source auditing engine.
 
 It already handles substantial portions of:
 
-* Mobile performance  
-* Rendering performance  
-* Accessibility  
-* SEO  
-* Browser best practices  
-* Performance recommendations
+- Mobile performance
+- Rendering performance
+- Accessibility
+- SEO
+- Browser best practices
+- Performance recommendations
 
 It supports programmatic execution and structured reports. [\[github.com\]](https://github.com/GoogleChrome/lighthouse/blob/main/readme.md), [\[github.com\]](https://github.com/GoogleChrome/lighthouse/tree/master/docs)
 
@@ -378,12 +375,12 @@ This one is particularly interesting.
 
 [Unlighthouse](https://unlighthouse.dev/) already provides:
 
-* Sitemap discovery  
-* Internal link crawling  
-* Parallel Lighthouse audits  
-* Representative-page sampling  
-* Site-wide aggregation  
-* Interactive reporting
+- Sitemap discovery
+- Internal link crawling
+- Parallel Lighthouse audits
+- Representative-page sampling
+- Site-wide aggregation
+- Interactive reporting
 
 It even has a developing architecture with interchangeable crawler, auditor, and storage components. [\[unlighthouse.dev\]](https://unlighthouse.dev/guide/getting-started/installation), [\[unlighthouse.dev\]](https://unlighthouse.dev/v1/architecture)
 
@@ -399,12 +396,12 @@ We might want its engine without its UI.
 
 I'd use it for things Lighthouse doesn't adequately characterize:
 
-* Actual mobile screenshots  
-* Horizontal overflow  
-* JavaScript exceptions  
-* Failed resource requests  
-* Responsive layout comparisons  
-* Interactive behavior
+- Actual mobile screenshots
+- Horizontal overflow
+- JavaScript exceptions
+- Failed resource requests
+- Responsive layout comparisons
+- Interactive behavior
 
 **Verdict:** Use selectively, not on every page by default.
 
@@ -436,9 +433,9 @@ This means our browser-only demo could potentially offer real mobile audits with
 
 The distinction:
 
-* Browser fetch: constrained by CORS.  
-* Remote API: analysis executes on Google's infrastructure.  
-* Native application: analysis executes locally.
+- Browser fetch: constrained by CORS.
+- Remote API: analysis executes on Google's infrastructure.
+- Native application: analysis executes locally.
 
 The API can be used without an API key, although Google recommends one for frequent automated requests. [\[developers...google.com\]](https://developers.google.com/speed/docs/insights/v5/get-started)
 
@@ -451,29 +448,29 @@ A pure PWA would still need to account for the API's own cross-origin accessibil
 Rather than tightly coupling the product to any particular tool:
 
 interface DiagnosticProvider {  
-  id: string;  
-  capabilities: string\[\];  
-  analyze(  
-	target: AuditTarget,  
-	context: AuditContext  
-  ): Promise\<DiagnosticResult\[\]\>;  
+id: string;  
+capabilities: string\[\];  
+analyze(  
+target: AuditTarget,  
+context: AuditContext  
+): Promise\<DiagnosticResult\[\]\>;  
 }
 
 Example providers:
 
-| Provider | Browser | Native |
-| ----- | ----- | ----- |
-| Metadata inspector | ✅ | ✅ |
-| Sitemap validator | ✅\* | ✅ |
-| Robots inspector | ✅\* | ✅ |
-| Social preview renderer | ✅ | ✅ |
-| PageSpeed API | Conditional | ✅ |
-| Lighthouse local | ❌ | ✅ |
-| Playwright | ❌ | ✅ |
-| axe-core | ✅\* | ✅ |
-| Spider crawler | ❌ | ✅ |
+| Provider                | Browser     | Native |
+| ----------------------- | ----------- | ------ |
+| Metadata inspector      | ✅          | ✅     |
+| Sitemap validator       | ✅\*        | ✅     |
+| Robots inspector        | ✅\*        | ✅     |
+| Social preview renderer | ✅          | ✅     |
+| PageSpeed API           | Conditional | ✅     |
+| Lighthouse local        | ❌          | ✅     |
+| Playwright              | ❌          | ✅     |
+| axe-core                | ✅\*        | ✅     |
+| Spider crawler          | ❌          | ✅     |
 
-*Subject to accessible content and browser restrictions.*
+_Subject to accessible content and browser restrictions._
 
 The important architectural decision is that providers return **evidence and findings**, not just scores.
 
@@ -485,37 +482,37 @@ Don't run Lighthouse against every page indiscriminately.
 
 Suppose a site contains:
 
-* 200 blog posts  
-* 30 documentation pages  
-* 10 interactive applications  
-* 5 landing pages
+- 200 blog posts
+- 30 documentation pages
+- 10 interactive applications
+- 5 landing pages
 
 Running full mobile audits against all 245 pages could be wasteful.
 
 Instead:
 
-1. Crawl every page cheaply.  
-2. Extract metadata and basic structural information.  
-3. Group pages by likely template or structural similarity.  
-4. Run expensive rendered audits on representative pages.  
+1. Crawl every page cheaply.
+2. Extract metadata and basic structural information.
+3. Group pages by likely template or structural similarity.
+4. Run expensive rendered audits on representative pages.
 5. Expand testing when a representative fails.
 
 Unlighthouse already implements forms of sampling, so we should evaluate whether its behavior is sufficient before implementing our own. [\[http\://unl...e-sites.md\]](http://unlighthouse.dev/guide/recipes/large-sites.md)
 
 ## **5\. My preferred stack now**
 
-| Component | Choice |
-| ----- | ----- |
-| Core application | Rust |
-| Desktop packaging | Tauri |
-| Browser interface | TypeScript |
-| Browser-compatible analysis | Rust/WASM or TypeScript |
-| Native crawling | Spider |
-| Site-wide mobile auditing | Unlighthouse |
-| Detailed browser diagnostics | Playwright |
-| Accessibility | axe-core |
-| Remote mobile audits | PageSpeed Insights |
-| Persistence | SQLite |
+| Component                    | Choice                  |
+| ---------------------------- | ----------------------- |
+| Core application             | Rust                    |
+| Desktop packaging            | Tauri                   |
+| Browser interface            | TypeScript              |
+| Browser-compatible analysis  | Rust/WASM or TypeScript |
+| Native crawling              | Spider                  |
+| Site-wide mobile auditing    | Unlighthouse            |
+| Detailed browser diagnostics | Playwright              |
+| Accessibility                | axe-core                |
+| Remote mobile audits         | PageSpeed Insights      |
+| Persistence                  | SQLite                  |
 
 ### **One architectural caution**
 
@@ -537,12 +534,11 @@ It already combines sitemap discovery, crawling, Lighthouse, and site-wide repor
 
 Then concentrate our original engineering on what those tools don't provide together:
 
-* Social preview simulation  
-* Robots and AI-agent policy inspection  
-* Privacy diagnostics  
-* Cross-page consistency analysis  
-* Unified, actionable reporting  
-* A genuinely lightweight PWA experience
+- Social preview simulation
+- Robots and AI-agent policy inspection
+- Privacy diagnostics
+- Cross-page consistency analysis
+- Unified, actionable reporting
+- A genuinely lightweight PWA experience
 
 That's where the product becomes distinctive, rather than becoming another implementation of Lighthouse.
-

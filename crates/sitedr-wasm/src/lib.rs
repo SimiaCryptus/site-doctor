@@ -53,9 +53,8 @@ fn write_output(bytes: &[u8]) -> *mut u8 {
 }
 
 fn write_json<T: serde::Serialize>(val: &T) -> *mut u8 {
-    let bytes = serde_json::to_vec(val).unwrap_or_else(|e| {
-        format!(r#"{{"error":"serialization failed: {e}"}}"#).into_bytes()
-    });
+    let bytes = serde_json::to_vec(val)
+        .unwrap_or_else(|e| format!(r#"{{"error":"serialization failed: {e}"}}"#).into_bytes());
     write_output(&bytes)
 }
 
@@ -75,8 +74,14 @@ pub extern "C" fn sitedr_analyze_page(ptr: *const u8, len: usize) -> *mut u8 {
     let raw = read_input(ptr, len);
     match serde_json::from_str::<AnalyzePageInput>(&raw) {
         Ok(inp) => {
-            let rob = inp.robots_txt.as_deref().map(|r| parse_robots_txt(r, Some(200)));
-            let llms = inp.llms_txt.as_deref().map(|l| parse_llms_txt(Some(l), None, None));
+            let rob = inp
+                .robots_txt
+                .as_deref()
+                .map(|r| parse_robots_txt(r, Some(200)));
+            let llms = inp
+                .llms_txt
+                .as_deref()
+                .map(|l| parse_llms_txt(Some(l), None, None));
             let res = analyze_page(&inp.page, rob.as_ref(), llms.as_ref());
             write_json(&res)
         }
@@ -97,7 +102,9 @@ pub extern "C" fn sitedr_analyze_site(ptr: *const u8, len: usize) -> *mut u8 {
     match serde_json::from_str::<AnalyzeSiteInput>(&raw) {
         Ok(inp) => {
             let run_id = inp.run_id.unwrap_or_else(|| "wasm-run".to_string());
-            let ts = inp.generated_at.unwrap_or_else(|| "1970-01-01T00:00:00Z".to_string());
+            let ts = inp
+                .generated_at
+                .unwrap_or_else(|| "1970-01-01T00:00:00Z".to_string());
             let res = analyze_site(&inp.site, run_id, ts);
             write_json(&res)
         }
@@ -144,7 +151,11 @@ pub extern "C" fn sitedr_parse_llms_txt(ptr: *const u8, len: usize) -> *mut u8 {
     let raw = read_input(ptr, len);
     match serde_json::from_str::<ParseLlmsInput>(&raw) {
         Ok(inp) => {
-            let parsed = parse_llms_txt(inp.raw.as_deref(), inp.full_raw.as_deref(), inp.url.as_deref());
+            let parsed = parse_llms_txt(
+                inp.raw.as_deref(),
+                inp.full_raw.as_deref(),
+                inp.url.as_deref(),
+            );
             write_json(&parsed)
         }
         Err(e) => write_error(&format!("invalid ParseLlmsInput JSON: {e}")),

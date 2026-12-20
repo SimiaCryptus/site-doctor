@@ -20,7 +20,11 @@ const KNOWN_VENDORS: &[(&str, &str, &str)] = &[
     ("cdn.segment.com", "Segment", "analytics"),
     ("cdn.mxpnl.com", "Mixpanel", "analytics"),
     ("cdn.amplitude.com", "Amplitude", "analytics"),
-    ("static.cloudflareinsights.com", "Cloudflare Web Analytics", "analytics"),
+    (
+        "static.cloudflareinsights.com",
+        "Cloudflare Web Analytics",
+        "analytics",
+    ),
     ("plausible.io", "Plausible Analytics", "analytics"),
     ("fonts.googleapis.com", "Google Fonts", "fonts"),
     ("fonts.gstatic.com", "Google Fonts", "fonts"),
@@ -63,7 +67,10 @@ pub fn analyze_privacy_and_security(
                 third_party_domains.insert(d.clone());
             }
             if let (Some(v), Some(cat)) = (&res.vendor, &res.category) {
-                if matches!(cat.as_str(), "analytics" | "advertising" | "tag_manager" | "session_replay") {
+                if matches!(
+                    cat.as_str(),
+                    "analytics" | "advertising" | "tag_manager" | "session_replay"
+                ) {
                     tracker_vendors.insert(format!("{v} ({cat})"));
                 }
             }
@@ -104,7 +111,10 @@ pub fn analyze_privacy_and_security(
             url: page.final_url.clone(),
             template_id: tid.clone(),
             title: "Mixed content (HTTP subresources on HTTPS page)".into(),
-            message: format!("Found {} insecure http:// subresource reference(s).", mixed_urls.len()),
+            message: format!(
+                "Found {} insecure http:// subresource reference(s).",
+                mixed_urls.len()
+            ),
             remediation: Some("Upgrade all subresource URLs to https:// or relative paths.".into()),
             evidence: serde_json::json!({ "urls": mixed_urls }),
         });
@@ -237,7 +247,9 @@ pub fn analyze_privacy_and_security(
                 template_id: tid.clone(),
                 title: "Server exposes X-Powered-By version banner".into(),
                 message: format!("Header discloses backend stack: {}.", powered_by.join(", ")),
-                remediation: Some("Disable X-Powered-By at the web server or framework layer.".into()),
+                remediation: Some(
+                    "Disable X-Powered-By at the web server or framework layer.".into(),
+                ),
                 evidence: serde_json::json!({ "x_powered_by": powered_by }),
             });
         }
@@ -267,8 +279,14 @@ pub fn analyze_privacy_and_security(
                     url: page.final_url.clone(),
                     template_id: tid.clone(),
                     title: format!("Cookie '{name}' missing security attribute(s)"),
-                    message: format!("Set-Cookie for '{name}' is missing: {}.", missing_flags.join(", ")),
-                    remediation: Some("Set Secure; HttpOnly; SameSite=Lax (or Strict) on session/auth cookies.".into()),
+                    message: format!(
+                        "Set-Cookie for '{name}' is missing: {}.",
+                        missing_flags.join(", ")
+                    ),
+                    remediation: Some(
+                        "Set Secure; HttpOnly; SameSite=Lax (or Strict) on session/auth cookies."
+                            .into(),
+                    ),
                     evidence: serde_json::json!({ "cookie": name, "missing_flags": missing_flags }),
                 });
             }
@@ -287,7 +305,10 @@ pub fn analyze_privacy_and_security(
             url: page.final_url.clone(),
             template_id: tid,
             title: "HTML comments contain internal/sensitive keywords".into(),
-            message: format!("Found {} HTML comment(s) matching internal keywords (TODO/staging/secret/etc.).", extracted.html_comment_leaks.len()),
+            message: format!(
+                "Found {} HTML comment(s) matching internal keywords (TODO/staging/secret/etc.).",
+                extracted.html_comment_leaks.len()
+            ),
             remediation: Some("Strip developer comments during production builds.".into()),
             evidence: serde_json::json!({ "samples": extracted.html_comment_leaks }),
         });

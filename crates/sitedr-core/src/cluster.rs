@@ -1,6 +1,4 @@
-use crate::model::{
-    Diagnostic, FindingGroup, FindingScope, PageInspectionResult, TemplateCluster,
-};
+use crate::model::{Diagnostic, FindingGroup, FindingScope, PageInspectionResult, TemplateCluster};
 use std::collections::{BTreeMap, HashSet};
 
 /// Groups crawled pages into structural template clusters and chooses representative URLs

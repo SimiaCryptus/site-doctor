@@ -11,12 +11,14 @@
 ## Quick Start
 
 ### Install & Run Local Rust Host
+
 ```bash
 ./install.sh --local
 sitedr serve --port 7880
 ```
 
 ### CLI Examples
+
 ```bash
 # Single-page social preview & 5-persona observer summary
 sitedr preview https://example.com
@@ -38,11 +40,13 @@ sitedr diff baseline.sitedr.json current.sitedr.json --fail-on-regressions
 ```
 
 ### Build & Verify Locally
+
 ```bash
 node scripts/check.mjs
 ```
 
 ## Documentation
+
 - [Model & Diagnostics](docs/model.md)
 - [Format & Worker Protocol](docs/format.md)
 - [Architecture](docs/architecture.md)

@@ -20,8 +20,14 @@ pub fn analyze_http_and_tls(page: &PageEvidence, extracted: &ExtractedHtml) -> V
             url: page.final_url.clone(),
             template_id: tid.clone(),
             title: format!("Page returned HTTP {}", page.status),
-            message: format!("URL '{}' responded with error status {}.", page.url, page.status),
-            remediation: Some("Fix the broken route or configure a 301 redirect to a valid replacement page.".into()),
+            message: format!(
+                "URL '{}' responded with error status {}.",
+                page.url, page.status
+            ),
+            remediation: Some(
+                "Fix the broken route or configure a 301 redirect to a valid replacement page."
+                    .into(),
+            ),
             evidence: serde_json::json!({ "status": page.status, "url": page.url }),
         });
     }
@@ -49,7 +55,10 @@ pub fn analyze_http_and_tls(page: &PageEvidence, extracted: &ExtractedHtml) -> V
     }
 
     // Unencrypted HTTP final URL
-    if page.final_url.starts_with("http://") && !page.final_url.starts_with("http://127.0.0.1") && !page.final_url.starts_with("http://localhost") {
+    if page.final_url.starts_with("http://")
+        && !page.final_url.starts_with("http://127.0.0.1")
+        && !page.final_url.starts_with("http://localhost")
+    {
         diags.push(Diagnostic {
             rule_id: "http.not_https".into(),
             domain: DiagnosticDomain::HttpTls,
@@ -61,7 +70,9 @@ pub fn analyze_http_and_tls(page: &PageEvidence, extracted: &ExtractedHtml) -> V
             template_id: tid.clone(),
             title: "Page served over unencrypted HTTP".into(),
             message: "Final destination URL uses http:// instead of https://.".into(),
-            remediation: Some("Enable TLS and redirect all HTTP traffic to HTTPS with a 301/308 status.".into()),
+            remediation: Some(
+                "Enable TLS and redirect all HTTP traffic to HTTPS with a 301/308 status.".into(),
+            ),
             evidence: serde_json::json!({ "final_url": page.final_url }),
         });
     }
@@ -80,15 +91,22 @@ pub fn analyze_http_and_tls(page: &PageEvidence, extracted: &ExtractedHtml) -> V
                 url: page.final_url.clone(),
                 template_id: tid.clone(),
                 title: "HTML response served without gzip/brotli compression".into(),
-                message: format!("Response is {} bytes with no Content-Encoding header.", page.html.len()),
-                remediation: Some("Enable Brotli (br) or gzip compression at your CDN or web server.".into()),
+                message: format!(
+                    "Response is {} bytes with no Content-Encoding header.",
+                    page.html.len()
+                ),
+                remediation: Some(
+                    "Enable Brotli (br) or gzip compression at your CDN or web server.".into(),
+                ),
                 evidence: serde_json::json!({ "html_bytes": page.html.len() }),
             });
         }
 
         let acao = header_values(page, "access-control-allow-origin");
         let acac = header_values(page, "access-control-allow-credentials");
-        if acao.iter().any(|v| v.trim() == "*") && acac.iter().any(|v| v.eq_ignore_ascii_case("true")) {
+        if acao.iter().any(|v| v.trim() == "*")
+            && acac.iter().any(|v| v.eq_ignore_ascii_case("true"))
+        {
             diags.push(Diagnostic {
                 rule_id: "http.cors_wildcard_credentials".into(),
                 domain: DiagnosticDomain::HttpTls,
@@ -119,7 +137,10 @@ pub fn analyze_http_and_tls(page: &PageEvidence, extracted: &ExtractedHtml) -> V
                 url: page.final_url.clone(),
                 template_id: None,
                 title: "TLS certificate has expired".into(),
-                message: format!("Certificate for '{}' expired on {} ({} days ago).", tls.subject, tls.not_after, -tls.days_remaining),
+                message: format!(
+                    "Certificate for '{}' expired on {} ({} days ago).",
+                    tls.subject, tls.not_after, -tls.days_remaining
+                ),
                 remediation: Some("Renew and deploy a valid TLS certificate immediately.".into()),
                 evidence: serde_json::json!(tls),
             });
@@ -134,8 +155,13 @@ pub fn analyze_http_and_tls(page: &PageEvidence, extracted: &ExtractedHtml) -> V
                 url: page.final_url.clone(),
                 template_id: None,
                 title: format!("TLS certificate expires in {} day(s)", tls.days_remaining),
-                message: format!("Certificate issued by '{}' expires on {}.", tls.issuer, tls.not_after),
-                remediation: Some("Verify automated certificate renewal (ACM / ACME) before expiration.".into()),
+                message: format!(
+                    "Certificate issued by '{}' expires on {}.",
+                    tls.issuer, tls.not_after
+                ),
+                remediation: Some(
+                    "Verify automated certificate renewal (ACM / ACME) before expiration.".into(),
+                ),
                 evidence: serde_json::json!(tls),
             });
         }

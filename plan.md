@@ -12,11 +12,11 @@ Rather than functioning as an opaque "SEO score" generator, Site Doctor answers 
 
 1. **Fetch Once, Analyze Many Ways (Observation Engine)**: Collect raw HTTP, TLS, HTML, sitemap, `robots.txt`, `llms.txt`, and optional rendered DOM/network evidence once per observation run, store it immutably, and run independent diagnostic analyzers over that shared evidence so every finding is reproducible and inspectable.
 2. **Site-Wide Root-Cause Grouping with Page-Level Evidence**: Never dump 200 repetitive per-page warnings. Cluster pages by structural template similarity and classify findings into four scopes—**Site-Wide Configuration**, **Shared Template**, **Discovery & Navigation**, and **Page-Specific**—with representative pages, affected counts, and exact remediation snippets.
-3. **No Arbitrary Composite Scores**: Replace meaningless `73/100` scores with concrete, clickable domain counts (e.g., *Discovery: 42 pages, 3 sitemap inconsistencies · Compatibility: 4 mobile overflow issues · Social: 6 pages missing OG images · Privacy: 2 unexpected third-party domains · Robots/AI: 1 conflicting crawler policy · Technical: 3 broken internal links*).
+3. **No Arbitrary Composite Scores**: Replace meaningless `73/100` scores with concrete, clickable domain counts (e.g., _Discovery: 42 pages, 3 sitemap inconsistencies · Compatibility: 4 mobile overflow issues · Social: 6 pages missing OG images · Privacy: 2 unexpected third-party domains · Robots/AI: 1 conflicting crawler policy · Technical: 3 broken internal links_).
 4. **Honest Epistemic Boundaries**: Explicitly distinguish:
-   - *Simulated previews* vs. *live platform rendering* (social networks cache and transform cards).
-   - *Established standards* (RFC 9309 `robots.txt`, Open Graph, Schema.org JSON-LD, WCAG 2.2) vs. *emerging conventions* (`llms.txt`, `llms-full.txt`, `tdmrep.json`, `Content-Signal`).
-   - *Static exposure* (script/resource declarations in HTML) vs. *runtime execution* (observed network requests, cookies, and JS exceptions in a real browser).
+   - _Simulated previews_ vs. _live platform rendering_ (social networks cache and transform cards).
+   - _Established standards_ (RFC 9309 `robots.txt`, Open Graph, Schema.org JSON-LD, WCAG 2.2) vs. _emerging conventions_ (`llms.txt`, `llms-full.txt`, `tdmrep.json`, `Content-Signal`).
+   - _Static exposure_ (script/resource declarations in HTML) vs. _runtime execution_ (observed network requests, cookies, and JS exceptions in a real browser).
 5. **Social Previews as the Landing Experience**: Paste a URL (or HTML) and immediately inspect rendered preview cards across X/Twitter, Facebook/OG, LinkedIn, Discord, and Slack—then pivot seamlessly into the **External Observer Simulator** and full-site diagnostics.
 6. **Custom Rust Discovery Engine (No Unlighthouse Dependency)**: Instead of wrapping `Unlighthouse`, Site Doctor implements a purpose-built, high-concurrency Rust discovery, sitemap reconciliation, template-clustering, and selective browser-audit orchestrator. This eliminates Node-bound crawl bottlenecks, gives first-class HTTP/TLS/header visibility, and enables surgical rendered audits without redundant full-site Lighthouse runs.
 
@@ -26,10 +26,10 @@ Rather than functioning as an opaque "SEO score" generator, Site Doctor answers 
 
 Following the proven dual-mode pattern established by `Tools/tools/git-tools/gitscope/`, Site Doctor ships a single React + TypeScript + Vite web application built in two modes:
 
-| Mode | Distribution | Engine & Capabilities |
-| :--- | :--- | :--- |
-| **Local Rust Host (`sitedr`)** | Single native Rust binary (`sitedr serve` / `sitedr audit` / `sitedr check`) embedding the `dist-server/` web UI via `build.rs` `include_bytes!()` | Unrestricted native HTTP/1.1/2 crawling, full TLS/X.509 inspection, SQLite audit persistence, live SSE crawl progress, interactive robots/observer API, CLI CI/CD exit codes, and optional headless browser worker (mobile layout, screenshots, `axe-core`, Lighthouse). |
-| **Standalone PWA (`https://sitedr.cognotik.com`)** | Static S3 + CloudFront PWA (`dist/`) with Service Worker offline caching and `sitedr-wasm` (`wasm32-unknown-unknown`) | 100% client-side execution of the exact same `sitedr-core` analysis rules compiled to WASM: pasted HTML / uploaded `.html`, `robots.txt`, `sitemap.xml`, `llms.txt`, `.sitedr.json` report viewer, built-in sample site snapshots, CORS-permitting live URL fetches, optional user-supplied Google PageSpeed Insights API v5 remote mobile/desktop Lighthouse audits, and automatic local-agent pairing if `http://127.0.0.1:7880` is running. |
+| Mode                                               | Distribution                                                                                                                                       | Engine & Capabilities                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| :------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Local Rust Host (`sitedr`)**                     | Single native Rust binary (`sitedr serve` / `sitedr audit` / `sitedr check`) embedding the `dist-server/` web UI via `build.rs` `include_bytes!()` | Unrestricted native HTTP/1.1/2 crawling, full TLS/X.509 inspection, SQLite audit persistence, live SSE crawl progress, interactive robots/observer API, CLI CI/CD exit codes, and optional headless browser worker (mobile layout, screenshots, `axe-core`, Lighthouse).                                                                                                                                                                       |
+| **Standalone PWA (`https://sitedr.cognotik.com`)** | Static S3 + CloudFront PWA (`dist/`) with Service Worker offline caching and `sitedr-wasm` (`wasm32-unknown-unknown`)                              | 100% client-side execution of the exact same `sitedr-core` analysis rules compiled to WASM: pasted HTML / uploaded `.html`, `robots.txt`, `sitemap.xml`, `llms.txt`, `.sitedr.json` report viewer, built-in sample site snapshots, CORS-permitting live URL fetches, optional user-supplied Google PageSpeed Insights API v5 remote mobile/desktop Lighthouse audits, and automatic local-agent pairing if `http://127.0.0.1:7880` is running. |
 
 ### High-Level System Data Flow
 
@@ -81,11 +81,11 @@ Following the proven dual-mode pattern established by `Tools/tools/git-tools/git
 
 ### Three Levels of Observation
 
-| Level | Mechanism | Native `sitedr` | Standalone PWA | What It Establishes |
-| :--- | :--- | :---: | :---: | :--- |
-| **1. Static** | HTTP + HTML5 parsing (`html5ever`/`scraper`), XML/robots/llms parsers | Full | Full (via WASM on uploaded/pasted/CORS-accessible content) | Metadata, social tags, canonicals, JSON-LD, links, sitemaps, `robots.txt`, `llms.txt`, static third-party declarations, basic HTML/a11y lints. |
-| **2. Rendered** | Headless Chromium (`--headless=new`) via optional Browser Worker (Playwright + `axe-core` + Lighthouse) | Full (selective template sampling + expand-on-failure) | Remote single-URL via optional PageSpeed Insights v5 API | Mobile horizontal overflow, WCAG 2.5.8 touch target sizing, font readability, rendered DOM vs. raw HTML diff, JS exceptions, mobile/desktop screenshots, `axe-core` violations, Core Web Vitals. |
-| **3. Network & Transport** | Native `rustls` + redirect tracer + CDP network/cookie instrumentation | Full | Limited (browser `fetch` / PSI telemetry only) | Redirect chains, HTTP/2/3 & compression, `Cache-Control`/`ETag`/`Vary`, CORS preflight, full X.509 cert chain & expiry, runtime cookies, actual third-party network beacons, mixed content. |
+| Level                      | Mechanism                                                                                               |                    Native `sitedr`                     |                       Standalone PWA                       | What It Establishes                                                                                                                                                                              |
+| :------------------------- | :------------------------------------------------------------------------------------------------------ | :----------------------------------------------------: | :--------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Static**              | HTTP + HTML5 parsing (`html5ever`/`scraper`), XML/robots/llms parsers                                   |                          Full                          | Full (via WASM on uploaded/pasted/CORS-accessible content) | Metadata, social tags, canonicals, JSON-LD, links, sitemaps, `robots.txt`, `llms.txt`, static third-party declarations, basic HTML/a11y lints.                                                   |
+| **2. Rendered**            | Headless Chromium (`--headless=new`) via optional Browser Worker (Playwright + `axe-core` + Lighthouse) | Full (selective template sampling + expand-on-failure) |  Remote single-URL via optional PageSpeed Insights v5 API  | Mobile horizontal overflow, WCAG 2.5.8 touch target sizing, font readability, rendered DOM vs. raw HTML diff, JS exceptions, mobile/desktop screenshots, `axe-core` violations, Core Web Vitals. |
+| **3. Network & Transport** | Native `rustls` + redirect tracer + CDP network/cookie instrumentation                                  |                          Full                          |       Limited (browser `fetch` / PSI telemetry only)       | Redirect chains, HTTP/2/3 & compression, `Cache-Control`/`ETag`/`Vary`, CORS preflight, full X.509 cert chain & expiry, runtime cookies, actual third-party network beacons, mixed content.      |
 
 ---
 
@@ -196,20 +196,21 @@ Tools/tools/site-doctor/
 
 ### 4.1 Social Previews & Identity (`sitedr-core::social`)
 
-Social previews are the **landing experience**. Rather than listing raw `<meta>` tags, Site Doctor resolves each platform's exact fallback chain and renders faithful simulated preview cards (desktop and mobile) with a clear banner distinguishing *Simulated Preview* from *Live Platform Render* (which may reflect platform-side caches or crops).
+Social previews are the **landing experience**. Rather than listing raw `<meta>` tags, Site Doctor resolves each platform's exact fallback chain and renders faithful simulated preview cards (desktop and mobile) with a clear banner distinguishing _Simulated Preview_ from _Live Platform Render_ (which may reflect platform-side caches or crops).
 
 #### Platform Specification Matrix
 
-| Platform | Card / Layout | Recommended Image | Aspect Ratio | Minimum Size | Max File Size | Formats | Text Truncation Heuristics |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Open Graph / Facebook** | Large link card | `1200 × 630` px | `1.91:1` | `600 × 315` px (floor `200 × 200`) | `8 MB` | JPG, PNG, WebP | Title ~60–88 chars, Desc ~110–200 chars |
-| **X / Twitter** (`summary_large_image`) | Large top image | `1200 × 675` px (or `1200 × 600`) | `16:9` or `2:1` | `300 × 157` px (downgrades below) | `5 MB` | JPG, PNG, WebP, GIF (1st frame) | Title ~70 chars, Desc ~200 chars |
-| **X / Twitter** (`summary`) | Small left square | `400 × 400` px | `1:1` | `144 × 144` px | `5 MB` | JPG, PNG, WebP, GIF | Title ~70 chars, Desc ~200 chars |
-| **LinkedIn** | Feed link preview | `1200 × 627` px (or `1200 × 630`) | `1.91:1` | Width `≥ 200` px (collapses to side thumb below) | `5 MB` | JPG, PNG | Title ~100 chars; requires `og:image`, `og:title` |
-| **Discord** | Rich embed w/ left accent bar (`theme-color`) | `1200 × 630` px | `1.91:1` | Any valid image | `< 1 MB` recommended (proxy timeout risk) | PNG, JPG, WebP, GIF | Uses `theme-color` meta for embed sidebar |
-| **Slack** | Link unfurl card | `1200 × 630` px | `1.91:1` | `300 × 157` px | `< 1 MB` strict proxy limit | JPEG, PNG | Supports `twitter:label1` / `twitter:data1` fields |
+| Platform                                | Card / Layout                                 | Recommended Image                 | Aspect Ratio    | Minimum Size                                     | Max File Size                             | Formats                         | Text Truncation Heuristics                         |
+| :-------------------------------------- | :-------------------------------------------- | :-------------------------------- | :-------------- | :----------------------------------------------- | :---------------------------------------- | :------------------------------ | :------------------------------------------------- |
+| **Open Graph / Facebook**               | Large link card                               | `1200 × 630` px                   | `1.91:1`        | `600 × 315` px (floor `200 × 200`)               | `8 MB`                                    | JPG, PNG, WebP                  | Title ~60–88 chars, Desc ~110–200 chars            |
+| **X / Twitter** (`summary_large_image`) | Large top image                               | `1200 × 675` px (or `1200 × 600`) | `16:9` or `2:1` | `300 × 157` px (downgrades below)                | `5 MB`                                    | JPG, PNG, WebP, GIF (1st frame) | Title ~70 chars, Desc ~200 chars                   |
+| **X / Twitter** (`summary`)             | Small left square                             | `400 × 400` px                    | `1:1`           | `144 × 144` px                                   | `5 MB`                                    | JPG, PNG, WebP, GIF             | Title ~70 chars, Desc ~200 chars                   |
+| **LinkedIn**                            | Feed link preview                             | `1200 × 627` px (or `1200 × 630`) | `1.91:1`        | Width `≥ 200` px (collapses to side thumb below) | `5 MB`                                    | JPG, PNG                        | Title ~100 chars; requires `og:image`, `og:title`  |
+| **Discord**                             | Rich embed w/ left accent bar (`theme-color`) | `1200 × 630` px                   | `1.91:1`        | Any valid image                                  | `< 1 MB` recommended (proxy timeout risk) | PNG, JPG, WebP, GIF             | Uses `theme-color` meta for embed sidebar          |
+| **Slack**                               | Link unfurl card                              | `1200 × 630` px                   | `1.91:1`        | `300 × 157` px                                   | `< 1 MB` strict proxy limit               | JPEG, PNG                       | Supports `twitter:label1` / `twitter:data1` fields |
 
 #### Resolution & Diagnostic Checks
+
 - **Deterministic Fallback Chains**:
   - Title: `twitter:title` → `og:title` → `<title>` → first `<h1>` (for X); `og:title` → `<title>` (for OG/FB/LinkedIn/Discord/Slack).
   - Description: `twitter:description` → `og:description` → `<meta name="description">`.
@@ -255,28 +256,31 @@ Site discovery is a first-class architectural pillar.
 ### 4.4 Robots & AI Agents (`sitedr-core::robots` + `sitedr-core::ai`)
 
 #### Interactive Robots Policy Inspector
+
 - **RFC 9309 Compliant Parser**: Implements full Google/RFC 9309 longest-match precedence (`Allow` vs. `Disallow`, `*` and `$` wildcards, `Allow` wins on equal length, line-numbered AST retention so the UI can highlight the **exact winning rule and line number**).
 - **Interactive Tester**: `Select Crawler (preset or custom UA) → Enter URL path → Verdict (Allowed / Disallowed) + Winning Group + Winning Rule + Line # + Crawl-Delay`.
 - **Conflict & Footgun Detector**: Flags shadowed rules, invalid syntax, accidental `Disallow: /` on production, missing `Sitemap:` declarations, oversized `robots.txt` (>500 KiB Google limit), and `robots.txt` returning `5xx` (which causes search engines to halt crawling).
 
 #### AI Agent & Crawler Matrix
+
 Site Doctor maintains a curated, versioned registry of AI crawlers explicitly categorized by **operational purpose**:
 
-| Category | Representative User-Agents | Purpose & Impact |
-| :--- | :--- | :--- |
-| **AI Model Training** | `GPTBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended`, `CCBot`, `meta-externalagent`, `Bytespider`, `Amazonbot`, `cohere-training-data-crawler` | Scraping public content to train foundation models. Blocking these generally does **not** remove a site from traditional search. |
-| **AI Search & Grounding** | `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`, `Meta-ExternalFetcher` | Indexing and retrieving content for live AI search answers and citations. Blocking these reduces AI search visibility. |
-| **User-Triggered Fetchers** | `ChatGPT-User`, `Claude-User`, `Perplexity-User` | On-demand retrieval when a human explicitly asks an assistant to read a URL (some providers note these may not always follow automated `robots.txt` rules). |
-| **Search & Social Bots** | `Googlebot`, `Bingbot`, `Applebot`, `DuckDuckBot`, `Twitterbot`, `facebookexternalhit`, `LinkedInBot`, `Discordbot`, `Slackbot-LinkExpanding` | Traditional search indexing and social link unfurling. |
+| Category                    | Representative User-Agents                                                                                                                              | Purpose & Impact                                                                                                                                            |
+| :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **AI Model Training**       | `GPTBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended`, `CCBot`, `meta-externalagent`, `Bytespider`, `Amazonbot`, `cohere-training-data-crawler` | Scraping public content to train foundation models. Blocking these generally does **not** remove a site from traditional search.                            |
+| **AI Search & Grounding**   | `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`, `Meta-ExternalFetcher`                                                                            | Indexing and retrieving content for live AI search answers and citations. Blocking these reduces AI search visibility.                                      |
+| **User-Triggered Fetchers** | `ChatGPT-User`, `Claude-User`, `Perplexity-User`                                                                                                        | On-demand retrieval when a human explicitly asks an assistant to read a URL (some providers note these may not always follow automated `robots.txt` rules). |
+| **Search & Social Bots**    | `Googlebot`, `Bingbot`, `Applebot`, `DuckDuckBot`, `Twitterbot`, `facebookexternalhit`, `LinkedInBot`, `Discordbot`, `Slackbot-LinkExpanding`           | Traditional search indexing and social link unfurling.                                                                                                      |
 
-#### AI Discovery Conventions (Clearly Labeled: *Established* vs. *Emerging*)
-- **`/llms.txt` & `/llms-full.txt`** *(Emerging convention — `llmstxt.org`)*:
+#### AI Discovery Conventions (Clearly Labeled: _Established_ vs. _Emerging_)
+
+- **`/llms.txt` & `/llms-full.txt`** _(Emerging convention — `llmstxt.org`)_:
   - Fetches and parses `/llms.txt` Markdown structure: validates H1 project title, blockquote summary, H2/H3 link sections, verifies linked Markdown/HTML endpoints return `200 OK`, estimates token count of `/llms.txt` and `/llms-full.txt`, and previews the clean agent-readable roadmap.
-- **AI Opt-Out & Licensing Signals** *(Emerging conventions)*:
+- **AI Opt-Out & Licensing Signals** _(Emerging conventions)_:
   - Checks `<meta name="robots" content="noai, noimageai">`, HTTP `X-Robots-Tag` AI directives, W3C TDM Reservation Protocol (`/.well-known/tdmrep.json`, `tdm-reservation` header), and `Content-Signal` / `robots.txt` comments.
 - **Machine-Readable Content Readiness**:
   - Measures text-to-HTML ratio, semantic landmark structure (`<main>`, `<article>`, `<nav>`), presence of clean Markdown alternates (`<link rel="alternate" type="text/markdown">`), and whether critical content is present in static HTML vs. hidden behind client-side JS hydration (comparing Level 1 static HTML vs. Level 2 rendered DOM).
-- **Authorization Reality Check**: Explicitly warns when `robots.txt` is used to "hide" sensitive paths (e.g., `/admin`, `/staging`, `/internal-api`), reminding the user that `robots.txt` is an advisory crawl policy, not access control—and actually *advertises* those paths to curious actors.
+- **Authorization Reality Check**: Explicitly warns when `robots.txt` is used to "hide" sensitive paths (e.g., `/admin`, `/staging`, `/internal-api`), reminding the user that `robots.txt` is an advisory crawl policy, not access control—and actually _advertises_ those paths to curious actors.
 
 ---
 
@@ -284,7 +288,7 @@ Site Doctor maintains a curated, versioned registry of AI crawlers explicitly ca
 
 - **Third-Party Resource & Tracker Inventory**:
   - Classifies external `<script>`, `<iframe>`, `<img>`, `<link>` (fonts, stylesheets, `preconnect`/`dns-prefetch`) by eTLD+1 domain (`psl` crate) against a bundled, locally updated tracker/vendor signature table (analytics, ad networks, session replay, tag managers, CDNs, font hosts like `fonts.googleapis.com`).
-  - **Static vs. Runtime Clarity**: Level 1 flags *declared* third-party references in HTML; Level 2/3 (browser worker) reports *actually executed* network requests, dynamically injected scripts, and runtime cookies (`document.cookie` + `Set-Cookie`).
+  - **Static vs. Runtime Clarity**: Level 1 flags _declared_ third-party references in HTML; Level 2/3 (browser worker) reports _actually executed_ network requests, dynamically injected scripts, and runtime cookies (`document.cookie` + `Set-Cookie`).
 - **Cookie Audit**: Parses `Set-Cookie` headers and runtime browser cookies for `Secure`, `HttpOnly`, `SameSite`, domain scope, and expiration lifetime.
 - **Security & Privacy Headers**:
   - `Content-Security-Policy` (parses directives, flags `unsafe-inline`, `unsafe-eval`, wildcard `*`, missing `object-src`/`base-uri`, report-only vs. enforced).
@@ -300,11 +304,13 @@ Site Doctor maintains a curated, versioned registry of AI crawlers explicitly ca
 ### 4.6 HTTP, TLS Delivery & Page Quality / Mobile Compatibility (`sitedr-core::http` + `worker/`)
 
 #### Native HTTP & TLS Diagnostics (Level 1 & 3A)
+
 - **Redirect Hop Tracer**: Captures every hop (`301`, `302`, `307`, `308`), status code, `Location` header, latency, and whether HTTP→HTTPS upgrade preserves path/query cleanly.
 - **TLS & X.509 Inspection (`rustls` + `x509-parser`)**: Protocol version (TLS 1.2 / 1.3), cipher suite, leaf & intermediate certificate chain, Subject/Issuer, SANs (Subject Alternative Names), days until expiry (warn <30d, error <7d), hostname match, and signature algorithm.
 - **Delivery & Caching**: `Content-Type` / MIME accuracy, `Content-Encoding` (`br`, `zstd`, `gzip`, uncompressed HTML/JS/CSS), `Cache-Control` / `ETag` / `Last-Modified` / `Vary`, and CORS (`Access-Control-Allow-Origin`, wildcard + credentials footgun).
 
 #### Rendered Page Quality & Mobile Compatibility (Level 2 & 3B — Browser Worker)
+
 - **Mobile Emulation Profiles**: Standard presets (e.g., `Mobile 375×667` iPhone SE / `390×844` iPhone 14, `Tablet 768×1024`, `Desktop 1440×900`) using Headless Chromium (`--headless=new`).
 - **Concrete Mobile Layout Checks** (things Lighthouse alone does not capture well):
   - **Horizontal Overflow**: Evaluates `document.documentElement.scrollWidth > document.documentElement.clientWidth` and identifies the exact offending DOM elements (`getBoundingClientRect().right > viewportWidth`) with CSS selectors.
@@ -326,6 +332,7 @@ This is the key architectural differentiator over naive page-by-page crawlers an
 ### 5.1 Structural Template Fingerprinting (`sitedr-core::cluster`)
 
 During the cheap Level 1 static crawl, every HTML page receives a deterministic **Template Fingerprint**:
+
 1. Extract a normalized structural skeleton of the DOM:
    - URL path pattern (replacing numeric IDs, UUIDs, and date slugs with `:id` / `:slug`, e.g., `/articles/:slug`, `/docs/:section/:page`).
    - Top-level semantic tag hierarchy (`<header>`, `<nav>`, `<main>`, `<article>`, `<aside>`, `<footer>`) and key `<head>` asset signatures (shared stylesheet/script bundle URLs + body/root CSS class prefix).
@@ -334,6 +341,7 @@ During the cheap Level 1 static crawl, every HTML page receives a deterministic 
 ### 5.2 Selective Level 2 Rendered Auditing (Representative Sampling + Expand-on-Failure)
 
 For a site with 245 pages across 4 templates:
+
 1. **Crawl all 245 pages cheaply** at Level 1 (Rust native HTTP + HTML5 parsing takes seconds).
 2. **Cluster into templates** (e.g., Homepage, Landing Pages, Docs, Blog Posts).
 3. **Select representatives** for Level 2 browser auditing:
@@ -346,12 +354,12 @@ For a site with 245 pages across 4 templates:
 
 Every emitted `Diagnostic` carries `(rule_id, domain, severity, url, evidence_json, template_id)`. The grouper aggregates them into `FindingGroup` cards:
 
-| Scope | Classification Rule | Example Presentation |
-| :--- | :--- | :--- |
-| **1. Site-Wide Configuration** | Origin-level artifacts (`robots.txt`, `sitemap.xml`, `llms.txt`, TLS cert, root redirect, HSTS/CSP applied across ≥90% of pages). | *"TLS certificate expires in 9 days"* or *"All 42 pages missing `Referrer-Policy` header."* |
-| **2. Shared Template** | Same `rule_id` fires on ≥60% of pages within a `template_id` cluster (with ≥2 pages). | *"Mobile viewport meta missing on 18 of 18 pages in `/articles/*` — Likely shared template issue. Representative: `/articles/example`."* |
-| **3. Discovery & Navigation** | Cross-page graph anomalies (sitemap vs. link graph mismatches, orphan pages, redirect chains, canonical conflicts, broken internal links). | *"3 sitemap URLs return 404; 5 linked pages are missing from `sitemap.xml`."* |
-| **4. Page-Specific** | Isolated defects affecting individual pages or `<60%` of a cluster. | *"Missing `og:image` on `/pricing`"* or *"Horizontal overflow (`+48px`) on `/docs/tables` (`table.wide-matrix`)."* |
+| Scope                          | Classification Rule                                                                                                                        | Example Presentation                                                                                                                     |
+| :----------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Site-Wide Configuration** | Origin-level artifacts (`robots.txt`, `sitemap.xml`, `llms.txt`, TLS cert, root redirect, HSTS/CSP applied across ≥90% of pages).          | _"TLS certificate expires in 9 days"_ or _"All 42 pages missing `Referrer-Policy` header."_                                              |
+| **2. Shared Template**         | Same `rule_id` fires on ≥60% of pages within a `template_id` cluster (with ≥2 pages).                                                      | _"Mobile viewport meta missing on 18 of 18 pages in `/articles/*` — Likely shared template issue. Representative: `/articles/example`."_ |
+| **3. Discovery & Navigation**  | Cross-page graph anomalies (sitemap vs. link graph mismatches, orphan pages, redirect chains, canonical conflicts, broken internal links). | _"3 sitemap URLs return 404; 5 linked pages are missing from `sitemap.xml`."_                                                            |
+| **4. Page-Specific**           | Isolated defects affecting individual pages or `<60%` of a cluster.                                                                        | _"Missing `og:image` on `/pricing`"_ or _"Horizontal overflow (`+48px`) on `/docs/tables` (`table.wide-matrix`)."_                       |
 
 ---
 
@@ -360,6 +368,7 @@ Every emitted `Diagnostic` carries `(rule_id, domain, severity, url, evidence_js
 ### 6.1 Landing Flow & Navigation
 
 Following `Tools/docs/standards.md` §2:
+
 - **Standard Topbar (`<header class="topbar">`)**:
   - Left: Site Doctor emblem (`logo.svg`) + **Site Doctor** title + `Cognotik Tools ↗` back-link (`https://tools.cognotik.com`) + URL / Snapshot input bar + mode badge (`Local Agent Connected` vs. `Standalone Browser Mode`).
   - Right: ThemeCAD theme switcher (Light / Dark / System), `Docs` menu, `Demo Series` link, PWA `Install App` button, and `About` button (opening the standard accessible `<dialog>` with version/SHA, links, local-first privacy statement, live log level selector, and Copy Diagnostics).
@@ -384,13 +393,13 @@ The React UI never branches ad-hoc on "am I local or PWA?"; it talks to a single
 
 ```ts
 export interface EngineClient {
-  readonly mode: "local-rust" | "standalone-wasm";
+  readonly mode: 'local-rust' | 'standalone-wasm';
   readonly capabilities: EngineCapabilities; // { unrestrictedCrawl, tlsInspection, browserWorker, psiApi, sqlitePersistence }
   inspectSingle(input: InspectInput): Promise<PageInspectionResult>;
   startSiteAudit(config: CrawlConfig, onEvent: (ev: AuditEvent) => void): Promise<AuditRunHandle>;
   evaluateRobots(robotsTxt: string, userAgent: string, url: string): Promise<RobotsVerdict>;
   getAuditRun(runId: string): Promise<SiteAuditReport>;
-  exportReport(runId: string, format: "sitedr-json" | "markdown" | "sarif" | "html"): Promise<Blob>;
+  exportReport(runId: string, format: 'sitedr-json' | 'markdown' | 'sarif' | 'html'): Promise<Blob>;
 }
 ```
 
@@ -429,19 +438,19 @@ sitedr diff baseline.sitedr.json current.sitedr.json --fail-on-regressions
 
 ### 7.2 Local Axum HTTP & SSE API (`/api/v1`)
 
-| Endpoint | Method | Purpose |
-| :--- | :--- | :--- |
-| `/api/v1/health` | `GET` | Version, build SHA, browser worker availability (`playwright`, `lighthouse`, `axe-core`), SQLite status. |
-| `/api/v1/inspect` | `POST` | Fast single-URL observation (HTTP/TLS/HTML/social/robots/llms + optional browser pass). |
-| `/api/v1/audits` | `POST` | Start a site-wide crawl & audit; returns `{ run_id }`. |
-| `/api/v1/audits` | `GET` | List persisted historical audit runs from SQLite. |
-| `/api/v1/audits/:id` | `GET` | Fetch full `SiteAuditReport` (summary counts, grouped findings, sitemap diff, template clusters). |
-| `/api/v1/audits/:id/stream` | `GET` (SSE) | Real-time progress events (`page_fetched`, `sitemap_loaded`, `cluster_updated`, `browser_audit_done`, `completed`). |
-| `/api/v1/audits/:id/cancel` | `POST` | Cooperatively cancel an active crawl via `CancellationToken`. |
-| `/api/v1/audits/:id/pages/:page_id` | `GET` | Full raw evidence for one page (headers, redirect hops, TLS cert, extracted tags, rendered DOM diff, screenshots). |
-| `/api/v1/robots/test` | `POST` | Evaluate `(robots_txt | origin, user_agent, path)` and return verdict + exact matching line. |
-| `/api/v1/audits/:id/export` | `GET` | Export `.sitedr.json`, Markdown, SARIF 2.1.0, or self-contained HTML report. |
-| `/*` | `GET` | Serves embedded `dist-server/` SPA assets with SPA fallback to `index.html`. |
+| Endpoint                            | Method      | Purpose                                                                                                             |
+| :---------------------------------- | :---------- | :------------------------------------------------------------------------------------------------------------------ |
+| `/api/v1/health`                    | `GET`       | Version, build SHA, browser worker availability (`playwright`, `lighthouse`, `axe-core`), SQLite status.            |
+| `/api/v1/inspect`                   | `POST`      | Fast single-URL observation (HTTP/TLS/HTML/social/robots/llms + optional browser pass).                             |
+| `/api/v1/audits`                    | `POST`      | Start a site-wide crawl & audit; returns `{ run_id }`.                                                              |
+| `/api/v1/audits`                    | `GET`       | List persisted historical audit runs from SQLite.                                                                   |
+| `/api/v1/audits/:id`                | `GET`       | Fetch full `SiteAuditReport` (summary counts, grouped findings, sitemap diff, template clusters).                   |
+| `/api/v1/audits/:id/stream`         | `GET` (SSE) | Real-time progress events (`page_fetched`, `sitemap_loaded`, `cluster_updated`, `browser_audit_done`, `completed`). |
+| `/api/v1/audits/:id/cancel`         | `POST`      | Cooperatively cancel an active crawl via `CancellationToken`.                                                       |
+| `/api/v1/audits/:id/pages/:page_id` | `GET`       | Full raw evidence for one page (headers, redirect hops, TLS cert, extracted tags, rendered DOM diff, screenshots).  |
+| `/api/v1/robots/test`               | `POST`      | Evaluate `(robots_txt                                                                                               | origin, user_agent, path)` and return verdict + exact matching line. |
+| `/api/v1/audits/:id/export`         | `GET`       | Export `.sitedr.json`, Markdown, SARIF 2.1.0, or self-contained HTML report.                                        |
+| `/*`                                | `GET`       | Serves embedded `dist-server/` SPA assets with SPA fallback to `index.html`.                                        |
 
 ### 7.3 Optional Browser Worker Protocol (NDJSON JSON-RPC over `stdio`)
 
@@ -468,6 +477,7 @@ To keep the Rust core fast, memory-safe, and free of embedded Node/Chromium bloa
 ### 7.4 SQLite Persistence Schema (`sitedr-store`)
 
 Using `rusqlite` (bundled SQLite, WAL mode) in `$XDG_DATA_HOME/site-doctor/audits.db`:
+
 - `audit_runs` (`id`, `seed_url`, `started_at`, `finished_at`, `status`, `config_json`, `summary_json`)
 - `site_artifacts` (`run_id`, `kind` [`robots_txt` | `sitemap` | `llms_txt` | `llms_full_txt` | `tls_cert` | `manifest`], `url`, `status_code`, `raw_body`, `parsed_json`)
 - `pages` (`id`, `run_id`, `url`, `final_url`, `status_code`, `template_id`, `depth`, `in_sitemap`, `in_link_graph`, `headers_json`, `redirect_chain_json`, `extracted_json`, `rendered_json`, `fetched_at`)
@@ -479,15 +489,15 @@ Using `rusqlite` (bundled SQLite, WAL mode) in `$XDG_DATA_HOME/site-doctor/audit
 
 ## 8. Key Rust & Web Dependencies
 
-| Layer | Crate / Package | Rationale |
-| :--- | :--- | :--- |
-| **Async Runtime & HTTP** | `tokio`, `reqwest` (with `rustls-tls`, `gzip`, `brotli`, `zstd`, `cookies`), `axum`, `tower-http` | Memory-safe pure-Rust TLS, modern compression, high-concurrency crawling, ergonomic SSE/REST server. |
-| **TLS & Cert Parsing** | `rustls`, `tokio-rustls`, `x509-parser` | Direct peer certificate chain capture and X.509 SAN/expiry/issuer inspection without OpenSSL. |
-| **HTML, XML & URLs** | `scraper` (`html5ever`), `sitemap`, `flate2`, `url`, `psl`, `imagesize` | Spec-compliant HTML5 parsing, gzipped sitemap support, eTLD+1 domain classification, zero-decode image dimension probing. |
-| **Persistence & Serialization** | `rusqlite` (`bundled`), `serde`, `serde_json`, `clap`, `tracing` | Zero-external-dependency local SQLite storage, typed JSON/SARIF exports, structured logging. |
-| **WASM Bridge** | `wasm-bindgen` (or minimal linear-memory JSON ABI in `sitedr-wasm`) | Runs the exact same `sitedr-core` analyzers client-side in `sitedr.cognotik.com`. |
-| **Web UI** | `react` 19, `typescript`, `vite`, `tailwindcss` v4, `vite-plugin-pwa`, `lucide-react`, `zustand`, ThemeCAD | Matches `Tools/tools/git-tools/gitscope/` stack and Cognotik UX/a11y/theming standards. |
-| **Optional Browser Worker** | `playwright`, `@axe-core/playwright`, `lighthouse` | Industry-standard headless Chromium emulation, WCAG 2.2 accessibility, and selective Core Web Vitals. |
+| Layer                           | Crate / Package                                                                                            | Rationale                                                                                                                 |
+| :------------------------------ | :--------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
+| **Async Runtime & HTTP**        | `tokio`, `reqwest` (with `rustls-tls`, `gzip`, `brotli`, `zstd`, `cookies`), `axum`, `tower-http`          | Memory-safe pure-Rust TLS, modern compression, high-concurrency crawling, ergonomic SSE/REST server.                      |
+| **TLS & Cert Parsing**          | `rustls`, `tokio-rustls`, `x509-parser`                                                                    | Direct peer certificate chain capture and X.509 SAN/expiry/issuer inspection without OpenSSL.                             |
+| **HTML, XML & URLs**            | `scraper` (`html5ever`), `sitemap`, `flate2`, `url`, `psl`, `imagesize`                                    | Spec-compliant HTML5 parsing, gzipped sitemap support, eTLD+1 domain classification, zero-decode image dimension probing. |
+| **Persistence & Serialization** | `rusqlite` (`bundled`), `serde`, `serde_json`, `clap`, `tracing`                                           | Zero-external-dependency local SQLite storage, typed JSON/SARIF exports, structured logging.                              |
+| **WASM Bridge**                 | `wasm-bindgen` (or minimal linear-memory JSON ABI in `sitedr-wasm`)                                        | Runs the exact same `sitedr-core` analyzers client-side in `sitedr.cognotik.com`.                                         |
+| **Web UI**                      | `react` 19, `typescript`, `vite`, `tailwindcss` v4, `vite-plugin-pwa`, `lucide-react`, `zustand`, ThemeCAD | Matches `Tools/tools/git-tools/gitscope/` stack and Cognotik UX/a11y/theming standards.                                   |
+| **Optional Browser Worker**     | `playwright`, `@axe-core/playwright`, `lighthouse`                                                         | Industry-standard headless Chromium emulation, WCAG 2.2 accessibility, and selective Core Web Vitals.                     |
 
 ---
 
@@ -512,6 +522,7 @@ To integrate cleanly into `Tools/` (`deploy-all.sh`, `manifest.json`, and `tools
 ## 10. Phased Implementation Roadmap
 
 ### Phase 1: Workspace Scaffold & `sitedr-core` Static Observation Engine
+
 - Initialize Cargo workspace (`sitedr-core`, `sitedr-wasm`, `sitedr-crawl`, `sitedr-store`, `sitedr-cli`) and Vite + React + TypeScript + ThemeCAD web scaffold.
 - Implement `sitedr-core` data model (`PageObservation`, `Diagnostic`, `FindingGroup`, `ObserverView`).
 - Implement HTML5 extractor (`scraper`): metadata, canonicals, JSON-LD, icons, links, third-party resources, and structural DOM template fingerprinter.
@@ -519,6 +530,7 @@ To integrate cleanly into `Tools/` (`deploy-all.sh`, `manifest.json`, and `tools
 - Add comprehensive unit tests & golden fixtures for all 6 domains in `sitedr-core`.
 
 ### Phase 2: WASM Bridge & Standalone PWA MVP (`sitedr.cognotik.com`)
+
 - Compile `sitedr-core` via `sitedr-wasm` (`wasm32-unknown-unknown`) and wire `WasmStandaloneClient`.
 - Build the **Social Preview Studio** landing view (rendered cards for all 5 platforms, desktop/mobile toggle, safe-zone overlay, copyable fix tags).
 - Build the **External Observer Simulator** (5 personas) and **Interactive Robots & AI Policy Tester**.
@@ -526,6 +538,7 @@ To integrate cleanly into `Tools/` (`deploy-all.sh`, `manifest.json`, and `tools
 - Wire standard Cognotik topbar, ThemeCAD themes, PWA manifest/Service Worker, and About modal.
 
 ### Phase 3: Native Rust Transport, Sitemap Reconciliation & Local Web Server
+
 - Implement `sitedr-crawl`: custom redirect hop tracer, `rustls` + `x509-parser` TLS certificate inspector, fast OG image dimension/size prober (`imagesize`), recursive `.xml`/`.gz` sitemap loader, and polite concurrent BFS crawler with cancellation.
 - Implement Sitemap vs. Link Graph reconciler and 4-scope Root-Cause Grouper (`sitedr-core::cluster`).
 - Implement `sitedr-store` (SQLite persistence + `.sitedr.json`, Markdown, SARIF 2.1.0, and HTML export + cross-run diffing).
@@ -533,12 +546,14 @@ To integrate cleanly into `Tools/` (`deploy-all.sh`, `manifest.json`, and `tools
 - Wire `LocalRustClient` and automatic localhost pairing in the Web UI.
 
 ### Phase 4: Optional Headless Browser Worker (Mobile Compatibility, `axe-core`, Lighthouse)
+
 - Build `worker/` NDJSON JSON-RPC sidecar using Playwright (`--headless=new`), `@axe-core/playwright`, and programmatic Lighthouse.
 - Implement mobile viewport overflow detection (with exact offending CSS selectors), WCAG 2.5.8 touch-target & font readability audits, mobile/desktop screenshot capture, JS console/network error capture, runtime cookie/tracker logging, and raw-vs-rendered DOM diffing.
 - Connect selective template-cluster representative sampling + expand-on-failure orchestration in `sitedr-crawl`.
 - Build the **Mobile Compatibility & Visual Evidence** UI panel.
 
 ### Phase 5: Hardening, Docs, Infrastructure & Narrated Demos
+
 - Author `README.md`, `COGNOTIK.md`, `docs/{model,format,architecture,embedding,onboarding}.md`, `entry.json`, and `logo.svg`.
 - Add `scripts/check.mjs` unified quality gate (`cargo test`, `cargo clippy`, `wasm` build & parity test, `tsc`, `eslint`, `vitest`, ThemeCAD `--strict`).
 - Provision `terraform/` + `deploy.sh` for `https://sitedr.cognotik.com` and integrate into `Tools/deploy-all.sh`.

@@ -193,8 +193,7 @@ async fn main() -> Result<()> {
                 ..Default::default()
             };
             let run_id = Uuid::new_v4().to_string();
-            let report =
-                crawl_and_audit_site(cfg, run_id, CancellationToken::new(), None).await?;
+            let report = crawl_and_audit_site(cfg, run_id, CancellationToken::new(), None).await?;
 
             let rendered = match format.as_str() {
                 "markdown" | "md" => export::export_markdown(&report),
@@ -228,7 +227,10 @@ async fn main() -> Result<()> {
             if json {
                 println!("{}", serde_json::to_string_pretty(&res)?);
             } else {
-                println!("Site Doctor Preview: {} (HTTP {})", res.final_url, res.status);
+                println!(
+                    "Site Doctor Preview: {} (HTTP {})",
+                    res.final_url, res.status
+                );
                 println!("------------------------------------------------------------");
                 for card in &res.social.cards {
                     println!(
@@ -253,7 +255,8 @@ async fn main() -> Result<()> {
                 parsed.host_str().unwrap_or("")
             );
             let client = sitedr_crawl::transport::build_http_client("SiteDoctorBot/0.1", 15)?;
-            let outcome = sitedr_crawl::transport::fetch_with_redirects(&client, &robots_url, 5).await?;
+            let outcome =
+                sitedr_crawl::transport::fetch_with_redirects(&client, &robots_url, 5).await?;
             let report = parse_robots_txt(&outcome.body, Some(outcome.status));
             let eval = evaluate_robots(&report, &agent, &path);
             println!("{}", serde_json::to_string_pretty(&eval)?);

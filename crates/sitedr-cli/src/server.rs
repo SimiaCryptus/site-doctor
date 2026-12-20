@@ -233,10 +233,7 @@ async fn stream_audit(
     Ok(Sse::new(stream).keep_alive(KeepAlive::default()))
 }
 
-async fn cancel_audit(
-    State(state): State<Arc<AppState>>,
-    Path(id): Path<String>,
-) -> StatusCode {
+async fn cancel_audit(State(state): State<Arc<AppState>>, Path(id): Path<String>) -> StatusCode {
     if let Some(job) = state.jobs.lock().unwrap().get(&id) {
         job.cancel.cancel();
         StatusCode::OK
@@ -259,7 +256,10 @@ async fn export_audit(
         .ok_or_else(|| (StatusCode::NOT_FOUND, format!("audit run '{id}' not found")))?;
 
     let (ct, body) = match q.format.as_str() {
-        "markdown" | "md" => ("text/markdown; charset=utf-8", export::export_markdown(&rep)),
+        "markdown" | "md" => (
+            "text/markdown; charset=utf-8",
+            export::export_markdown(&rep),
+        ),
         "sarif" => (
             "application/sarif+json; charset=utf-8",
             serde_json::to_string_pretty(&export::export_sarif(&rep)).unwrap_or_default(),

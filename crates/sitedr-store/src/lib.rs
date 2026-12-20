@@ -146,8 +146,7 @@ pub fn diff_reports(baseline: &SiteAuditReport, current: &SiteAuditReport) -> Au
         resolved_findings,
         page_count_delta: (current.summary.pages_analyzed as i64)
             - (baseline.summary.pages_analyzed as i64),
-        error_delta: (current.summary.total_errors as i64)
-            - (baseline.summary.total_errors as i64),
+        error_delta: (current.summary.total_errors as i64) - (baseline.summary.total_errors as i64),
         warning_delta: (current.summary.total_warnings as i64)
             - (baseline.summary.total_warnings as i64),
     }

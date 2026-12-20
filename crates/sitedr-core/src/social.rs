@@ -75,8 +75,13 @@ pub fn build_social_previews(
                 url: page.final_url.clone(),
                 template_id: Some(extracted.template_id.clone()),
                 title: format!("Duplicate {k} meta tag"),
-                message: format!("Found {} declarations of {k}; platforms may pick different values.", vals.len()),
-                remediation: Some(format!("Keep a single canonical <meta property=\"{k}\"> tag in <head>.")),
+                message: format!(
+                    "Found {} declarations of {k}; platforms may pick different values.",
+                    vals.len()
+                ),
+                remediation: Some(format!(
+                    "Keep a single canonical <meta property=\"{k}\"> tag in <head>."
+                )),
                 evidence: serde_json::json!({ "tag": k, "values": vals }),
             });
         }
@@ -96,8 +101,13 @@ pub fn build_social_previews(
                 url: page.final_url.clone(),
                 template_id: Some(extracted.template_id.clone()),
                 title: "og:url disagrees with canonical URL".into(),
-                message: format!("og:url ('{ou}') differs from <link rel=\"canonical\"> ('{resolved_can}')."),
-                remediation: Some("Align og:url with the page's canonical URL so social shares consolidate.".into()),
+                message: format!(
+                    "og:url ('{ou}') differs from <link rel=\"canonical\"> ('{resolved_can}')."
+                ),
+                remediation: Some(
+                    "Align og:url with the page's canonical URL so social shares consolidate."
+                        .into(),
+                ),
                 evidence: serde_json::json!({ "og_url": ou, "canonical": resolved_can }),
             });
         }
@@ -112,7 +122,8 @@ pub fn build_social_previews(
         .or_else(|| og_image.clone());
 
     let probe_for = |u: &Option<String>| -> Option<ImageProbe> {
-        u.as_ref().and_then(|url| page.image_probes.get(url).cloned())
+        u.as_ref()
+            .and_then(|url| page.image_probes.get(url).cloned())
     };
 
     // Missing essential social tags diagnostics
@@ -285,7 +296,13 @@ pub fn build_social_previews(
             &x_desc,
             &x_desc_src,
             tw_image.clone(),
-            if tw_image_raw.is_some() { Some("twitter:image") } else if og_image.is_some() { Some("og:image (fallback)") } else { None },
+            if tw_image_raw.is_some() {
+                Some("twitter:image")
+            } else if og_image.is_some() {
+                Some("og:image (fallback)")
+            } else {
+                None
+            },
             &display_host,
             None,
             70,
@@ -332,7 +349,10 @@ pub fn build_social_previews(
             og_image.clone(),
             og_image.as_ref().map(|_| "og:image"),
             &display_host,
-            extracted.theme_color.clone().or_else(|| Some("#5865F2".into())),
+            extracted
+                .theme_color
+                .clone()
+                .or_else(|| Some("#5865F2".into())),
             256,
             300,
             og_probe.clone(),
@@ -456,10 +476,7 @@ fn format_google_breadcrumb(base_url: Option<&Url>, fallback_host: &str) -> Stri
     }
 }
 
-fn first_tag(
-    map: &std::collections::BTreeMap<String, Vec<String>>,
-    key: &str,
-) -> Option<String> {
+fn first_tag(map: &std::collections::BTreeMap<String, Vec<String>>, key: &str) -> Option<String> {
     map.get(key)
         .and_then(|v| v.first())
         .map(|s| s.trim().to_string())
@@ -477,13 +494,12 @@ fn resolve_chain(candidates: &[(&str, Option<&str>)]) -> (String, String) {
     (String::new(), "none".to_string())
 }
 
-fn build_suggested_snippet(
-    url: &str,
-    title: &str,
-    desc: &str,
-    og_image: Option<&str>,
-) -> String {
-    let safe_title = if title.is_empty() { "Page Title" } else { title };
+fn build_suggested_snippet(url: &str, title: &str, desc: &str, og_image: Option<&str>) -> String {
+    let safe_title = if title.is_empty() {
+        "Page Title"
+    } else {
+        title
+    };
     let safe_desc = if desc.is_empty() {
         "Concise summary of this page (110–160 characters)."
     } else {

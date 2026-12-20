@@ -65,11 +65,7 @@
         "badge": "Episode 4",
         "title": "Robots & AI Agent Policy",
         "subtitle": "Test RFC 9309 longest-match rules live, audit AI training vs. search bots, and inspect /llms.txt.",
-        "commands": [
-          "RFC 9309",
-          "AI Matrix",
-          "/llms.txt"
-        ],
+        "commands": ["RFC 9309", "AI Matrix", "/llms.txt"],
         "theme": "system"
       },
       "id": 1,

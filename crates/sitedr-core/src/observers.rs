@@ -88,8 +88,14 @@ fn search_engine_view(
             ),
         ],
         notes: vec![
-            format!("Internal links discovered: {}", extracted.links.iter().filter(|l| l.is_internal).count()),
-            format!("External links discovered: {}", extracted.links.iter().filter(|l| !l.is_internal).count()),
+            format!(
+                "Internal links discovered: {}",
+                extracted.links.iter().filter(|l| l.is_internal).count()
+            ),
+            format!(
+                "External links discovered: {}",
+                extracted.links.iter().filter(|l| !l.is_internal).count()
+            ),
         ],
         content_preview: None,
     }
@@ -103,13 +109,20 @@ fn social_platform_view(
     let tw_allowed = robots
         .map(|r| evaluate_robots(r, "Twitterbot", &page.final_url).allowed)
         .unwrap_or(true);
-    let has_image = social.cards.first().and_then(|c| c.image_url.as_ref()).is_some();
+    let has_image = social
+        .cards
+        .first()
+        .and_then(|c| c.image_url.as_ref())
+        .is_some();
     let verdict = if !tw_allowed {
         "Social preview bots blocked by robots.txt".into()
     } else if has_image && social.missing_tags.is_empty() {
         "Rich social cards ready across all 5 platforms".into()
     } else if has_image {
-        format!("Rich card with {} optional tag(s) missing", social.missing_tags.len())
+        format!(
+            "Rich card with {} optional tag(s) missing",
+            social.missing_tags.len()
+        )
     } else {
         "Degrades to text-only link card (no og:image)".into()
     };
@@ -141,7 +154,8 @@ fn social_platform_view(
             ),
         ],
         notes: vec![
-            "Previews are simulated from page metadata; platforms cache unfurls independently.".into(),
+            "Previews are simulated from page metadata; platforms cache unfurls independently."
+                .into(),
         ],
         content_preview: None,
     }
@@ -168,7 +182,11 @@ fn ai_crawler_view(
     };
 
     let llms_status = match llms {
-        Some(l) if l.present => format!("Present (~{} tokens, {} links)", l.estimated_tokens, l.links.len()),
+        Some(l) if l.present => format!(
+            "Present (~{} tokens, {} links)",
+            l.estimated_tokens,
+            l.links.len()
+        ),
         _ => "Not present (emerging convention)".into(),
     };
 
@@ -181,7 +199,12 @@ fn ai_crawler_view(
             ("/llms.txt".into(), llms_status),
             (
                 "Text / HTML Ratio".into(),
-                format!("{:.1}% ({} text bytes / {} HTML bytes)", extracted.text_to_html_ratio * 100.0, extracted.text_bytes, extracted.html_bytes),
+                format!(
+                    "{:.1}% ({} text bytes / {} HTML bytes)",
+                    extracted.text_to_html_ratio * 100.0,
+                    extracted.text_bytes,
+                    extracted.html_bytes
+                ),
             ),
             (
                 "Semantic Landmarks".into(),
@@ -218,7 +241,12 @@ fn privacy_inspector_view(page: &PageEvidence, extracted: &ExtractedHtml) -> Obs
         .resources
         .iter()
         .filter_map(|r| match (&r.vendor, &r.category) {
-            (Some(v), Some(c)) if matches!(c.as_str(), "analytics" | "advertising" | "tag_manager" | "session_replay") => {
+            (Some(v), Some(c))
+                if matches!(
+                    c.as_str(),
+                    "analytics" | "advertising" | "tag_manager" | "session_replay"
+                ) =>
+            {
                 Some(v.clone())
             }
             _ => None,
@@ -286,7 +314,10 @@ fn ordinary_visitor_view(page: &PageEvidence, extracted: &ExtractedHtml) -> Obse
             r.scroll_width - r.client_width,
             r.client_width
         ),
-        Some(r) => format!("Fits cleanly in {} ({}px)", r.viewport_label, r.client_width),
+        Some(r) => format!(
+            "Fits cleanly in {} ({}px)",
+            r.viewport_label, r.client_width
+        ),
         None => {
             if extracted.viewport.is_some() {
                 "Viewport meta present (run local browser audit for layout check)".into()
@@ -297,7 +328,10 @@ fn ordinary_visitor_view(page: &PageEvidence, extracted: &ExtractedHtml) -> Obse
     };
 
     let tls_status = match &page.tls {
-        Some(t) => format!("{} · expires in {}d ({})", t.protocol, t.days_remaining, t.issuer),
+        Some(t) => format!(
+            "{} · expires in {}d ({})",
+            t.protocol, t.days_remaining, t.issuer
+        ),
         None => {
             if page.final_url.starts_with("https://") {
                 "HTTPS (certificate details available in native mode)".into()
@@ -325,10 +359,16 @@ fn ordinary_visitor_view(page: &PageEvidence, extracted: &ExtractedHtml) -> Obse
             ),
             (
                 "Images Missing Alt".into(),
-                format!("{} of {}", extracted.images_missing_alt, extracted.image_count),
+                format!(
+                    "{} of {}",
+                    extracted.images_missing_alt, extracted.image_count
+                ),
             ),
         ],
-        notes: vec![format!("Document language: {}", extracted.lang.as_deref().unwrap_or("unspecified"))],
+        notes: vec![format!(
+            "Document language: {}",
+            extracted.lang.as_deref().unwrap_or("unspecified")
+        )],
         content_preview: None,
     }
 }

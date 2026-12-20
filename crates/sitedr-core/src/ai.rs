@@ -156,7 +156,11 @@ pub fn analyze_ai_agents(
     }
 
     // Parse llms.txt & llms-full.txt
-    let llms_txt = parse_llms_txt(llms_txt_raw, llms_full_raw, Some(&format!("{}/llms.txt", seed_url.trim_end_matches('/'))));
+    let llms_txt = parse_llms_txt(
+        llms_txt_raw,
+        llms_full_raw,
+        Some(&format!("{}/llms.txt", seed_url.trim_end_matches('/'))),
+    );
 
     if !llms_txt.present {
         diagnostics.push(Diagnostic {
@@ -218,8 +222,17 @@ pub fn analyze_ai_agents(
 
     // Detect sensitive paths advertised in robots.txt
     let sensitive_keywords = [
-        "/admin", "/wp-admin", "/private", "/secret", "/backup", "/internal", "/staging",
-        "/api-key", "/debug", "/.env", "/.git",
+        "/admin",
+        "/wp-admin",
+        "/private",
+        "/secret",
+        "/backup",
+        "/internal",
+        "/staging",
+        "/api-key",
+        "/debug",
+        "/.env",
+        "/.git",
     ];
     let mut sensitive_robots_paths = Vec::new();
     for g in &robots.groups {
@@ -326,7 +339,10 @@ pub fn parse_llms_txt(
                 section: current_section.clone(),
                 title: cap[1].trim().to_string(),
                 url: cap[2].trim().to_string(),
-                description: cap.get(3).map(|m| m.as_str().trim().to_string()).filter(|s| !s.is_empty()),
+                description: cap
+                    .get(3)
+                    .map(|m| m.as_str().trim().to_string())
+                    .filter(|s| !s.is_empty()),
             });
         }
     }
@@ -335,13 +351,19 @@ pub fn parse_llms_txt(
         report.summary = Some(summary_lines.join(" "));
     }
     if report.title.is_none() {
-        report.warnings.push("Missing top-level '# H1' project title.".into());
+        report
+            .warnings
+            .push("Missing top-level '# H1' project title.".into());
     }
     if report.summary.is_none() {
-        report.warnings.push("Missing '> blockquote' project summary.".into());
+        report
+            .warnings
+            .push("Missing '> blockquote' project summary.".into());
     }
     if report.links.is_empty() {
-        report.warnings.push("No Markdown resource links ('- [Title](url): desc') found.".into());
+        report
+            .warnings
+            .push("No Markdown resource links ('- [Title](url): desc') found.".into());
     }
 
     report
@@ -349,5 +371,5 @@ pub fn parse_llms_txt(
 
 fn estimate_tokens(text: &str) -> usize {
     // Standard ~4 chars/token heuristic for English/Markdown
-    (text.len() + 3) / 4
+    text.len().div_ceil(4)
 }

@@ -113,7 +113,8 @@ pub fn extract_html(page_url: &str, html_str: &str) -> ExtractedHtml {
             }
             if rels.contains(&"alternate") {
                 if let Some(hl) = v.attr("hreflang") {
-                    out.hreflangs.push((hl.trim().to_string(), resolved.clone()));
+                    out.hreflangs
+                        .push((hl.trim().to_string(), resolved.clone()));
                 }
                 if let Some(ty) = v.attr("type") {
                     if ty.to_ascii_lowercase().contains("text/markdown") {
@@ -121,7 +122,10 @@ pub fn extract_html(page_url: &str, html_str: &str) -> ExtractedHtml {
                     }
                 }
             }
-            if rels.contains(&"stylesheet") || rels.contains(&"preconnect") || rels.contains(&"preload") {
+            if rels.contains(&"stylesheet")
+                || rels.contains(&"preconnect")
+                || rels.contains(&"preload")
+            {
                 push_resource(
                     &mut out.resources,
                     "link",
@@ -134,7 +138,14 @@ pub fn extract_html(page_url: &str, html_str: &str) -> ExtractedHtml {
     }
 
     // Headings
-    for (level, tag) in [(1, "h1"), (2, "h2"), (3, "h3"), (4, "h4"), (5, "h5"), (6, "h6")] {
+    for (level, tag) in [
+        (1, "h1"),
+        (2, "h2"),
+        (3, "h3"),
+        (4, "h4"),
+        (5, "h5"),
+        (6, "h6"),
+    ] {
         if let Ok(sel) = Selector::parse(tag) {
             let mut count = 0usize;
             for el in document.select(&sel) {
@@ -429,9 +440,7 @@ fn collect_schema_types(val: &serde_json::Value, out: &mut Vec<String>) {
 
 fn extract_visible_text(document: &Html) -> String {
     let body_sel = Selector::parse("body").ok();
-    let root = body_sel
-        .as_ref()
-        .and_then(|s| document.select(s).next());
+    let root = body_sel.as_ref().and_then(|s| document.select(s).next());
     let mut parts = Vec::new();
     if let Some(body) = root {
         for node in body.descendants() {

@@ -8,7 +8,7 @@
 export default function createModel(THREE, opts = {}) {
   const accent = opts.accent ?? 0x38bdf8;
   const group = new THREE.Group();
-  group.name = "SiteDoctorModel";
+  group.name = 'SiteDoctorModel';
 
   const baseMat = new THREE.MeshStandardMaterial({
     color: 0x0f172a,
@@ -41,27 +41,18 @@ export default function createModel(THREE, opts = {}) {
   });
 
   // Diagnostic pedestal base
-  const plinth = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.54, 0.6, 0.1, 24),
-    baseMat,
-  );
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.6, 0.1, 24), baseMat);
   plinth.position.set(0, 0.05, 0);
   group.add(plinth);
 
   // Brass outer bezel ring on base
-  const bezel = new THREE.Mesh(
-    new THREE.TorusGeometry(0.5, 0.022, 12, 36),
-    brassMat,
-  );
+  const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.022, 12, 36), brassMat);
   bezel.rotation.x = Math.PI / 2;
   bezel.position.set(0, 0.105, 0);
   group.add(bezel);
 
   // Central support stem
-  const stem = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.045, 0.07, 0.26, 16),
-    steelMat,
-  );
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.07, 0.26, 16), steelMat);
   stem.position.set(0, 0.22, 0);
   group.add(stem);
 
@@ -83,10 +74,7 @@ export default function createModel(THREE, opts = {}) {
   gimbal.position.set(0, 0.54, 0);
   group.add(gimbal);
 
-  const outerRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.35, 0.016, 12, 48),
-    brassMat,
-  );
+  const outerRing = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.016, 12, 48), brassMat);
   gimbal.add(outerRing);
 
   const innerScanRing = new THREE.Mesh(
@@ -97,7 +85,7 @@ export default function createModel(THREE, opts = {}) {
       emissiveIntensity: 0.9,
       transparent: true,
       opacity: 0.8,
-    }),
+    })
   );
   innerScanRing.rotation.x = Math.PI / 2.4;
   gimbal.add(innerScanRing);
@@ -122,7 +110,7 @@ export default function createModel(THREE, opts = {}) {
     probe.position.set(
       Math.cos(angle) * radius,
       Math.sin(angle * 2) * 0.11,
-      Math.sin(angle) * radius,
+      Math.sin(angle) * radius
     );
     orbitGroup.add(probe);
     return { probe, baseAngle: angle, radius };
@@ -133,7 +121,7 @@ export default function createModel(THREE, opts = {}) {
     const a = (i / 6) * Math.PI * 2;
     const pip = new THREE.Mesh(
       new THREE.CylinderGeometry(0.02, 0.02, 0.025, 10),
-      i === 0 ? pulseMat : steelMat,
+      i === 0 ? pulseMat : steelMat
     );
     pip.position.set(Math.cos(a) * 0.42, 0.11, Math.sin(a) * 0.42);
     group.add(pip);
@@ -151,11 +139,7 @@ export default function createModel(THREE, opts = {}) {
       for (let i = 0; i < probes.length; i++) {
         const { probe, baseAngle, radius } = probes[i];
         const a = baseAngle + t * 0.85 * speed;
-        probe.position.set(
-          Math.cos(a) * radius,
-          Math.sin(a * 2 + i) * 0.12,
-          Math.sin(a) * radius,
-        );
+        probe.position.set(Math.cos(a) * radius, Math.sin(a * 2 + i) * 0.12, Math.sin(a) * radius);
         const s = 1 + 0.14 * Math.sin(t * 3.0 + i * 1.3);
         probe.scale.setScalar(s);
       }

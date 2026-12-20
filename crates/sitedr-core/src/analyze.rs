@@ -61,11 +61,7 @@ pub fn analyze_page(
 
 /// Runs the complete site-wide observation, reconciliation, template clustering,
 /// and 4-scope root-cause grouping pipeline.
-pub fn analyze_site(
-    site: &SiteEvidence,
-    run_id: String,
-    generated_at: String,
-) -> SiteAuditReport {
+pub fn analyze_site(site: &SiteEvidence, run_id: String, generated_at: String) -> SiteAuditReport {
     let robots = parse_robots_txt(site.robots_txt.as_deref().unwrap_or(""), site.robots_status);
 
     // Collect meta tags from the seed/first page for AI signal inspection
@@ -93,12 +89,8 @@ pub fn analyze_site(
         pages.push(inspected);
     }
 
-    let (sitemap_diff, discovery_diags) = reconcile_sitemap_and_graph(
-        &site.sitemap_urls,
-        &pages,
-        &robots,
-        &site.link_statuses,
-    );
+    let (sitemap_diff, discovery_diags) =
+        reconcile_sitemap_and_graph(&site.sitemap_urls, &pages, &robots, &site.link_statuses);
     all_diagnostics.extend(discovery_diags);
 
     let template_clusters = build_template_clusters(&pages, 2);

@@ -65,11 +65,7 @@
         "badge": "Episode 3",
         "title": "Findings & Site Discovery",
         "subtitle": "Filter template-clustered root causes and reconcile sitemap.xml against the real internal link graph.",
-        "commands": [
-          "Domain Filter",
-          "Scope Clustering",
-          "Sitemap Diff"
-        ],
+        "commands": ["Domain Filter", "Scope Clustering", "Sitemap Diff"],
         "theme": "system"
       },
       "id": 1,

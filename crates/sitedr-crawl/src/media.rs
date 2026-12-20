@@ -55,7 +55,13 @@ pub async fn probe_image(client: &Client, url: &str) -> ImageProbe {
         url: url.to_string(),
         status,
         content_type,
-        byte_size: byte_size.or_else(|| if !bytes.is_empty() { Some(bytes.len() as u64) } else { None }),
+        byte_size: byte_size.or_else(|| {
+            if !bytes.is_empty() {
+                Some(bytes.len() as u64)
+            } else {
+                None
+            }
+        }),
         width,
         height,
         error: None,

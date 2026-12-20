@@ -59,14 +59,20 @@ pub async fn inspect_tls_cert(url_str: &str) -> Result<TlsCertInfo> {
         .first()
         .ok_or_else(|| anyhow!("empty certificate chain"))?;
 
-    let (_, parsed) = parse_x509_certificate(leaf.as_ref())
-        .map_err(|e| anyhow!("X.509 parse error: {e}"))?;
+    let (_, parsed) =
+        parse_x509_certificate(leaf.as_ref()).map_err(|e| anyhow!("X.509 parse error: {e}"))?;
 
     let subject = parsed.subject().to_string();
     let issuer = parsed.issuer().to_string();
     let validity = parsed.validity();
-    let not_before = validity.not_before.to_rfc2822().unwrap_or_else(|_| "unknown".into());
-    let not_after = validity.not_after.to_rfc2822().unwrap_or_else(|_| "unknown".into());
+    let not_before = validity
+        .not_before
+        .to_rfc2822()
+        .unwrap_or_else(|_| "unknown".into());
+    let not_after = validity
+        .not_after
+        .to_rfc2822()
+        .unwrap_or_else(|_| "unknown".into());
     let now_ts = Utc::now().timestamp();
     let exp_ts = validity.not_after.timestamp();
     let days_remaining = (exp_ts - now_ts) / 86_400;
@@ -81,7 +87,9 @@ pub async fn inspect_tls_cert(url_str: &str) -> Result<TlsCertInfo> {
     }
 
     let hostname_matches = sans.iter().any(|s| dns_matches(s, &host))
-        || subject.to_ascii_lowercase().contains(&host.to_ascii_lowercase());
+        || subject
+            .to_ascii_lowercase()
+            .contains(&host.to_ascii_lowercase());
 
     Ok(TlsCertInfo {
         protocol,

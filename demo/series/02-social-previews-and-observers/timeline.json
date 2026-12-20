@@ -65,11 +65,7 @@
         "badge": "Episode 2",
         "title": "Social Previews & Observers",
         "subtitle": "Preview link unfurls across 5 platforms and simulate how search, AI, and privacy auditors read your page.",
-        "commands": [
-          "Social Studio",
-          "Safe Zone",
-          "5 Observers"
-        ],
+        "commands": ["Social Studio", "Safe Zone", "5 Observers"],
         "theme": "system"
       },
       "id": 1,

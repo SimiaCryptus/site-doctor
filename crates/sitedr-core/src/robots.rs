@@ -5,7 +5,9 @@ use url::Url;
 /// for interactive rule attribution and conflict diagnostics.
 pub fn parse_robots_txt(raw: &str, status: Option<u16>) -> RobotsReport {
     let mut report = RobotsReport {
-        present: status.map(|s| (200..300).contains(&s)).unwrap_or(!raw.trim().is_empty()),
+        present: status
+            .map(|s| (200..300).contains(&s))
+            .unwrap_or(!raw.trim().is_empty()),
         status,
         raw: raw.to_string(),
         byte_size: raw.len(),
@@ -13,9 +15,10 @@ pub fn parse_robots_txt(raw: &str, status: Option<u16>) -> RobotsReport {
     };
 
     if raw.len() > 500 * 1024 {
-        report
-            .warnings
-            .push("robots.txt exceeds Google's 500 KiB parsing limit; trailing rules may be ignored.".to_string());
+        report.warnings.push(
+            "robots.txt exceeds Google's 500 KiB parsing limit; trailing rules may be ignored."
+                .to_string(),
+        );
     }
 
     let mut current_agents: Vec<String> = Vec::new();
@@ -47,9 +50,9 @@ pub fn parse_robots_txt(raw: &str, status: Option<u16>) -> RobotsReport {
             continue;
         }
         let Some((field_raw, value_raw)) = stripped.split_once(':') else {
-            report
-                .warnings
-                .push(format!("Line {line_no}: malformed line (missing ':'): {stripped}"));
+            report.warnings.push(format!(
+                "Line {line_no}: malformed line (missing ':'): {stripped}"
+            ));
             continue;
         };
         let field = field_raw.trim().to_ascii_lowercase();
@@ -102,11 +105,10 @@ pub fn parse_robots_txt(raw: &str, status: Option<u16>) -> RobotsReport {
                     ));
                 }
             }
-            "sitemap" => {
-                if !value.is_empty() {
+            "sitemap"
+                if !value.is_empty() => {
                     report.sitemaps.push(value);
                 }
-            }
             _ => {
                 // Non-standard directives (e.g., Host, Clean-param, Content-Signal) are ignored per RFC 9309
             }
@@ -146,7 +148,11 @@ pub fn parse_robots_txt(raw: &str, status: Option<u16>) -> RobotsReport {
 
 /// Evaluates whether `user_agent` is permitted to fetch `url_or_path` under `report`,
 /// returning exact RFC 9309 longest-match attribution.
-pub fn evaluate_robots(report: &RobotsReport, user_agent: &str, url_or_path: &str) -> RobotsEvaluation {
+pub fn evaluate_robots(
+    report: &RobotsReport,
+    user_agent: &str,
+    url_or_path: &str,
+) -> RobotsEvaluation {
     let path = extract_path_and_query(url_or_path);
     let ua_lower = user_agent.trim().to_ascii_lowercase();
 
@@ -205,7 +211,9 @@ pub fn evaluate_robots(report: &RobotsReport, user_agent: &str, url_or_path: &st
             matched_rule: None,
             matched_line: None,
             crawl_delay: None,
-            reason: format!("No group matches '{user_agent}' (and no '*' fallback); default is Allow."),
+            reason: format!(
+                "No group matches '{user_agent}' (and no '*' fallback); default is Allow."
+            ),
         };
     }
 
