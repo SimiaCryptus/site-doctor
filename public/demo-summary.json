@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-20T00:25:04.092Z",
+  "generatedAt": "2026-12-20T02:56:43.016Z",
   "totalSites": 50,
-  "totalPages": 724,
-  "snapshotsCaptured": 724,
-  "totalAssets": 21673,
-  "pagesWithConsoleErrors": 44,
+  "totalPages": 725,
+  "snapshotsCaptured": 725,
+  "totalAssets": 21915,
+  "pagesWithConsoleErrors": 27,
   "pagesWithConsoleWarnings": 21,
-  "httpErrorPages": 5,
+  "httpErrorPages": 4,
   "webringCount": 4,
   "linkedCount": 17,
   "githubPagesCount": 29

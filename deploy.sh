@@ -2,7 +2,9 @@
 # Build Site Doctor WASM + Standalone PWA and deploy to S3 + CloudFront (sitedr.cognotik.com).
 set -euo pipefail
 
-cd "$(dirname "${BASH_SOURCE[0]}")"
+export AWS_PAGER=""
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT_DIR"
 
 BUCKET="${S3_BUCKET:-${BUCKET:-sitedr.cognotik.com}}"
 DISTRIBUTION_ID="${CLOUDFRONT_DISTRIBUTION_ID:-${DISTRIBUTION_ID:-}}"
@@ -10,14 +12,17 @@ RUN_INFRA=0
 
 for arg in "$@"; do
   case "$arg" in
+    --no-recurse) ;; # leaf repo; accepted for uniform invocation
     --infra) RUN_INFRA=1 ;;
-    -h|--help) echo "Usage: ./deploy.sh [--infra]"; exit 0 ;;
+    -h|--help) echo "Usage: ./deploy.sh [--no-recurse] [--infra]"; exit 0 ;;
     *) echo "Unknown argument: $arg" >&2; exit 2 ;;
   esac
 done
 
 log() { printf '\n==> %s\n' "$*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
+
+./fixup.sh --no-recurse
 
 if [[ "${SKIP_CHECK:-0}" != "1" ]]; then
   log "Running quality gate (scripts/check.mjs)"

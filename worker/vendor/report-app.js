@@ -6,11 +6,17 @@ const state = {
   category: 'all',
   site: 'all',
   status: 'all',
+  tableViewport: 'auto',
   expandedUrl: null,
   logFilter: 'all',
   socialIdx: 0,
+  serpDevice: 'desktop',
   snapIdx: 0,
   showDom: false,
+  showOverlay: false,
+  domTab: 'elements',
+  domViewFilter: 'all',
+  selectedDomIdx: -1,
   netFilter: 'all',
   linkTab: 'incoming',
   collapsedNodes: new Set(),
@@ -20,11 +26,51 @@ const state = {
 const detailCache = new Map();
 const domCache = new Map();
 
+function parseAnnotatedDomElements(htmlText) {
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlText, 'text/html');
+    const nodes = doc.querySelectorAll('[data-sd-rect]');
+    const elements = [];
+    nodes.forEach((el, idx) => {
+      const rectStr = el.getAttribute('data-sd-rect') || '';
+      const parts = rectStr.split(',').map((n) => Number.parseInt(n, 10));
+      if (parts.length !== 4 || parts.some((n) => Number.isNaN(n))) return;
+      const [x, y, w, h] = parts;
+      const view = el.getAttribute('data-sd-view') || 'in-view';
+      const parentPctAttr = el.getAttribute('data-sd-parent-pct');
+      const parentPct = parentPctAttr != null ? Number.parseInt(parentPctAttr, 10) : null;
+      const tag = el.tagName.toLowerCase();
+      const idPart = el.id ? '#' + el.id : '';
+      const clsList = Array.from(el.classList || []).slice(0, 2).join('.');
+      const selector = tag + idPart + (clsList ? '.' + clsList : '');
+      const text = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+      elements.push({
+        idx,
+        tag,
+        selector,
+        x,
+        y,
+        w,
+        h,
+        view,
+        baseView: view.split(',')[0] || 'in-view',
+        isOverflow: view.includes('overflow-x'),
+        parentPct: Number.isNaN(parentPct) ? null : parentPct,
+        text,
+      });
+    });
+    return elements;
+  } catch {
+    return [];
+  }
+}
+
 function ensureDomSnapshot(domPath, pageUrl) {
   if (!domPath) return null;
   const existing = domCache.get(domPath);
   if (existing) return existing;
-  const entry = { status: 'loading', text: null, error: null };
+  const entry = { status: 'loading', text: null, elements: [], error: null };
   domCache.set(domPath, entry);
   fetch(domPath)
     .then((res) => {
@@ -34,6 +80,7 @@ function ensureDomSnapshot(domPath, pageUrl) {
     .then((text) => {
       entry.status = 'loaded';
       entry.text = text;
+      entry.elements = parseAnnotatedDomElements(text);
       if (state.expandedUrl === pageUrl) renderPages();
     })
     .catch((err) => {
@@ -42,6 +89,14 @@ function ensureDomSnapshot(domPath, pageUrl) {
       if (state.expandedUrl === pageUrl) renderPages();
     });
   return entry;
+}
+
+function getPageSnapshots(p) {
+  return p?.playwright?.snapshots || [];
+}
+
+function getPageOverflowViewports(p) {
+  return getPageSnapshots(p).filter((s) => (s.overflowPx || 0) > 1);
 }
 
 function ensurePageDetail(p) {
@@ -215,14 +270,32 @@ function httpBadge(st) {
 function initMeta() {
   const m = REPORT.meta || {};
   const dur = ((m.durationMs || 0) / 1000).toFixed(1);
+  const vpText = Array.isArray(m.viewports) && m.viewports.length
+    ? ' • Viewports: ' + m.viewports.map((v) => v.width + '×' + v.height).join(', ')
+    : '';
+  const domText = m.domThresholds
+    ? ' • DOM gate: >=' + m.domThresholds.minPx + 'px, <=' + m.domThresholds.maxParentPct + '% parent'
+    : '';
   document.getElementById('metaSubtitle').textContent =
     'Generated ' + new Date(m.generatedAt).toLocaleString() +
     ' • Duration ' + dur + 's' +
-    ' • Site Doctor + Playwright (' + (m.playwrightEnabled ? 'snapshots & console logs captured' : 'Playwright disabled') + ')';
+    ' • Site Doctor + Playwright (' + (m.playwrightEnabled ? 'snapshots & console logs captured' : 'Playwright disabled') + ')' +
+    vpText +
+    domText;
 }
 
 function renderKpis() {
   const s = REPORT.summary;
+  let totalViewportSnaps = 0;
+  let maxVpPerPage = 0;
+  let overflowPages = 0;
+  for (const p of REPORT.pages) {
+    const snaps = getPageSnapshots(p);
+    totalViewportSnaps += snaps.length;
+    if (snaps.length > maxVpPerPage) maxVpPerPage = snaps.length;
+    if (snaps.some((v) => (v.overflowPx || 0) > 1)) overflowPages++;
+  }
+
   const cards = [
     {
       label: 'Total Sites',
@@ -268,12 +341,26 @@ function renderKpis() {
     },
     {
       label: 'Snapshots Captured',
-      value: s.snapshotsCaptured,
-      sub: 'of ' + s.totalPages + ' page(s) via Playwright',
+      value: totalViewportSnaps > 0 ? totalViewportSnaps : s.snapshotsCaptured,
+      sub: maxVpPerPage > 1
+        ? s.snapshotsCaptured + ' page(s) × up to ' + maxVpPerPage + ' screen sizes + DOMs'
+        : 'of ' + s.totalPages + ' page(s) via Playwright',
       cls: 'ok',
       onClick: () => applyQuickFilter('all'),
     },
   ];
+
+  if (maxVpPerPage > 0) {
+    cards.push({
+      label: 'Responsive Overflow',
+      value: overflowPages,
+      sub: overflowPages > 0
+        ? overflowPages + ' page(s) overflow X on >=1 viewport'
+        : '0 pages overflow X across ' + maxVpPerPage + ' viewport(s)',
+      cls: overflowPages > 0 ? 'warn' : 'ok',
+      onClick: () => applyQuickFilter('responsive-overflow'),
+    });
+  }
 
   const grid = document.getElementById('kpiGrid');
   grid.innerHTML = '';
@@ -368,6 +455,32 @@ function populateSiteSelect() {
   }
 }
 
+function populateViewportSelect() {
+  const sel = document.getElementById('viewportFilter');
+  if (!sel) return;
+  const vpMap = new Map();
+  for (const v of REPORT.meta?.viewports || []) {
+    if (v && v.id && !vpMap.has(v.id)) vpMap.set(v.id, v.label || (v.width + '×' + v.height));
+  }
+  for (const p of REPORT.pages) {
+    for (const v of getPageSnapshots(p)) {
+      if (v && v.id && !vpMap.has(v.id)) vpMap.set(v.id, v.label || (v.width + '×' + v.height));
+    }
+  }
+  if (vpMap.size <= 1) {
+    sel.style.display = 'none';
+    return;
+  }
+  sel.innerHTML = '<option value="auto">Thumb: Default</option>';
+  for (const [id, label] of vpMap.entries()) {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = 'Thumb: ' + label;
+    sel.appendChild(opt);
+  }
+  sel.style.display = '';
+}
+
 function filterPages() {
   const q = state.search.trim().toLowerCase();
   return REPORT.pages.filter((p) => {
@@ -387,6 +500,7 @@ function filterPages() {
     if (state.status === 'page-error' && !(pw && pageErrorCountOf(pw) > 0)) return false;
     if (state.status === 'http-error' && !(st === 0 || st >= 400 || (pw && failedReqCountOf(pw) > 0))) return false;
     if (state.status === 'sitedr-issue' && !(sd && (sd.diagCounts.error > 0 || sd.diagCounts.warning > 0))) return false;
+    if (state.status === 'responsive-overflow' && getPageOverflowViewports(p).length === 0) return false;
 
     if (q) {
       const hay = [
@@ -419,6 +533,11 @@ function renderDetailRow(p) {
   const activeSnap = snapList.length ? snapList[activeSnapIdx] : null;
   const snapPath = activeSnap?.imagePath || p.snapshotPath || pw?.snapshotPath || null;
 
+  // Ensure annotated DOM is fetched whenever either DOM inspector or visual overlay is active
+  const domEntry = (state.showDom || state.showOverlay) && activeSnap?.domPath
+    ? ensureDomSnapshot(activeSnap.domPath, p.finalUrl)
+    : null;
+
   const snapTabsHtml = snapList.length > 1
     ? '<div class="snap-tabs">' +
       snapList
@@ -437,8 +556,50 @@ function renderDetailRow(p) {
     ? p.finalUrl + ' — ' + (activeSnap.label || (activeSnap.width + '×' + activeSnap.height))
     : p.finalUrl;
 
+  let overlayLayerHtml = '';
+  if (state.showOverlay && activeSnap && domEntry?.status === 'loaded' && domEntry.elements.length > 0) {
+    const vpW = Math.max(1, activeSnap.width || 1);
+    const vpH = Math.max(1, activeSnap.height || 1);
+    const boxes = domEntry.elements
+      .filter((el) => {
+        if (el.tag === 'body') return false;
+        if (el.y + el.h <= 0 || el.y >= vpH) return false;
+        if (el.w <= 0 || el.h <= 0) return false;
+        return true;
+      })
+      .slice(0, 120)
+      .map((el) => {
+        const leftPct = Math.max(0, Math.min(100, (el.x / vpW) * 100));
+        const topPct = Math.max(0, Math.min(100, (el.y / vpH) * 100));
+        const rightPct = Math.max(leftPct, Math.min(100, ((el.x + el.w) / vpW) * 100));
+        const bottomPct = Math.max(topPct, Math.min(100, ((el.y + el.h) / vpH) * 100));
+        const widthPct = Math.max(0.4, rightPct - leftPct);
+        const heightPct = Math.max(0.4, bottomPct - topPct);
+        const cls =
+          'snap-box' +
+          (el.isOverflow ? ' overflow-x' : el.baseView === 'partial' ? ' partial' : '') +
+          (state.selectedDomIdx === el.idx ? ' selected' : '');
+        const tip =
+          el.selector +
+          ' • (' + el.x + ',' + el.y + ') ' + el.w + '×' + el.h +
+          (el.parentPct != null ? ' • ' + el.parentPct + '% parent' : '') +
+          ' • ' + el.view;
+        return (
+          '<div class="' + cls + '" data-dom-select="' + el.idx + '" title="' + esc(tip) + '" ' +
+          'style="left:' + leftPct.toFixed(2) + '%;top:' + topPct.toFixed(2) + '%;width:' + widthPct.toFixed(2) + '%;height:' + heightPct.toFixed(2) + '%">' +
+            '<span class="snap-box-tag">' + esc(el.selector) + '</span>' +
+          '</div>'
+        );
+      })
+      .join('');
+    overlayLayerHtml = '<div class="snap-overlay-layer">' + boxes + '</div>';
+  }
+
   const snapImgHtml = snapPath
-    ? '<img class="detail-snap" src="' + esc(snapPath) + '" data-lightbox="' + esc(snapPath) + '" data-caption="' + esc(snapCaption) + '" alt="Snapshot" />'
+    ? '<div class="snap-stage">' +
+        '<img class="detail-snap" src="' + esc(snapPath) + '" data-lightbox="' + esc(snapPath) + '" data-caption="' + esc(snapCaption) + '" alt="Snapshot" />' +
+        overlayLayerHtml +
+      '</div>'
     : '<div class="thumb-placeholder" style="width:100%;height:180px">No snapshot captured</div>';
 
   let snapMetaHtml = '';
@@ -447,9 +608,12 @@ function renderDetailRow(p) {
       activeSnap.overflowPx > 1
         ? '<span class="badge crit">overflow-x: +' + activeSnap.overflowPx + 'px</span>'
         : '<span class="badge ok">no x-overflow</span>';
-    const domBtn = activeSnap.domPath
-      ? '<button type="button" class="btn ' + (state.showDom ? 'active' : '') + '" data-toggle-dom="1" style="padding:3px 8px;font-size:11px">' +
-        (state.showDom ? 'Hide' : 'View') + ' Annotated DOM (' + (activeSnap.annotatedElementCount ?? 0) + '/' + (activeSnap.totalElementCount ?? 0) + ')' +
+    const domControls = activeSnap.domPath
+      ? '<button type="button" class="btn ' + (state.showOverlay ? 'active' : '') + '" data-toggle-overlay="1" style="padding:3px 8px;font-size:11px">' +
+        (state.showOverlay ? 'Hide' : 'Overlay') + ' Layout Boxes' +
+        '</button>' +
+        '<button type="button" class="btn ' + (state.showDom ? 'active' : '') + '" data-toggle-dom="1" style="padding:3px 8px;font-size:11px">' +
+        (state.showDom ? 'Hide' : 'Inspect') + ' DOM (' + (activeSnap.annotatedElementCount ?? 0) + '/' + (activeSnap.totalElementCount ?? 0) + ')' +
         '</button>' +
         '<a class="btn" href="' + esc(activeSnap.domPath) + '" target="_blank" rel="noopener" style="padding:3px 8px;font-size:11px">Raw DOM ↗</a>'
       : '';
@@ -458,32 +622,133 @@ function renderDetailRow(p) {
         '<span class="badge info">' + activeSnap.width + '×' + activeSnap.height + '</span>' +
         '<span class="badge info">scroll ' + activeSnap.scrollWidth + '×' + activeSnap.scrollHeight + '</span>' +
         overflowBadge +
-        domBtn +
+        domControls +
       '</div>';
   }
 
+  // Responsive multi-viewport gallery strip (shown prominently in the detail panel)
+  const vpGalleryHtml = snapList.length > 1
+    ? '<div class="detail-section">' +
+        '<h3>Responsive Snapshots (' + snapList.length + ' Screen Sizes)</h3>' +
+        '<div class="vp-gallery">' +
+          snapList
+            .map((s, idx) => {
+              const isAct = idx === activeSnapIdx;
+              const ovBadge = s.overflowPx > 1
+                ? '<span class="badge crit">+' + s.overflowPx + 'px</span>'
+                : '<span class="badge ok">ok</span>';
+              return (
+                '<div class="vp-card' + (isAct ? ' active' : '') + '" data-snap-idx="' + idx + '">' +
+                  '<img class="vp-card-thumb" loading="lazy" src="' + esc(s.imagePath) + '" alt="' + esc(s.label || s.id) + '" />' +
+                  '<div class="vp-card-head">' +
+                    '<span>' + esc(s.label || (s.width + '×' + s.height)) + '</span>' +
+                    ovBadge +
+                  '</div>' +
+                  '<div class="vp-card-sub">' +
+                    '<span>scroll ' + s.scrollWidth + '×' + s.scrollHeight + '</span>' +
+                    '<span>DOM ' + (s.annotatedElementCount ?? 0) + '/' + (s.totalElementCount ?? 0) + '</span>' +
+                  '</div>' +
+                '</div>'
+              );
+            })
+            .join('') +
+        '</div>' +
+      '</div>'
+    : '';
+
   let domViewerHtml = '';
-  if (state.showDom && activeSnap?.domPath) {
-    const domEntry = ensureDomSnapshot(activeSnap.domPath, p.finalUrl);
+  if ((state.showDom || state.showOverlay) && activeSnap?.domPath) {
     if (domEntry?.status === 'loaded') {
-      const previewText = domEntry.text.length > 60000
-        ? domEntry.text.slice(0, 60000) + '\n\n<!-- truncated at 60,000 chars in preview; open Raw DOM for full file -->'
-        : domEntry.text;
+      const allEls = domEntry.elements || [];
+      const inViewCount = allEls.filter((e) => e.baseView === 'in-view').length;
+      const partialCount = allEls.filter((e) => e.baseView === 'partial').length;
+      const belowCount = allEls.filter((e) => e.baseView === 'below-fold').length;
+      const overflowCount = allEls.filter((e) => e.isOverflow).length;
+
+      const filteredEls = allEls.filter((e) => {
+        if (state.domViewFilter === 'all') return true;
+        if (state.domViewFilter === 'overflow-x') return e.isOverflow;
+        return e.baseView === state.domViewFilter;
+      });
+
+      const tabBtns =
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+          '<button type="button" class="btn ' + (state.domTab === 'elements' ? 'active' : '') + '" data-dom-tab="elements" style="padding:3px 8px;font-size:11px">Placed Elements (' + allEls.length + ')</button>' +
+          '<button type="button" class="btn ' + (state.domTab === 'raw' ? 'active' : '') + '" data-dom-tab="raw" style="padding:3px 8px;font-size:11px">Raw Annotated HTML</button>' +
+          '<button type="button" class="btn" data-copy-dom="' + esc(activeSnap.domPath) + '" style="padding:3px 8px;font-size:11px">Copy DOM</button>' +
+        '</div>';
+
+      let bodyHtml = '';
+      if (state.domTab === 'elements') {
+        const filterRow =
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">' +
+          [
+            ['all', 'All (' + allEls.length + ')'],
+            ['in-view', 'In-View (' + inViewCount + ')'],
+            ['partial', 'Partial (' + partialCount + ')'],
+            ['below-fold', 'Below Fold (' + belowCount + ')'],
+            ['overflow-x', 'Overflow-X (' + overflowCount + ')'],
+          ]
+            .map(
+              ([val, lbl]) =>
+                '<button type="button" class="btn ' + (state.domViewFilter === val ? 'active' : '') + '" data-dom-view="' + val + '" style="padding:3px 8px;font-size:11px">' + lbl + '</button>'
+            )
+            .join('') +
+          '</div>';
+
+        const elRows = filteredEls.length
+          ? filteredEls
+              .slice(0, 200)
+              .map((el) => {
+                const viewCls = el.isOverflow
+                  ? 'crit'
+                  : el.baseView === 'in-view'
+                    ? 'ok'
+                    : el.baseView === 'partial'
+                      ? 'warn'
+                      : 'info';
+                return (
+                  '<tr class="dom-el-row' + (state.selectedDomIdx === el.idx ? ' selected' : '') + '" data-dom-select="' + el.idx + '">' +
+                    '<td><strong>' + esc(el.selector) + '</strong></td>' +
+                    '<td>' + el.x + ', ' + el.y + '</td>' +
+                    '<td>' + el.w + '×' + el.h + '</td>' +
+                    '<td>' + (el.parentPct != null ? el.parentPct + '%' : 'root') + '</td>' +
+                    '<td><span class="badge ' + viewCls + '">' + esc(el.view) + '</span></td>' +
+                    '<td class="muted" style="font-family:var(--sans);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(el.text || '—') + '</td>' +
+                  '</tr>'
+                );
+              })
+              .join('')
+          : '<tr><td colspan="6" class="dim" style="text-align:center;padding:12px">No annotated elements match this placement filter.</td></tr>';
+
+        bodyHtml =
+          filterRow +
+          '<div class="dom-table-wrap"><table class="dom-table">' +
+            '<thead><tr><th>Element</th><th>Pos (x,y)</th><th>Size</th><th>% Parent</th><th>Placement</th><th>Text</th></tr></thead>' +
+            '<tbody>' + elRows + '</tbody>' +
+          '</table></div>';
+      } else {
+        const previewText = domEntry.text.length > 60000
+          ? domEntry.text.slice(0, 60000) + '\n\n<!-- truncated at 60,000 chars in preview; open Raw DOM for full file -->'
+          : domEntry.text;
+        bodyHtml = '<pre class="dom-box">' + esc(previewText) + '</pre>';
+      }
+
       domViewerHtml =
-        '<div class="detail-section" style="margin-top:10px">' +
+        '<div class="detail-section">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
-            '<h3 style="margin:0">Layout-Annotated DOM (' + esc(activeSnap.label || activeSnap.id) + ')</h3>' +
-            '<button type="button" class="btn" data-copy-dom="' + esc(activeSnap.domPath) + '" style="padding:3px 8px;font-size:11px">Copy DOM</button>' +
+            '<h3 style="margin:0">Layout-Annotated DOM — ' + esc(activeSnap.label || activeSnap.id) + '</h3>' +
+            tabBtns +
           '</div>' +
-          '<pre class="dom-box">' + esc(previewText) + '</pre>' +
+          bodyHtml +
         '</div>';
     } else if (domEntry?.status === 'error') {
       domViewerHtml =
-        '<div class="finding-item" style="margin-top:8px;border-color:var(--crit)">Failed to load annotated DOM (<span class="mono">' +
+        '<div class="finding-item" style="margin-bottom:12px;border-color:var(--crit)">Failed to load annotated DOM (<span class="mono">' +
         esc(activeSnap.domPath) + '</span>): ' + esc(domEntry.error) + '</div>';
     } else {
       domViewerHtml =
-        '<div class="finding-item muted" style="margin-top:8px">Loading annotated DOM from <span class="mono">' +
+        '<div class="finding-item muted" style="margin-bottom:12px">Loading annotated DOM from <span class="mono">' +
         esc(activeSnap.domPath) + '</span>...</div>';
     }
   }
@@ -652,57 +917,84 @@ function renderDetailRow(p) {
       '</div></div>'
     : '';
 
-  const socialCards = socialObj?.cards || [];
+  const allPreviewCards = socialObj?.cards || [];
+  const googleCard = allPreviewCards.find((c) => c.platform === 'Google Search' || c.cardType === 'serp_snippet') || null;
+  const socialCards = allPreviewCards.filter((c) => c !== googleCard);
   const missingTags = socialObj?.missingTags || [];
   let socialHtml = '';
-  if (socialCards.length > 0 || missingTags.length > 0) {
-    const activeIdx = Math.min(state.socialIdx, Math.max(0, socialCards.length - 1));
-    const card = socialCards[activeIdx];
-    const platformBtns =
-      socialCards.length > 1
-        ? '<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">' +
-          socialCards
-            .map(
-              (c, idx) =>
-                '<button class="btn ' + (idx === activeIdx ? 'active' : '') + '" data-social-idx="' + idx + '">' +
-                esc(c.platform) +
-                '</button>'
-            )
-            .join('') +
-          '</div>'
-        : '';
-
-    let cardBody = '';
-    if (card) {
-      const warnBadges = (card.warnings || [])
+  if (googleCard || socialCards.length > 0 || missingTags.length > 0) {
+    let googleColHtml = '';
+    if (googleCard) {
+      const favUrl = iconSummary?.primaryUrl || null;
+      const favHtml = favUrl
+        ? '<img src="' + esc(favUrl) + '" alt="" data-hide-on-error="1" />'
+        : '🌐';
+      const titleLen = (googleCard.title || '').length;
+      const descLen = (googleCard.description || '').length;
+      const isMobileSerp = state.serpDevice === 'mobile';
+      const gWarnBadges = (googleCard.warnings || [])
         .map((w) => '<span class="badge warn">' + esc(w) + '</span>')
         .join('');
+      const serpThumbHtml = isMobileSerp && googleCard.imageUrl
+        ? '<img class="serp-thumb" src="' + esc(googleCard.imageUrl) + '" data-lightbox="' + esc(googleCard.imageUrl) + '" data-caption="SERP Thumbnail: ' + esc(googleCard.imageUrl) + '" alt="" data-hide-on-error="1" />'
+        : '';
 
-      if (card.platform === 'Google Search' || card.cardType === 'serp_snippet') {
-        const favUrl = iconSummary?.primaryUrl || null;
-        const favHtml = favUrl
-          ? '<img src="' + esc(favUrl) + '" alt="" data-hide-on-error="1" />'
-          : '🌐';
-        const titleLen = (card.title || '').length;
-        const descLen = (card.description || '').length;
-        cardBody =
-          '<div class="serp-card">' +
+      googleColHtml =
+        '<div>' +
+          '<div class="preview-col-title">' +
+            '<span>Google Search Result Preview</span>' +
+            '<span style="display:inline-flex;gap:4px">' +
+              '<button type="button" class="btn ' + (!isMobileSerp ? 'active' : '') + '" data-serp-device="desktop" style="padding:2px 7px;font-size:11px">Desktop</button>' +
+              '<button type="button" class="btn ' + (isMobileSerp ? 'active' : '') + '" data-serp-device="mobile" style="padding:2px 7px;font-size:11px">Mobile</button>' +
+            '</span>' +
+          '</div>' +
+          '<div class="serp-card' + (isMobileSerp ? ' mobile' : '') + '">' +
             '<div class="serp-header">' +
               '<div class="serp-favicon">' + favHtml + '</div>' +
               '<div style="min-width:0;flex:1">' +
                 '<div class="serp-site">' + esc(p.siteHost || p.siteLabel || '') + '</div>' +
-                '<div class="serp-crumb">' + esc(card.displayUrl || p.finalUrl) + '</div>' +
+                '<div class="serp-crumb">' + esc(googleCard.displayUrl || p.finalUrl) + '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="serp-title">' + esc(card.title || '(no title)') + (card.titleTruncated ? ' <span class="badge warn">truncated</span>' : '') + '</div>' +
-            '<div class="serp-desc">' + esc(card.description || '(No meta description — Google will generate a snippet from page text.)') + (card.descriptionTruncated ? ' <span class="badge warn">truncated</span>' : '') + '</div>' +
-            '<div class="social-card-meta">' +
-              '<span>title: <span class="mono">' + esc(card.titleSource || 'none') + '</span> (' + titleLen + '/60)</span>' +
-              '<span>desc: <span class="mono">' + esc(card.descriptionSource || 'none') + '</span> (' + descLen + '/160)</span>' +
+            '<div class="serp-body-row">' +
+              '<div style="min-width:0;flex:1">' +
+                '<div class="serp-title">' + esc(googleCard.title || '(no title)') + (googleCard.titleTruncated ? ' <span class="badge warn">truncated</span>' : '') + '</div>' +
+                '<div class="serp-desc">' + esc(googleCard.description || '(No meta description — Google will generate a snippet from page text.)') + (googleCard.descriptionTruncated ? ' <span class="badge warn">truncated</span>' : '') + '</div>' +
+              '</div>' +
+              serpThumbHtml +
             '</div>' +
-            (warnBadges ? '<div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">' + warnBadges + '</div>' : '') +
-          '</div>';
-      } else {
+            '<div class="social-card-meta">' +
+              '<span>title: <span class="mono">' + esc(googleCard.titleSource || 'none') + '</span> (' + titleLen + '/60)</span>' +
+              '<span>desc: <span class="mono">' + esc(googleCard.descriptionSource || 'none') + '</span> (' + descLen + '/160)</span>' +
+            '</div>' +
+            (gWarnBadges ? '<div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">' + gWarnBadges + '</div>' : '') +
+          '</div>' +
+        '</div>';
+    }
+
+    let socialColHtml = '';
+    if (socialCards.length > 0) {
+      const activeIdx = Math.min(state.socialIdx, Math.max(0, socialCards.length - 1));
+      const card = socialCards[activeIdx];
+      const platformBtns =
+        socialCards.length > 1
+          ? '<div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap">' +
+            socialCards
+              .map(
+                (c, idx) =>
+                  '<button type="button" class="btn ' + (idx === activeIdx ? 'active' : '') + '" data-social-idx="' + idx + '" style="padding:3px 8px;font-size:11px">' +
+                  esc(c.platform) +
+                  '</button>'
+              )
+              .join('') +
+            '</div>'
+          : '';
+
+      let cardBody = '';
+      if (card) {
+        const warnBadges = (card.warnings || [])
+          .map((w) => '<span class="badge warn">' + esc(w) + '</span>')
+          .join('');
         const probe = card.imageProbe;
         const probeBadge = probe
           ? '<span class="social-card-img-badge">' +
@@ -735,6 +1027,13 @@ function renderDetailRow(p) {
             '</div>' +
           '</div>';
       }
+
+      socialColHtml =
+        '<div>' +
+          '<div class="preview-col-title"><span>Social Link Previews</span></div>' +
+          platformBtns +
+          cardBody +
+        '</div>';
     }
 
     const missingHtml = missingTags.length
@@ -743,7 +1042,11 @@ function renderDetailRow(p) {
         '</div>'
       : '';
 
-    socialHtml = '<div class="detail-section"><h3>Search &amp; Social Previews</h3>' + platformBtns + cardBody + missingHtml + '</div>';
+    socialHtml =
+      '<div class="detail-section"><h3>Search &amp; Social Previews</h3>' +
+        '<div class="previews-grid">' + googleColHtml + socialColHtml + '</div>' +
+        missingHtml +
+      '</div>';
   }
 
   const assets = networkAssets;
@@ -918,11 +1221,12 @@ function renderDetailRow(p) {
           '</div>' +
         '</div>' +
         '<div style="min-width:0">' +
+          vpGalleryHtml +
           domViewerHtml +
+          socialHtml +
           '<div class="detail-section"><h3>Issues Summary</h3>' + issuesHtml + '</div>' +
           iconsHtml +
           interPageLinksHtml +
-          socialHtml +
           networkHtml +
           '<div class="detail-section"><h3>Captured Console Logs</h3>' + consoleHtml + '</div>' +
           pageErrorsHtml +
@@ -966,8 +1270,22 @@ function renderPages() {
     const sd = p.sitedr;
     const st = p.httpStatus ?? sd?.status ?? 0;
     const title = pw?.renderedTitle || sd?.title || '(untitled)';
-    const snapCell = pw?.snapshotPath
-      ? '<img class="thumb" loading="lazy" src="' + esc(pw.snapshotPath) + '" data-lightbox="' + esc(pw.snapshotPath) + '" data-caption="' + esc(p.finalUrl) + '" alt="Snapshot" />'
+    const snaps = getPageSnapshots(p);
+    const chosenSnap = state.tableViewport !== 'auto'
+      ? snaps.find((s) => s.id === state.tableViewport) || snaps[0] || null
+      : null;
+    const rowThumbPath = chosenSnap?.imagePath || pw?.snapshotPath || null;
+    const rowThumbCaption = chosenSnap
+      ? p.finalUrl + ' — ' + (chosenSnap.label || (chosenSnap.width + '×' + chosenSnap.height))
+      : p.finalUrl;
+    const overflowVps = getPageOverflowViewports(p);
+    const thumbPill = overflowVps.length > 0
+      ? '<span class="thumb-pill overflow">' + esc(overflowVps[0].id) + ' +' + overflowVps[0].overflowPx + 'px</span>'
+      : snaps.length > 1
+        ? '<span class="thumb-pill">' + snaps.length + ' sizes</span>'
+        : '';
+    const snapCell = rowThumbPath
+      ? '<div class="thumb-wrap"><img class="thumb" loading="lazy" src="' + esc(rowThumbPath) + '" data-lightbox="' + esc(rowThumbPath) + '" data-caption="' + esc(rowThumbCaption) + '" alt="Snapshot" />' + thumbPill + '</div>'
       : '<div class="thumb-placeholder">none</div>';
 
     const rtBadges = [];
@@ -978,6 +1296,9 @@ function renderPages() {
       if (pw.consoleCounts.error > 0) rtBadges.push('<span class="badge crit">' + pw.consoleCounts.error + ' err</span>');
       if (pw.consoleCounts.warning > 0) rtBadges.push('<span class="badge warn">' + pw.consoleCounts.warning + ' warn</span>');
       if (frC > 0) rtBadges.push('<span class="badge warn">' + frC + ' netFail</span>');
+      for (const ov of overflowVps.slice(0, 2)) {
+        rtBadges.push('<span class="badge warn">' + esc(ov.id) + ' +' + ov.overflowPx + 'px X</span>');
+      }
       if (rtBadges.length === 0) {
         rtBadges.push('<span class="badge ok">clean</span>');
       }
@@ -1070,6 +1391,9 @@ function renderPages() {
       state.socialIdx = 0;
       state.snapIdx = 0;
       state.showDom = false;
+      state.showOverlay = false;
+      state.selectedDomIdx = -1;
+      state.domViewFilter = 'all';
       state.netFilter = 'all';
       renderPages();
     });
@@ -1098,10 +1422,28 @@ function renderPages() {
     });
   });
 
+  tbody.querySelectorAll('[data-serp-device]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.serpDevice = btn.getAttribute('data-serp-device') === 'mobile' ? 'mobile' : 'desktop';
+      renderPages();
+    });
+  });
+
   tbody.querySelectorAll('[data-snap-idx]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       state.snapIdx = Number(btn.getAttribute('data-snap-idx')) || 0;
+      state.selectedDomIdx = -1;
+      renderPages();
+    });
+  });
+
+  tbody.querySelectorAll('[data-toggle-overlay]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.showOverlay = !state.showOverlay;
+      if (state.showOverlay) state.domTab = 'elements';
       renderPages();
     });
   });
@@ -1110,6 +1452,36 @@ function renderPages() {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       state.showDom = !state.showDom;
+      renderPages();
+    });
+  });
+
+  tbody.querySelectorAll('[data-dom-tab]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.domTab = btn.getAttribute('data-dom-tab') === 'raw' ? 'raw' : 'elements';
+      renderPages();
+    });
+  });
+
+  tbody.querySelectorAll('[data-dom-view]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.domViewFilter = btn.getAttribute('data-dom-view') || 'all';
+      renderPages();
+    });
+  });
+
+  tbody.querySelectorAll('[data-dom-select]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = Number(el.getAttribute('data-dom-select'));
+      state.selectedDomIdx = state.selectedDomIdx === idx ? -1 : idx;
+      if (state.selectedDomIdx >= 0) {
+        state.showDom = true;
+        state.showOverlay = true;
+        state.domTab = 'elements';
+      }
       renderPages();
     });
   });
@@ -1175,6 +1547,9 @@ function jumpToPage(url) {
   state.socialIdx = 0;
   state.snapIdx = 0;
   state.showDom = false;
+  state.showOverlay = false;
+  state.selectedDomIdx = -1;
+  state.domViewFilter = 'all';
   state.netFilter = 'all';
   // Ensure ancestors of the target URL are expanded
   const norm = normTreeUrl(url);
@@ -1349,6 +1724,13 @@ document.getElementById('statusFilter').addEventListener('change', (e) => {
   state.status = e.target.value;
   renderPages();
 });
+const vpSel = document.getElementById('viewportFilter');
+if (vpSel) {
+  vpSel.addEventListener('change', (e) => {
+    state.tableViewport = e.target.value;
+    renderPages();
+  });
+}
 
 document.addEventListener(
   'error',
@@ -1369,5 +1751,6 @@ initMeta();
 renderKpis();
 renderWarningsErrorsSummary();
 populateSiteSelect();
+populateViewportSelect();
 renderSites();
 renderPages();

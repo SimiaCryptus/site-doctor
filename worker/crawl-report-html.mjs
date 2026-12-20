@@ -529,6 +529,25 @@ export function renderCrawlHtmlReport(report, options = {}) {
     }
 
     /* Google SERP Preview Card */
+    .previews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .preview-col-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .serp-card {
       max-width: 620px;
       background: var(--bg-card);
@@ -536,6 +555,9 @@ export function renderCrawlHtmlReport(report, options = {}) {
       border-radius: 10px;
       padding: 14px 16px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+    .serp-card.mobile {
+      max-width: 390px;
     }
     .serp-header {
       display: flex;
@@ -576,12 +598,30 @@ export function renderCrawlHtmlReport(report, options = {}) {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .serp-body-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .serp-thumb {
+      width: 76px;
+      height: 76px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      flex-shrink: 0;
+      cursor: zoom-in;
+    }
     .serp-title {
       font-size: 19px;
       font-weight: 400;
       color: #8ab4f8;
       line-height: 1.3;
       margin: 2px 0 4px;
+    }
+    .serp-card.mobile .serp-title {
+      font-size: 16.5px;
     }
     [data-theme="light"] .serp-title {
       color: #1a0dab;
@@ -595,8 +635,90 @@ export function renderCrawlHtmlReport(report, options = {}) {
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .serp-card.mobile .serp-desc {
+      -webkit-line-clamp: 3;
+    }
 
-    /* Multi-Viewport Snapshot Tabs & Annotated DOM Viewer */
+    /* Table Thumbnail Multi-Viewport Overlay */
+    .thumb-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .thumb-pill {
+      position: absolute;
+      right: 3px;
+      bottom: 3px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(11, 15, 23, 0.82);
+      color: #e6edf7;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      pointer-events: none;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .thumb-pill.overflow {
+      background: rgba(220, 38, 38, 0.9);
+      color: #fff;
+      border-color: rgba(254, 202, 202, 0.5);
+    }
+
+    /* Multi-Viewport Gallery & Interactive Layout Overlay */
+    .vp-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .vp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px;
+      cursor: pointer;
+      transition: border-color 0.14s, background 0.14s, transform 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .vp-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+    .vp-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .vp-card-thumb {
+      width: 100%;
+      height: 74px;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 5px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-detail);
+      display: block;
+    }
+    .vp-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .vp-card-sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
     .snap-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -607,6 +729,69 @@ export function renderCrawlHtmlReport(report, options = {}) {
       padding: 4px 8px;
       font-size: 11px;
     }
+    .snap-stage {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    .snap-stage .detail-snap {
+      border: none;
+      border-radius: 0;
+    }
+    .snap-overlay-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .snap-box {
+      position: absolute;
+      box-sizing: border-box;
+      border: 1.5px solid rgba(56, 189, 248, 0.85);
+      background: rgba(56, 189, 248, 0.06);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: background 0.1s, border-color 0.1s;
+    }
+    .snap-box.partial {
+      border-color: rgba(251, 191, 36, 0.9);
+      background: rgba(251, 191, 36, 0.08);
+    }
+    .snap-box.overflow-x {
+      border-color: rgba(248, 113, 113, 0.95);
+      background: rgba(248, 113, 113, 0.16);
+    }
+    .snap-box:hover,
+    .snap-box.selected {
+      border-width: 2px;
+      border-color: #ffffff;
+      background: rgba(96, 165, 250, 0.28);
+      z-index: 10;
+    }
+    .snap-box-tag {
+      position: absolute;
+      top: 0;
+      left: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 3px;
+      font-family: var(--mono);
+      font-size: 9px;
+      line-height: 1.3;
+      background: rgba(11, 15, 23, 0.85);
+      color: #e6edf7;
+      display: none;
+    }
+    .snap-box:hover .snap-box-tag,
+    .snap-box.selected .snap-box-tag {
+      display: block;
+    }
     .snap-meta {
       display: flex;
       flex-wrap: wrap;
@@ -615,6 +800,40 @@ export function renderCrawlHtmlReport(report, options = {}) {
       margin-top: 8px;
       font-size: 11px;
       color: var(--text-muted);
+    }
+    .dom-table-wrap {
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-card);
+      margin-top: 8px;
+    }
+    .dom-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      font-family: var(--mono);
+    }
+    .dom-table th {
+      position: sticky;
+      top: 0;
+      padding: 6px 8px;
+      font-size: 10.5px;
+      background: var(--bg-elev);
+      z-index: 1;
+    }
+    .dom-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+    .dom-table tr.dom-el-row {
+      cursor: pointer;
+    }
+    .dom-table tr.dom-el-row:hover,
+    .dom-table tr.dom-el-row.selected {
+      background: var(--accent-soft);
     }
     .dom-box {
       background: #070b12;
@@ -1059,8 +1278,10 @@ export function renderCrawlHtmlReport(report, options = {}) {
           <option value="page-error">Uncaught Page Errors</option>
           <option value="http-error">HTTP &gt;= 400 / Failed</option>
           <option value="sitedr-issue">Site Doctor Issues</option>
+          <option value="responsive-overflow">Responsive X-Overflow</option>
           <option value="healthy">Healthy Only</option>
         </select>
+        <select class="select" id="viewportFilter" title="Viewport for table thumbnails" style="display:none"></select>
         <button class="btn" id="expandAllBtn" title="Expand all URL groups">Expand All</button>
         <button class="btn" id="collapseAllBtn" title="Collapse all URL groups">Collapse All</button>
         <span class="count-label" id="pageCountLabel"></span>
