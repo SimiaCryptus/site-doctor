@@ -105,10 +105,9 @@ pub fn parse_robots_txt(raw: &str, status: Option<u16>) -> RobotsReport {
                     ));
                 }
             }
-            "sitemap"
-                if !value.is_empty() => {
-                    report.sitemaps.push(value);
-                }
+            "sitemap" if !value.is_empty() => {
+                report.sitemaps.push(value);
+            }
             _ => {
                 // Non-standard directives (e.g., Host, Clean-param, Content-Signal) are ignored per RFC 9309
             }
