@@ -2,13 +2,15 @@ import React, { useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
+  Code2,
+  Copy,
   Info,
   Layers,
   Lock,
   Network,
   Smartphone,
 } from "lucide-react";
-import type { DiagnosticDomain, FindingScope, SiteAuditReport } from "../types";
+import type { DiagnosticDomain, FindingScope, RenderedEvidence, SiteAuditReport, ViewportSnapshot } from "../types";
 
 interface Props {
   report: SiteAuditReport;
@@ -355,6 +357,7 @@ export const FindingsAndDiscovery: React.FC<Props> = ({ report, onSelectPage }) 
                         <span>TBT: {r.lighthouse.tbt_ms}ms</span>
                       </div>
                     )}
+                    <ViewportSnapshotsViewer rendered={r} />
                   </div>
                 );
               })}
@@ -366,6 +369,140 @@ export const FindingsAndDiscovery: React.FC<Props> = ({ report, onSelectPage }) 
           )}
         </section>
       </div>
+    </div>
+  );
+};
+
+const ViewportSnapshotsViewer: React.FC<{ rendered: RenderedEvidence }> = ({ rendered }) => {
+  const snaps: ViewportSnapshot[] =
+    rendered.snapshots && rendered.snapshots.length > 0
+      ? rendered.snapshots
+      : [
+          ...(rendered.desktop_screenshot_b64
+            ? [
+                {
+                  id: "desktop",
+                  label: "Desktop 1440×900",
+                  width: 1440,
+                  height: 900,
+                  scroll_width: 1440,
+                  scroll_height: 900,
+                  client_width: 1440,
+                  client_height: 900,
+                  overflow_px: 0,
+                  screenshot_b64: rendered.desktop_screenshot_b64,
+                  annotated_dom: null,
+                  annotated_element_count: 0,
+                  total_element_count: 0,
+                },
+              ]
+            : []),
+          ...(rendered.mobile_screenshot_b64
+            ? [
+                {
+                  id: "mobile",
+                  label: rendered.viewport_label || "Mobile",
+                  width: rendered.viewport_width,
+                  height: rendered.viewport_height,
+                  scroll_width: rendered.scroll_width,
+                  scroll_height: rendered.viewport_height,
+                  client_width: rendered.client_width,
+                  client_height: rendered.viewport_height,
+                  overflow_px: Math.max(0, rendered.scroll_width - rendered.client_width),
+                  screenshot_b64: rendered.mobile_screenshot_b64,
+                  annotated_dom: null,
+                  annotated_element_count: 0,
+                  total_element_count: 0,
+                },
+              ]
+            : []),
+        ];
+
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [showDom, setShowDom] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  if (snaps.length === 0) return null;
+  const active = snaps[Math.min(activeIdx, snaps.length - 1)];
+
+  return (
+    <div className="mt-3 border-t pt-3" style={{ borderColor: "var(--border)" }}>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {snaps.map((s, idx) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => setActiveIdx(idx)}
+            className={`sd-pill cursor-pointer px-2 py-0.5 text-[11px] font-medium ${
+              idx === activeIdx ? "border-sky-400 bg-sky-500/20 text-sky-300" : ""
+            }`}
+          >
+            {s.label}
+            {s.overflow_px > 1 ? ` (+${s.overflow_px}px)` : ""}
+          </button>
+        ))}
+        {active.annotated_dom && (
+          <button
+            type="button"
+            onClick={() => setShowDom((v) => !v)}
+            className={`sd-pill ml-auto inline-flex cursor-pointer items-center gap-1 px-2 py-0.5 text-[11px] ${
+              showDom ? "border-sky-400 bg-sky-500/20 text-sky-300" : ""
+            }`}
+          >
+            <Code2 className="h-3 w-3" />
+            <span>
+              {showDom ? "Hide" : "View"} Annotated DOM ({active.annotated_element_count}/
+              {active.total_element_count})
+            </span>
+          </button>
+        )}
+      </div>
+
+      <div className="mt-2 flex flex-wrap gap-3 text-[11px]" style={{ color: "var(--text-muted)" }}>
+        <span>
+          Viewport: {active.width}×{active.height}
+        </span>
+        <span>
+          Scroll: {active.scroll_width}×{active.scroll_height}
+        </span>
+        <span className={active.overflow_px > 1 ? "text-rose-400" : "text-emerald-400"}>
+          {active.overflow_px > 1 ? `Overflow: +${active.overflow_px}px` : "No X-overflow"}
+        </span>
+      </div>
+
+      {active.screenshot_b64 && (
+        <img
+          src={`data:image/png;base64,${active.screenshot_b64}`}
+          alt={`${active.label} snapshot`}
+          className="mt-2 max-h-64 w-auto rounded border object-contain"
+          style={{ borderColor: "var(--border)" }}
+        />
+      )}
+
+      {showDom && active.annotated_dom && (
+        <div className="mt-2">
+          <div className="mb-1 flex items-center justify-between text-[11px]" style={{ color: "var(--text-muted)" }}>
+            <span>Layout-annotated DOM (data-sd-rect, data-sd-view, data-sd-parent-pct)</span>
+            <button
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(active.annotated_dom || "");
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              }}
+              className="sd-pill inline-flex cursor-pointer items-center gap-1 px-2 py-0.5 text-[10px]"
+            >
+              <Copy className="h-3 w-3" /> {copied ? "Copied" : "Copy DOM"}
+            </button>
+          </div>
+          <pre
+            className="max-h-64 overflow-auto rounded border p-2 font-mono text-[10.5px]"
+            style={{ borderColor: "var(--border)", background: "var(--surface)" }}
+          >
+            <code>{active.annotated_dom}</code>
+          </pre>
+        </div>
+      )}
     </div>
   );
 };

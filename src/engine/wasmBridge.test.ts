@@ -39,7 +39,10 @@ describe("sitedr-wasm parity & site observation tests", () => {
     const bridge = await SitedrWasmBridge.loadFromBytes(bytes);
     const report = bridge.analyzeSite(HEALTHY_REFERENCE_SITE, "parity-healthy");
     expect(report.summary.total_errors).toBe(0);
-    expect(report.pages[0].social.cards.length).toBe(5);
+    expect(report.pages[0].social.cards.length).toBe(6);
+    const googleCard = report.pages[0].social.cards.find((c) => c.platform === "Google Search");
+    expect(googleCard).toBeDefined();
+    expect(googleCard?.card_type).toBe("serp_snippet");
     expect(report.pages[0].observers.length).toBe(5);
   });
 

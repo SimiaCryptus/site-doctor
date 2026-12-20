@@ -1,5 +1,12 @@
 import * as readline from "node:readline";
 import { chromium } from "playwright";
+import {
+  DEFAULT_DOM_THRESHOLDS,
+  captureAnnotatedDom,
+  parseViewportsSpec,
+  type DomThresholds,
+  type ViewportConfig,
+} from "../dom-annotator.mjs";
 
 interface WorkerRequest {
   id: string;
@@ -8,10 +15,18 @@ interface WorkerRequest {
     url: string;
     run_lighthouse?: boolean;
     timeout_ms?: number;
+    viewports?: string;
+    dom_min_px?: number;
+    dom_max_parent_pct?: number;
   };
 }
 
-async function auditPage(url: string, timeoutMs = 25_000) {
+async function auditPage(
+  url: string,
+  timeoutMs = 25_000,
+  viewportSpec?: string,
+  domThresholds?: DomThresholds,
+) {
   const browser = await chromium.launch({
     headless: true,
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
@@ -19,7 +34,7 @@ async function auditPage(url: string, timeoutMs = 25_000) {
 
   try {
     const context = await browser.newContext({
-      viewport: { width: 375, height: 667 },
+      viewport: { width: 390, height: 844 },
       isMobile: true,
       hasTouch: true,
       userAgent:
@@ -124,7 +139,6 @@ async function auditPage(url: string, timeoutMs = 25_000) {
       };
     });
 
-    const mobileBuf = await page.screenshot({ type: "png", fullPage: false });
     const cookies = await context.cookies();
 
     // Optional @axe-core/playwright pass if installed
@@ -136,7 +150,8 @@ async function auditPage(url: string, timeoutMs = 25_000) {
       nodes: string[];
     }> = [];
     try {
-      const axeMod = await import("@axe-core/playwright");
+      const axePkg = "@axe-core/playwright";
+      const axeMod = await import(axePkg);
       const AxeBuilder = axeMod.default ?? axeMod.AxeBuilder;
       const axeRes = await new AxeBuilder({ page }).analyze();
       axeViolations = (axeRes.violations ?? []).map((v: any) => ({
@@ -150,14 +165,69 @@ async function auditPage(url: string, timeoutMs = 25_000) {
       // @axe-core/playwright not installed; gracefully omit
     }
 
-    // Desktop screenshot pass
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const desktopBuf = await page.screenshot({ type: "png", fullPage: false });
+    // Multi-viewport screenshot + layout-annotated DOM capture
+    const viewports: ViewportConfig[] = parseViewportsSpec(viewportSpec);
+    const thresholds: DomThresholds = {
+      minPx: domThresholds?.minPx ?? DEFAULT_DOM_THRESHOLDS.minPx,
+      maxParentPct: domThresholds?.maxParentPct ?? DEFAULT_DOM_THRESHOLDS.maxParentPct,
+    };
+
+    const snapshots: Array<{
+      id: string;
+      label: string;
+      width: number;
+      height: number;
+      scroll_width: number;
+      scroll_height: number;
+      client_width: number;
+      client_height: number;
+      overflow_px: number;
+      screenshot_b64: string | null;
+      annotated_dom: string | null;
+      annotated_element_count: number;
+      total_element_count: number;
+    }> = [];
+
+    let mobileB64: string | null = null;
+    let desktopB64: string | null = null;
+
+    for (const vp of viewports) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(180);
+
+      const buf = await page.screenshot({ type: "png", fullPage: false });
+      const b64 = buf.toString("base64");
+      const domRes = await captureAnnotatedDom(page, vp, thresholds);
+
+      if (vp.id === "mobile" || (!mobileB64 && vp.isMobile)) {
+        mobileB64 = b64;
+      }
+      if (vp.id === "desktop" || (!desktopB64 && !vp.isMobile)) {
+        desktopB64 = b64;
+      }
+
+      snapshots.push({
+        id: vp.id,
+        label: vp.label,
+        width: vp.width,
+        height: vp.height,
+        scroll_width: domRes.scrollWidth,
+        scroll_height: domRes.scrollHeight,
+        client_width: domRes.clientWidth,
+        client_height: domRes.clientHeight,
+        overflow_px: domRes.overflowPx,
+        screenshot_b64: b64,
+        annotated_dom: domRes.html,
+        annotated_element_count: domRes.annotatedElementCount,
+        total_element_count: domRes.totalElementCount,
+      });
+    }
 
     return {
-      viewport_label: "Mobile 375×667",
-      viewport_width: 375,
-      viewport_height: 667,
+      viewport_label: "Mobile 390×844",
+      viewport_width: 390,
+      viewport_height: 844,
       scroll_width: layout.scroll_width,
       client_width: layout.client_width,
       overflow_elements: layout.overflow_elements,
@@ -179,8 +249,9 @@ async function auditPage(url: string, timeoutMs = 25_000) {
       rendered_link_count: layout.rendered_link_count,
       axe_violations: axeViolations,
       lighthouse: null,
-      mobile_screenshot_b64: mobileBuf.toString("base64"),
-      desktop_screenshot_b64: desktopBuf.toString("base64"),
+      mobile_screenshot_b64: mobileB64,
+      desktop_screenshot_b64: desktopB64,
+      snapshots,
     };
   } finally {
     await browser.close();
@@ -203,7 +274,15 @@ rl.on("line", async (line) => {
 
   try {
     if (req.method === "audit_page") {
-      const result = await auditPage(req.params.url, req.params.timeout_ms ?? 25_000);
+      const result = await auditPage(
+        req.params.url,
+        req.params.timeout_ms ?? 25_000,
+        req.params.viewports,
+        {
+          minPx: req.params.dom_min_px,
+          maxParentPct: req.params.dom_max_parent_pct,
+        },
+      );
       process.stdout.write(JSON.stringify({ id: req.id, result }) + "\n");
     } else {
       process.stdout.write(

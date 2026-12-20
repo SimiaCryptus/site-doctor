@@ -83,6 +83,22 @@ export interface LighthouseSummary {
   tbt_ms: number | null;
 }
 
+export interface ViewportSnapshot {
+  id: string;
+  label: string;
+  width: number;
+  height: number;
+  scroll_width: number;
+  scroll_height: number;
+  client_width: number;
+  client_height: number;
+  overflow_px: number;
+  screenshot_b64?: string | null;
+  annotated_dom?: string | null;
+  annotated_element_count: number;
+  total_element_count: number;
+}
+
 export interface RenderedEvidence {
   viewport_label: string;
   viewport_width: number;
@@ -110,6 +126,7 @@ export interface RenderedEvidence {
   lighthouse: LighthouseSummary | null;
   mobile_screenshot_b64: string | null;
   desktop_screenshot_b64: string | null;
+  snapshots?: ViewportSnapshot[];
 }
 
 export interface PageEvidence {

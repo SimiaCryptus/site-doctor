@@ -135,6 +135,15 @@ enum Commands {
         /// Skip inspecting sitemap-only orphan pages
         #[arg(long)]
         no_sitemap_orphans: bool,
+        /// Comma-separated viewports for Playwright snapshots (presets: desktop,laptop,tablet,mobile or name:WxH)
+        #[arg(long)]
+        viewports: Option<String>,
+        /// Minimum element width & height in px for annotated DOM placement attributes (default: 16)
+        #[arg(long)]
+        dom_min_px: Option<u32>,
+        /// Max element area % of nearest annotated parent to include in annotated DOM (default: 90)
+        #[arg(long)]
+        dom_max_parent_pct: Option<u32>,
     },
 }
 
@@ -282,6 +291,9 @@ async fn main() -> Result<()> {
             filter,
             no_playwright,
             no_sitemap_orphans,
+            viewports,
+            dom_min_px,
+            dom_max_parent_pct,
         } => {
             let script_path = find_map_script().ok_or_else(|| {
                 anyhow::anyhow!(
@@ -339,6 +351,15 @@ async fn main() -> Result<()> {
             }
             if no_sitemap_orphans {
                 cmd.arg("--no-sitemap-orphans");
+            }
+            if let Some(vp) = &viewports {
+                cmd.arg("--viewports").arg(vp);
+            }
+            if let Some(min_px) = dom_min_px {
+                cmd.arg("--dom-min-px").arg(min_px.to_string());
+            }
+            if let Some(max_pct) = dom_max_parent_pct {
+                cmd.arg("--dom-max-parent-pct").arg(max_pct.to_string());
             }
             for u in &urls {
                 cmd.arg(u);

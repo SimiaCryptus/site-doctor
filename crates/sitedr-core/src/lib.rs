@@ -82,12 +82,22 @@ Sitemap: https://example.com/sitemap.xml
         };
 
         let res = analyze_page(&ev, None, None);
-        assert_eq!(res.social.cards.len(), 5);
+        assert_eq!(res.social.cards.len(), 6);
         assert_eq!(res.social.cards[0].title, "OG Title Override");
         assert_eq!(
             res.social.cards[0].image_url.as_deref(),
             Some("https://example.com/assets/og.png")
         );
+        let google = res
+            .social
+            .cards
+            .iter()
+            .find(|c| c.platform == "Google Search")
+            .expect("Google Search preview card");
+        assert_eq!(google.title, "Site Doctor Demo");
+        assert_eq!(google.title_source, "<title>");
+        assert_eq!(google.description_source, "meta[name=description]");
+        assert_eq!(google.display_url, "https://example.com › demo");
         assert!(res
             .diagnostics
             .iter()

@@ -21,6 +21,11 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { renderCrawlHtmlReport } from './crawl-report-html.mjs';
 import { createIconProber } from './icon-probe.mjs';
+import {
+  DEFAULT_DOM_THRESHOLDS,
+  captureAnnotatedDom,
+  parseViewportsSpec,
+} from './dom-annotator.mjs';
 
 const iconProber = createIconProber();
 
@@ -74,6 +79,9 @@ Options:
   --filter <text>             Only crawl sites whose URL, host, or label matches <text>
   --no-playwright             Skip Playwright rendering, snapshots, console & network capture
   --no-sitemap-orphans        Skip inspecting sitemap-only orphan pages
+  --viewports <spec>          Comma-separated viewports (default: desktop,laptop,tablet,mobile or name:WxH)
+  --dom-min-px <n>            Min element width & height in px for annotated DOM (default: 16)
+  --dom-max-parent-pct <n>    Max element area % of nearest annotated parent (default: 90)
   -h, --help                  Show this help text
 `.trim());
 }
@@ -101,6 +109,9 @@ function parseArgs(argv) {
     filter: null,
     usePlaywright: true,
     includeSitemapOrphans: true,
+    viewportsSpec: null,
+    domMinPx: DEFAULT_DOM_THRESHOLDS.minPx,
+    domMaxParentPct: DEFAULT_DOM_THRESHOLDS.maxParentPct,
     help: false,
   };
 
@@ -188,6 +199,22 @@ function parseArgs(argv) {
       opts.usePlaywright = false;
     } else if (a === '--no-sitemap-orphans') {
       opts.includeSitemapOrphans = false;
+    } else if (a === '--viewports' && args[i + 1]) {
+      opts.viewportsSpec = args[++i];
+    } else if (a.startsWith('--viewports=')) {
+      opts.viewportsSpec = a.slice('--viewports='.length);
+    } else if (a === '--dom-min-px' && args[i + 1]) {
+      const v = Number.parseInt(args[++i], 10);
+      if (!Number.isNaN(v) && v >= 1) opts.domMinPx = v;
+    } else if (a.startsWith('--dom-min-px=')) {
+      const v = Number.parseInt(a.slice('--dom-min-px='.length), 10);
+      if (!Number.isNaN(v) && v >= 1) opts.domMinPx = v;
+    } else if (a === '--dom-max-parent-pct' && args[i + 1]) {
+      const v = Number.parseInt(args[++i], 10);
+      if (!Number.isNaN(v) && v >= 1 && v <= 100) opts.domMaxParentPct = v;
+    } else if (a.startsWith('--dom-max-parent-pct=')) {
+      const v = Number.parseInt(a.slice('--dom-max-parent-pct='.length), 10);
+      if (!Number.isNaN(v) && v >= 1 && v <= 100) opts.domMaxParentPct = v;
     } else if (!a.startsWith('-')) {
       opts.urls.push(a);
     } else {
@@ -203,6 +230,11 @@ function parseArgs(argv) {
   if (!opts.snapshotsDir) {
     opts.snapshotsDir = path.join(path.dirname(opts.output), 'snapshots');
   }
+  opts.viewports = parseViewportsSpec(opts.viewportsSpec);
+  opts.domThresholds = {
+    minPx: opts.domMinPx,
+    maxParentPct: opts.domMaxParentPct,
+  };
   return opts;
 }
 
@@ -266,15 +298,16 @@ function hostSiteKey(hostname) {
 function makeSiteDescriptor(rawUrl, { category = 'seed', label = null, modulePath = null, repoSlug = null, discoveredFrom = ['cli'] } = {}, allowDomains = []) {
   const u = new URL(rawUrl);
   const host = u.hostname.toLowerCase();
+  const hostWithPort = u.host.toLowerCase();
   if (matchesAllowedDomain(host, allowDomains) || u.pathname === '/' || u.pathname === '') {
-    const key = `${u.protocol === 'http:' && !matchesAllowedDomain(host, allowDomains) ? 'http:' : 'https:'}//${host}/`;
+    const key = `${u.protocol === 'http:' && !matchesAllowedDomain(host, allowDomains) ? 'http:' : 'https:'}//${hostWithPort}/`;
     return {
       key,
       seedUrl: key,
       host,
       scopePrefix: '/',
       category,
-      label: label || host,
+      label: label || hostWithPort,
       modulePath,
       repoSlug,
       discoveredFrom: [...discoveredFrom],
@@ -282,14 +315,14 @@ function makeSiteDescriptor(rawUrl, { category = 'seed', label = null, modulePat
   }
   let basePath = u.pathname || '/';
   if (!basePath.endsWith('/')) basePath += '/';
-  const key = `${u.protocol}//${host}${basePath}`;
+  const key = `${u.protocol}//${hostWithPort}${basePath}`;
   return {
     key,
     seedUrl: key,
     host,
     scopePrefix: basePath,
     category,
-    label: label || `${host}${basePath}`,
+    label: label || `${hostWithPort}${basePath}`,
     modulePath,
     repoSlug,
     discoveredFrom: [...discoveredFrom],
@@ -583,9 +616,19 @@ async function launchBrowser() {
   }
 }
 
-async function inspectWithPlaywright(browser, url, { siteSlug, snapshotsDir, reportDir, timeoutMs }) {
+async function inspectWithPlaywright(
+  browser,
+  url,
+  { siteSlug, snapshotsDir, reportDir, timeoutMs, viewports, domThresholds }
+) {
+  const activeViewports = viewports && viewports.length > 0 ? viewports : parseViewportsSpec(null);
+  const initialVp =
+    activeViewports.find((v) => v.id === 'laptop') ||
+    activeViewports.find((v) => v.id === 'desktop') ||
+    activeViewports[0];
+
   const context = await browser.newContext({
-    viewport: { width: 1280, height: 800 },
+    viewport: { width: initialVp.width, height: initialVp.height },
     ignoreHTTPSErrors: true,
     userAgent:
       'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 SiteDoctorMap/1.0',
@@ -705,6 +748,7 @@ async function inspectWithPlaywright(browser, url, { siteSlug, snapshotsDir, rep
   let renderedTitle = null;
   let renderedLinks = [];
   let snapshotRelPath = null;
+  let viewportSnapshots = [];
   let icons = [];
   let iconSummary = { primaryUrl: null, primaryFormat: null, totalCount: 0, okCount: 0, brokenCount: 0, uniqueHashes: 0 };
 
@@ -801,9 +845,62 @@ async function inspectWithPlaywright(browser, url, { siteSlug, snapshotsDir, rep
 
     const siteSnapDir = path.join(snapshotsDir, siteSlug);
     fs.mkdirSync(siteSnapDir, { recursive: true });
-    const snapFile = path.join(siteSnapDir, `${hashShort(url)}.jpg`);
-    await page.screenshot({ path: snapFile, type: 'jpeg', quality: 75, fullPage: false });
-    snapshotRelPath = path.relative(reportDir, snapFile).split(path.sep).join('/');
+    const baseHash = hashShort(url);
+
+    for (const vp of activeViewports) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.evaluate(() => window.scrollTo(0, 0)).catch(() => {});
+      await page.waitForTimeout(180);
+
+      const snapFile = path.join(siteSnapDir, `${baseHash}.${vp.id}.jpg`);
+      await page.screenshot({ path: snapFile, type: 'jpeg', quality: 75, fullPage: false });
+      const imagePath = path.relative(reportDir, snapFile).split(path.sep).join('/');
+
+      let domPath = null;
+      let domMeta = {
+        scrollWidth: vp.width,
+        scrollHeight: vp.height,
+        clientWidth: vp.width,
+        clientHeight: vp.height,
+        overflowPx: 0,
+        annotatedElementCount: 0,
+        totalElementCount: 0,
+      };
+      try {
+        const domRes = await captureAnnotatedDom(page, vp, domThresholds);
+        const domFile = path.join(siteSnapDir, `${baseHash}.${vp.id}.dom.html`);
+        fs.writeFileSync(domFile, domRes.html, 'utf8');
+        domPath = path.relative(reportDir, domFile).split(path.sep).join('/');
+        domMeta = {
+          scrollWidth: domRes.scrollWidth,
+          scrollHeight: domRes.scrollHeight,
+          clientWidth: domRes.clientWidth,
+          clientHeight: domRes.clientHeight,
+          overflowPx: domRes.overflowPx,
+          annotatedElementCount: domRes.annotatedElementCount,
+          totalElementCount: domRes.totalElementCount,
+        };
+      } catch {
+        // ignore DOM annotation failures on non-HTML/broken documents
+      }
+
+      viewportSnapshots.push({
+        id: vp.id,
+        label: vp.label,
+        width: vp.width,
+        height: vp.height,
+        imagePath,
+        domPath,
+        ...domMeta,
+      });
+    }
+
+    const primarySnap =
+      viewportSnapshots.find((s) => s.id === 'laptop') ||
+      viewportSnapshots.find((s) => s.id === 'desktop') ||
+      viewportSnapshots[0] ||
+      null;
+    snapshotRelPath = primarySnap ? primarySnap.imagePath : null;
   } catch (err) {
     loadError = (err?.message || String(err)).split('\n')[0].slice(0, 400);
     try {
@@ -847,6 +944,7 @@ async function inspectWithPlaywright(browser, url, { siteSlug, snapshotsDir, rep
     loadTimeMs: Date.now() - start,
     renderedTitle,
     snapshotPath: snapshotRelPath,
+    snapshots: viewportSnapshots,
     consoleLogs,
     consoleCounts,
     pageErrors,
@@ -1446,6 +1544,8 @@ async function main() {
               snapshotsDir: opts.snapshotsDir,
               reportDir,
               timeoutMs: opts.pwTimeout,
+              viewports: opts.viewports,
+              domThresholds: opts.domThresholds,
             });
             const pwHosts = new Set();
             for (const link of pwRes.renderedLinks || []) {
@@ -1471,6 +1571,7 @@ async function main() {
               loadTimeMs: pwRes.loadTimeMs,
               renderedTitle: pwRes.renderedTitle,
               snapshotPath: pwRes.snapshotPath,
+              snapshots: pwRes.snapshots || [],
               consoleLogs: pwRes.consoleLogs,
               consoleCounts: pwRes.consoleCounts,
               pageErrors: pwRes.pageErrors,
@@ -1508,6 +1609,8 @@ async function main() {
                   snapshotsDir: opts.snapshotsDir,
                   reportDir,
                   timeoutMs: opts.pwTimeout,
+                  viewports: opts.viewports,
+                  domThresholds: opts.domThresholds,
                 }),
               ]);
               if (pwRes.httpStatus && pwRes.httpStatus < 400 && pwRes.mainContentType && !isHtmlContentType(pwRes.mainContentType)) {
@@ -1544,6 +1647,7 @@ async function main() {
                   loadTimeMs: pwRes.loadTimeMs,
                   renderedTitle: pwRes.renderedTitle,
                   snapshotPath: pwRes.snapshotPath,
+                  snapshots: pwRes.snapshots || [],
                   consoleLogs: pwRes.consoleLogs,
                   consoleCounts: pwRes.consoleCounts,
                   pageErrors: pwRes.pageErrors,
@@ -1668,6 +1772,7 @@ async function main() {
       canonical: p.sitedr?.canonical || null,
       discoveredVia: p.discoveredVia,
       loadTimeMs: p.playwright?.loadTimeMs ?? null,
+      snapshots: p.playwright?.snapshots || [],
       icons: p.playwright?.icons || [],
       iconSummary: p.playwright?.iconSummary || null,
       links: p.links || null,
@@ -1705,6 +1810,7 @@ async function main() {
             loadTimeMs: p.playwright.loadTimeMs,
             renderedTitle: p.playwright.renderedTitle,
             snapshotPath: p.playwright.snapshotPath,
+            snapshots: p.playwright.snapshots || [],
             consoleCounts: p.playwright.consoleCounts,
             pageErrorCount: p.playwright.pageErrors.length,
             failedRequestCount: p.playwright.failedRequests.length,
@@ -1737,6 +1843,8 @@ async function main() {
       durationMs: Date.now() - startedAt,
       sitedrBin: opts.sitedrBin,
       playwrightEnabled: opts.usePlaywright,
+      viewports: opts.viewports.map((v) => ({ id: v.id, label: v.label, width: v.width, height: v.height })),
+      domThresholds: opts.domThresholds,
       sidecarDetails: true,
       allowDomains: opts.allowDomains,
       maxPagesPerSite: opts.maxPages,

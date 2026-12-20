@@ -240,6 +240,42 @@ pub fn build_social_previews(
     let og_probe = probe_for(&og_image);
     let tw_probe = probe_for(&tw_image);
 
+    // Google Search (SERP) resolution: prefers <title> and meta[name=description]
+    let (google_title, google_title_src) = resolve_chain(&[
+        ("<title>", html_title.as_deref()),
+        ("og:title", og_title.as_deref()),
+        ("<h1>", first_h1.as_deref()),
+    ]);
+    let (google_desc, google_desc_src) = resolve_chain(&[
+        ("meta[name=description]", meta_desc.as_deref()),
+        ("og:description", og_desc.as_deref()),
+    ]);
+    let google_breadcrumb = format_google_breadcrumb(base_url.as_ref(), &display_host);
+    let mut google_card = build_card(
+        "Google Search",
+        "serp_snippet",
+        &google_title,
+        &google_title_src,
+        &google_desc,
+        &google_desc_src,
+        og_image.clone(),
+        og_image.as_ref().map(|_| "og:image"),
+        &google_breadcrumb,
+        None,
+        60,
+        160,
+        og_probe.clone(),
+    );
+    if extracted
+        .meta_robots
+        .iter()
+        .any(|r| r.to_ascii_lowercase().contains("noindex"))
+    {
+        google_card
+            .warnings
+            .push("Page has noindex directive — excluded from Google Search results.".into());
+    }
+
     let cards = vec![
         build_card(
             "X / Twitter",
@@ -316,6 +352,7 @@ pub fn build_social_previews(
             240,
             og_probe,
         ),
+        google_card,
     ];
 
     let suggested_html_snippet = build_suggested_snippet(
@@ -371,7 +408,9 @@ fn build_card(
         ));
     }
     if image_url.is_none() {
-        warnings.push("No preview image; card will degrade to text-only.".into());
+        if platform != "Google Search" {
+            warnings.push("No preview image; card will degrade to text-only.".into());
+        }
     } else if let Some(ref p) = image_probe {
         if let Some(bytes) = p.byte_size {
             if matches!(platform, "Slack" | "Discord") && bytes > 1_000_000 {
@@ -396,6 +435,24 @@ fn build_card(
         image_probe,
         warnings,
         simulated_disclaimer: SIMULATED_DISCLAIMER.to_string(),
+    }
+}
+
+fn format_google_breadcrumb(base_url: Option<&Url>, fallback_host: &str) -> String {
+    let Some(u) = base_url else {
+        return format!("https://{fallback_host}");
+    };
+    let origin = format!("{}://{}", u.scheme(), u.host_str().unwrap_or(fallback_host));
+    let segments: Vec<&str> = u
+        .path()
+        .split('/')
+        .filter(|s| !s.is_empty() && *s != "index.html")
+        .take(4)
+        .collect();
+    if segments.is_empty() {
+        origin
+    } else {
+        format!("{origin} › {}", segments.join(" › "))
     }
 }
 

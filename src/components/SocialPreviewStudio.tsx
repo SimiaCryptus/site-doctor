@@ -4,8 +4,10 @@ import {
   Check,
   Copy,
   Eye,
+  Globe,
   Image as ImageIcon,
   Monitor,
+  Search,
   Smartphone,
 } from "lucide-react";
 import type { PageInspectionResult, SocialCardPreview } from "../types";
@@ -25,14 +27,19 @@ export const SocialPreviewStudio: React.FC<Props> = ({ page }) => {
     setTimeout(() => setCopiedSnippet(false), 1800);
   };
 
+  const googleCard = page.social.cards.find(
+    (c) => c.platform === "Google Search" || c.card_type === "serp_snippet",
+  );
+  const socialCards = page.social.cards.filter((c) => c !== googleCard);
+
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Social Preview Studio</h2>
+          <h2 className="text-lg font-semibold">Search &amp; Social Preview Studio</h2>
           <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-            Simulated link cards rendered from parsed metadata for <code>{page.final_url}</code>.
-            Live platforms may cache, crop, or proxy images differently.
+            Simulated Google SERP snippet and social link cards rendered from parsed metadata for <code>{page.final_url}</code>.
+            Live platforms may cache, crop, or rewrite snippets differently.
           </p>
         </div>
 
@@ -71,12 +78,16 @@ export const SocialPreviewStudio: React.FC<Props> = ({ page }) => {
         </div>
       </div>
 
+      {googleCard && (
+        <GoogleSearchPreviewCard card={googleCard} page={page} device={device} />
+      )}
+
       <div
         className={`grid gap-4 ${
           device === "mobile" ? "mx-auto max-w-md grid-cols-1" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
         }`}
       >
-        {page.social.cards.map((card) => (
+        {socialCards.map((card) => (
           <SocialCard key={card.platform} card={card} showSafeZone={showSafeZone} />
         ))}
       </div>
@@ -108,6 +119,155 @@ export const SocialPreviewStudio: React.FC<Props> = ({ page }) => {
         </pre>
       </div>
     </section>
+  );
+};
+
+const GoogleSearchPreviewCard: React.FC<{
+  card: SocialCardPreview;
+  page: PageInspectionResult;
+  device: "desktop" | "mobile";
+}> = ({ card, page, device }) => {
+  const [faviconFailed, setFaviconFailed] = useState(false);
+  const [thumbFailed, setThumbFailed] = useState(false);
+
+  const faviconUrl = (() => {
+    const rawIcon = page.extracted.icons?.[0]?.[1];
+    try {
+      const base = new URL(page.final_url);
+      if (rawIcon) return new URL(rawIcon, base).toString();
+      return `${base.origin}/favicon.ico`;
+    } catch {
+      return null;
+    }
+  })();
+
+  const siteName = (() => {
+    const ogSite = page.extracted.og_tags?.["og:site_name"]?.[0];
+    if (ogSite) return ogSite;
+    try {
+      return new URL(page.final_url).hostname.replace(/^www\./i, "");
+    } catch {
+      return card.display_url;
+    }
+  })();
+
+  useEffect(() => {
+    setFaviconFailed(false);
+    setThumbFailed(false);
+  }, [page.final_url, card.image_url]);
+
+  const isExample = (u: string | null) =>
+    Boolean(u && /^https?:\/\/([^/]+\.)?example\.(com|org|net)(\/|$)/i.test(u));
+
+  const titleLen = card.title.length;
+  const descLen = card.description.length;
+
+  return (
+    <article
+      className={`sd-card overflow-hidden ${device === "mobile" ? "mx-auto max-w-md" : ""}`}
+    >
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2 text-xs"
+        style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}
+      >
+        <span className="inline-flex items-center gap-1.5 font-semibold">
+          <Search className="h-3.5 w-3.5 text-sky-400" />
+          Google Search Result Preview ({device === "mobile" ? "Mobile SERP" : "Desktop SERP"})
+        </span>
+        <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--text-muted)" }}>
+          <span className={titleLen > 60 ? "text-amber-400" : ""}>Title: {titleLen}/60</span>
+          <span>·</span>
+          <span className={descLen > 160 ? "text-amber-400" : ""}>Desc: {descLen}/160</span>
+        </div>
+      </div>
+
+      <div className="p-4">
+        <div className={device === "mobile" ? "max-w-[380px]" : "max-w-[620px]"}>
+          {/* Favicon + Site Name + Breadcrumb */}
+          <div className="flex items-center gap-2.5">
+            <div
+              className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border"
+              style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}
+            >
+              {faviconUrl && !faviconFailed && !isExample(faviconUrl) ? (
+                <img
+                  src={faviconUrl}
+                  alt=""
+                  className="h-4 w-4 object-contain"
+                  onError={() => setFaviconFailed(true)}
+                />
+              ) : (
+                <Globe className="h-3.5 w-3.5 opacity-60" />
+              )}
+            </div>
+            <div className="min-w-0 leading-tight">
+              <div className="truncate text-xs font-medium">{siteName}</div>
+              <div
+                className="truncate text-[11px]"
+                style={{ color: "var(--text-muted)" }}
+              >
+                {card.display_url}
+              </div>
+            </div>
+          </div>
+
+          {/* SERP Title + Description (+ optional mobile thumbnail) */}
+          <div className="mt-2 flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <h3
+                className={`cursor-pointer font-normal leading-snug hover:underline ${
+                  device === "mobile" ? "line-clamp-2 text-[17px]" : "line-clamp-1 text-[20px]"
+                }`}
+                style={{ color: "#8ab4f8" }}
+              >
+                {card.title || "(Untitled page)"}
+              </h3>
+              <p
+                className={`mt-1 text-[13px] leading-relaxed ${
+                  device === "mobile" ? "line-clamp-3" : "line-clamp-2"
+                }`}
+                style={{ color: "var(--text-muted)" }}
+              >
+                {card.description || "(No meta description — Google will generate a snippet from page body text.)"}
+              </p>
+            </div>
+
+            {device === "mobile" && card.image_url && !thumbFailed && !isExample(card.image_url) && (
+              <img
+                src={card.image_url}
+                alt=""
+                className="h-20 w-20 shrink-0 rounded-lg border object-cover"
+                style={{ borderColor: "var(--border)" }}
+                onError={() => setThumbFailed(true)}
+              />
+            )}
+          </div>
+        </div>
+
+        <div
+          className="mt-3 flex flex-wrap gap-1.5 border-t pt-2 text-[10px]"
+          style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
+        >
+          <span>Title: {card.title_source}</span>
+          <span>·</span>
+          <span>Desc: {card.description_source}</span>
+        </div>
+
+        {card.warnings.length > 0 && (
+          <ul className="mt-2 space-y-1">
+            {card.warnings.map((w, i) => (
+              <li
+                key={i}
+                className="flex items-start gap-1.5 rounded bg-amber-500/10 px-2 py-1 text-[11px] text-amber-300"
+              >
+                <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                <span>{w}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </article>
   );
 };
 

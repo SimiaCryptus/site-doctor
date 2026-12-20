@@ -128,6 +128,27 @@ pub struct RuntimeCookie {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ViewportSnapshot {
+    pub id: String,
+    pub label: String,
+    pub width: u32,
+    pub height: u32,
+    pub scroll_width: u32,
+    pub scroll_height: u32,
+    pub client_width: u32,
+    pub client_height: u32,
+    pub overflow_px: u32,
+    #[serde(default)]
+    pub screenshot_b64: Option<String>,
+    #[serde(default)]
+    pub annotated_dom: Option<String>,
+    #[serde(default)]
+    pub annotated_element_count: usize,
+    #[serde(default)]
+    pub total_element_count: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct RenderedEvidence {
     pub viewport_label: String,
     pub viewport_width: u32,
@@ -149,6 +170,8 @@ pub struct RenderedEvidence {
     pub lighthouse: Option<LighthouseSummary>,
     pub mobile_screenshot_b64: Option<String>,
     pub desktop_screenshot_b64: Option<String>,
+    #[serde(default)]
+    pub snapshots: Vec<ViewportSnapshot>,
 }
 
 /// Raw immutable evidence collected for a single URL (Level 1 + optional Level 2/3).
