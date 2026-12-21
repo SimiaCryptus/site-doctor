@@ -12,7 +12,7 @@ const NARRATION = {
   clinic:
     "Let's open the Clinic Demo Site, which intentionally includes common SEO, social, and privacy defects.",
   mobileAndSafeZone:
-    "Social Preview Studio simulates link cards for X, Open Graph, LinkedIn, Discord, and Slack. Toggle between Desktop and Mobile layouts, or enable the 1080 by 600 safe-zone overlay.",
+    "Search and Social Preview Studio renders a live Google SERP snippet alongside link cards for X, Open Graph, LinkedIn, Discord, and Slack. Toggle Desktop and Mobile layouts, or enable the 1080 by 600 safe-zone overlay.",
   healthy:
     "Switch to the Cognotik Reference snapshot to compare against a healthy baseline with verified preview images, clean metadata, and zero card warnings.",
   observers:
@@ -25,17 +25,17 @@ defineEpisode(
   test,
   {
     slug: "02-social-previews-and-observers",
-    title: "Episode 2 — Social Preview Studio & 5-Persona Observers",
-    testTitle: "Episode 2: Social Preview Studio and External Observer Simulator",
+    title: "Episode 2 — Search & Social Preview Studio & 5-Persona Observers",
+    testTitle: "Episode 2: Search & Social Preview Studio and External Observer Simulator",
     narrationLines: Object.values(NARRATION),
   },
   async ({ page, demo, narrator, timeline, appUrl, paced }) => {
     await showIntroSplash(page, narrator, {
       badge: "Episode 2",
-      title: "Social Previews & Observers",
+      title: "Search, Social & Observers",
       subtitle:
-        "Preview link unfurls across 5 platforms and simulate how search, AI, and privacy auditors read your page.",
-      commands: ["Social Studio", "Safe Zone", "5 Observers"],
+        "Preview Google SERP snippets and 5 social unfurls, then simulate how search, AI, and privacy auditors read your page.",
+      commands: ["Google SERP", "Social Cards", "5 Observers"],
     });
 
     await page.goto(appUrl);
@@ -54,7 +54,7 @@ defineEpisode(
         500,
       );
       await expect(
-        page.getByRole("heading", { name: "Social Preview Studio" }),
+        page.getByRole("heading", { name: "Search & Social Preview Studio" }),
       ).toBeVisible({ timeout: 15_000 });
     });
     timeline.mark("clinic-loaded");

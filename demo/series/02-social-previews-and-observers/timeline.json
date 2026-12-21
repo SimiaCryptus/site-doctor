@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "slug": "02-social-previews-and-observers",
-  "title": "Episode 2 — Social Preview Studio & 5-Persona Observers",
+  "title": "Episode 2 — Search & Social Preview Studio & 5-Persona Observers",
   "projectName": "Site Doctor",
-  "generatedAt": "2026-12-19T21:16:10.714Z",
-  "clockOriginEpochMs": 1797714892107,
+  "generatedAt": "2026-12-21T19:58:51.976Z",
+  "clockOriginEpochMs": 1797883049108,
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -13,44 +13,44 @@
     "videoRelPath": "video.mp4",
     "srtRelPath": "video.srt",
     "vttRelPath": "video.vtt",
-    "durationMs": 72760,
-    "rawVideoDurationMs": 72240
+    "durationMs": 76200,
+    "rawVideoDurationMs": 75680
   },
   "segments": {
     "introSplash": {
-      "startMs": 11,
-      "endMs": 2536,
-      "durationMs": 2525,
-      "label": "Social Previews & Observers"
+      "startMs": 56,
+      "endMs": 2610,
+      "durationMs": 2554,
+      "label": "Search, Social & Observers"
     },
     "gameplay": {
-      "startMs": 2536,
-      "endMs": 68401,
-      "durationMs": 65865,
+      "startMs": 2610,
+      "endMs": 72269,
+      "durationMs": 69659,
       "label": "gameplay"
     },
     "outroSplash": {
-      "startMs": 68401,
-      "endMs": 72284,
-      "durationMs": 3883,
+      "startMs": 72269,
+      "endMs": 76139,
+      "durationMs": 3870,
       "label": "Explore Site Doctor · Visibility & Exposure Inspector"
     },
     "sections": [
       {
-        "title": "Episode 2: Social Preview Studio and External Observer Simulator",
+        "title": "Episode 2: Search & Social Preview Studio and External Observer Simulator",
         "status": "passed",
         "startMs": 0,
-        "endMs": 72287,
-        "durationMs": 72386
+        "endMs": 76140,
+        "durationMs": 76236
       }
     ]
   },
   "events": [
     {
       "kind": "splash_intro",
-      "label": "Social Previews & Observers",
-      "startMs": 11,
-      "endMs": 2536,
+      "label": "Search, Social & Observers",
+      "startMs": 56,
+      "endMs": 2610,
       "box": {
         "x": 168.4,
         "y": 313.7,
@@ -63,19 +63,19 @@
       },
       "data": {
         "badge": "Episode 2",
-        "title": "Social Previews & Observers",
-        "subtitle": "Preview link unfurls across 5 platforms and simulate how search, AI, and privacy auditors read your page.",
-        "commands": ["Social Studio", "Safe Zone", "5 Observers"],
+        "title": "Search, Social & Observers",
+        "subtitle": "Preview Google SERP snippets and 5 social unfurls, then simulate how search, AI, and privacy auditors read your page.",
+        "commands": ["Google SERP", "Social Cards", "5 Observers"],
         "theme": "system"
       },
       "id": 1,
-      "durationMs": 2525
+      "durationMs": 2554
     },
     {
       "kind": "narration",
       "label": "cue-1",
-      "startMs": 2898,
-      "endMs": 12258,
+      "startMs": 2961,
+      "endMs": 12321,
       "durationMs": 9360,
       "data": {
         "cueIndex": 1,
@@ -88,8 +88,8 @@
     {
       "kind": "screenshot",
       "label": "home-landing",
-      "startMs": 12743,
-      "endMs": 13295,
+      "startMs": 12794,
+      "endMs": 13427,
       "data": {
         "slug": "home-landing",
         "narrative": "Site Doctor home landing and demo picker.",
@@ -97,13 +97,13 @@
         "index": 1
       },
       "id": 3,
-      "durationMs": 552
+      "durationMs": 633
     },
     {
       "kind": "narration",
       "label": "cue-2",
-      "startMs": 13295,
-      "endMs": 20575,
+      "startMs": 13427,
+      "endMs": 20707,
       "durationMs": 7280,
       "data": {
         "cueIndex": 2,
@@ -116,8 +116,8 @@
     {
       "kind": "click",
       "label": "Issues Demo Clinic Demo Site (Broken SEO & AI) Explore how Site Doctor diagnoses",
-      "startMs": 13997,
-      "endMs": 14600,
+      "startMs": 14454,
+      "endMs": 15070,
       "point": {
         "x": 341.3,
         "y": 865.5,
@@ -141,24 +141,24 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 13296
+        "glideStartMs": 13427
       },
       "id": 5,
-      "durationMs": 603
+      "durationMs": 616
     },
     {
       "kind": "marker",
       "label": "clinic-loaded",
-      "startMs": 21038,
-      "endMs": 21038,
+      "startMs": 21168,
+      "endMs": 21168,
       "id": 6,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "clinic-social-cards",
-      "startMs": 21047,
-      "endMs": 21874,
+      "startMs": 21177,
+      "endMs": 22329,
       "data": {
         "slug": "clinic-social-cards",
         "narrative": "Social Preview Studio highlighting defects on the Clinic Demo Site.",
@@ -166,17 +166,17 @@
         "index": 2
       },
       "id": 7,
-      "durationMs": 827
+      "durationMs": 1152
     },
     {
       "kind": "narration",
       "label": "cue-3",
-      "startMs": 21874,
-      "endMs": 34994,
-      "durationMs": 13120,
+      "startMs": 22329,
+      "endMs": 38569,
+      "durationMs": 16240,
       "data": {
         "cueIndex": 3,
-        "text": "Social Preview Studio simulates link cards for X, Open Graph, LinkedIn, Discord, and Slack. Toggle between Desktop and Mobile layouts, or enable the 1080 by 600 safe-zone overlay.",
+        "text": "Search and Social Preview Studio renders a live Google SERP snippet alongside link cards for X, Open Graph, LinkedIn, Discord, and Slack. Toggle Desktop and Mobile layouts, or enable the 1080 by 600 safe-zone overlay.",
         "mode": "speakDuring",
         "provider": "elevenlabs"
       },
@@ -185,21 +185,21 @@
     {
       "kind": "click",
       "label": "Mobile",
-      "startMs": 22666,
-      "endMs": 23274,
+      "startMs": 22985,
+      "endMs": 23561,
       "point": {
-        "x": 1155.5,
-        "y": 286.5,
-        "normX": 0.8024,
-        "normY": 0.2865
+        "x": 223.2,
+        "y": 336,
+        "normX": 0.155,
+        "normY": 0.336
       },
       "box": {
-        "x": 1117.4,
-        "y": 274.5,
+        "x": 185.1,
+        "y": 324,
         "width": 76.2,
         "height": 24,
-        "normX": 0.776,
-        "normY": 0.2745,
+        "normX": 0.1285,
+        "normY": 0.324,
         "normWidth": 0.0529,
         "normHeight": 0.024
       },
@@ -210,29 +210,29 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 21874
+        "glideStartMs": 22329
       },
       "id": 9,
-      "durationMs": 608
+      "durationMs": 576
     },
     {
       "kind": "click",
       "label": "Desktop",
-      "startMs": 24716,
-      "endMs": 25253,
+      "startMs": 24919,
+      "endMs": 25442,
       "point": {
-        "x": 1073.9,
-        "y": 286.5,
-        "normX": 0.7457,
-        "normY": 0.2865
+        "x": 141.5,
+        "y": 336,
+        "normX": 0.0982,
+        "normY": 0.336
       },
       "box": {
-        "x": 1031.4,
-        "y": 274.5,
+        "x": 99,
+        "y": 324,
         "width": 84.9,
         "height": 24,
-        "normX": 0.7162,
-        "normY": 0.2745,
+        "normX": 0.0688,
+        "normY": 0.324,
         "normWidth": 0.059,
         "normHeight": 0.024
       },
@@ -243,29 +243,29 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 23984
+        "glideStartMs": 24268
       },
       "id": 10,
-      "durationMs": 537
+      "durationMs": 523
     },
     {
       "kind": "click",
       "label": "Show Safe Zone",
-      "startMs": 26065,
-      "endMs": 26625,
+      "startMs": 26124,
+      "endMs": 26658,
       "point": {
-        "x": 1274.3,
-        "y": 286.5,
-        "normX": 0.8849,
-        "normY": 0.2865
+        "x": 342,
+        "y": 336,
+        "normX": 0.2375,
+        "normY": 0.336
       },
       "box": {
-        "x": 1204.6,
-        "y": 271.5,
+        "x": 272.3,
+        "y": 321,
         "width": 139.4,
         "height": 30,
-        "normX": 0.8365,
-        "normY": 0.2715,
+        "normX": 0.1891,
+        "normY": 0.321,
         "normWidth": 0.0968,
         "normHeight": 0.03
       },
@@ -276,24 +276,24 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 25253
+        "glideStartMs": 25442
       },
       "id": 11,
-      "durationMs": 560
+      "durationMs": 534
     },
     {
       "kind": "marker",
       "label": "safe-zone-enabled",
-      "startMs": 35460,
-      "endMs": 35460,
+      "startMs": 39041,
+      "endMs": 39041,
       "id": 12,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "social-safe-zone",
-      "startMs": 35470,
-      "endMs": 36331,
+      "startMs": 39049,
+      "endMs": 40018,
       "data": {
         "slug": "social-safe-zone",
         "narrative": "Desktop social cards with 1080×600 safe-zone overlay toggled on.",
@@ -301,13 +301,13 @@
         "index": 3
       },
       "id": 13,
-      "durationMs": 861
+      "durationMs": 969
     },
     {
       "kind": "narration",
       "label": "cue-4",
-      "startMs": 36331,
-      "endMs": 45051,
+      "startMs": 40018,
+      "endMs": 48738,
       "durationMs": 8720,
       "data": {
         "cueIndex": 4,
@@ -320,8 +320,8 @@
     {
       "kind": "click",
       "label": "Cognotik Reference (healthy)",
-      "startMs": 37135,
-      "endMs": 37736,
+      "startMs": 40695,
+      "endMs": 41269,
       "point": {
         "x": 524.9,
         "y": 151.5,
@@ -345,24 +345,24 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 36331
+        "glideStartMs": 40018
       },
       "id": 15,
-      "durationMs": 601
+      "durationMs": 574
     },
     {
       "kind": "marker",
       "label": "healthy-loaded",
-      "startMs": 45512,
-      "endMs": 45512,
+      "startMs": 49198,
+      "endMs": 49198,
       "id": 16,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "healthy-social-cards",
-      "startMs": 45520,
-      "endMs": 46413,
+      "startMs": 49205,
+      "endMs": 50209,
       "data": {
         "slug": "healthy-social-cards",
         "narrative": "Healthy reference baseline with complete Open Graph and Twitter metadata.",
@@ -370,13 +370,13 @@
         "index": 4
       },
       "id": 17,
-      "durationMs": 893
+      "durationMs": 1004
     },
     {
       "kind": "narration",
       "label": "cue-5",
-      "startMs": 46458,
-      "endMs": 59258,
+      "startMs": 50234,
+      "endMs": 63034,
       "durationMs": 12800,
       "data": {
         "cueIndex": 5,
@@ -389,21 +389,21 @@
     {
       "kind": "click",
       "label": "AI Crawler",
-      "startMs": 47221,
-      "endMs": 47807,
+      "startMs": 50882,
+      "endMs": 51463,
       "point": {
         "x": 456.8,
-        "y": 591.3,
+        "y": 590.8,
         "normX": 0.3172,
-        "normY": 0.5913
+        "normY": 0.5908
       },
       "box": {
         "x": 401.9,
-        "y": 576.3,
+        "y": 575.8,
         "width": 109.8,
         "height": 30,
         "normX": 0.2791,
-        "normY": 0.5763,
+        "normY": 0.5758,
         "normWidth": 0.0763,
         "normHeight": 0.03
       },
@@ -414,29 +414,29 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 46458
+        "glideStartMs": 50234
       },
       "id": 19,
-      "durationMs": 586
+      "durationMs": 581
     },
     {
       "kind": "click",
       "label": "Privacy Inspector",
-      "startMs": 49519,
-      "endMs": 50130,
+      "startMs": 53015,
+      "endMs": 53598,
       "point": {
         "x": 594.8,
-        "y": 591.3,
+        "y": 590.8,
         "normX": 0.4131,
-        "normY": 0.5913
+        "normY": 0.5908
       },
       "box": {
         "x": 519.7,
-        "y": 576.3,
+        "y": 575.8,
         "width": 150.2,
         "height": 30,
         "normX": 0.3609,
-        "normY": 0.5763,
+        "normY": 0.5758,
         "normWidth": 0.1043,
         "normHeight": 0.03
       },
@@ -447,24 +447,24 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 48716
+        "glideStartMs": 52372
       },
       "id": 20,
-      "durationMs": 611
+      "durationMs": 583
     },
     {
       "kind": "marker",
       "label": "observer-personas",
-      "startMs": 59724,
-      "endMs": 59724,
+      "startMs": 63496,
+      "endMs": 63496,
       "id": 21,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "observer-simulator",
-      "startMs": 59736,
-      "endMs": 60639,
+      "startMs": 63503,
+      "endMs": 64516,
       "data": {
         "slug": "observer-simulator",
         "narrative": "External Observer Simulator inspecting the Privacy Inspector persona.",
@@ -472,13 +472,13 @@
         "index": 5
       },
       "id": 22,
-      "durationMs": 903
+      "durationMs": 1013
     },
     {
       "kind": "narration",
       "label": "cue-6",
-      "startMs": 60639,
-      "endMs": 67919,
+      "startMs": 64516,
+      "endMs": 71796,
       "durationMs": 7280,
       "data": {
         "cueIndex": 6,
@@ -491,8 +491,8 @@
     {
       "kind": "splash_outro",
       "label": "Explore Site Doctor · Visibility & Exposure Inspector",
-      "startMs": 68401,
-      "endMs": 72284,
+      "startMs": 72269,
+      "endMs": 76139,
       "box": {
         "x": 168.4,
         "y": 203.7,
@@ -509,18 +509,18 @@
         "installCmd": "./install.sh && sitedr serve --port 7880",
         "theme": "dark",
         "qrBox": {
-          "x": 945.6,
-          "y": 377.6,
-          "width": 254.1,
-          "height": 280.7,
-          "normX": 0.6566,
-          "normY": 0.3776,
-          "normWidth": 0.1765,
-          "normHeight": 0.2807
+          "x": 946.9,
+          "y": 369.8,
+          "width": 255.6,
+          "height": 282.4,
+          "normX": 0.6576,
+          "normY": 0.3698,
+          "normWidth": 0.1775,
+          "normHeight": 0.2824
         }
       },
       "id": 24,
-      "durationMs": 3883
+      "durationMs": 3870
     }
   ]
 }

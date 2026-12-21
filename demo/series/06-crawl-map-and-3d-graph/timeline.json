@@ -1,0 +1,443 @@
+{
+  "schemaVersion": 1,
+  "slug": "06-crawl-map-and-3d-graph",
+  "title": "Episode 6 — Full-Site Crawl Map & 3D Site Graph",
+  "projectName": "Site Doctor",
+  "generatedAt": "2026-12-21T20:00:27.792Z",
+  "clockOriginEpochMs": 1797883148253,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "durationMs": 73280,
+    "rawVideoDurationMs": 72760
+  },
+  "segments": {
+    "introSplash": {
+      "startMs": 3,
+      "endMs": 2480,
+      "durationMs": 2477,
+      "label": "Crawl Map & 3D Site Graph"
+    },
+    "gameplay": {
+      "startMs": 2480,
+      "endMs": 69041,
+      "durationMs": 66561,
+      "label": "gameplay"
+    },
+    "outroSplash": {
+      "startMs": 69041,
+      "endMs": 72931,
+      "durationMs": 3890,
+      "label": "Explore Site Doctor · Visibility & Exposure Inspector"
+    },
+    "sections": [
+      {
+        "title": "Episode 6: Interactive full-site crawl map, page details, and 3D Three.js site graph",
+        "status": "passed",
+        "startMs": 0,
+        "endMs": 72933,
+        "durationMs": 72991
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "splash_intro",
+      "label": "Crawl Map & 3D Site Graph",
+      "startMs": 3,
+      "endMs": 2480,
+      "box": {
+        "x": 165.1,
+        "y": 305.5,
+        "width": 1109.7,
+        "height": 410.9,
+        "normX": 0.1147,
+        "normY": 0.3055,
+        "normWidth": 0.7706,
+        "normHeight": 0.4109
+      },
+      "data": {
+        "badge": "Episode 6",
+        "title": "Crawl Map & 3D Site Graph",
+        "subtitle": "Inspect multi-site Playwright snapshots, SERP & social previews, network waterfalls, and an interactive Three.js link graph.",
+        "commands": ["sitedr map", "Page-Level Map", "3D Site Graph"],
+        "theme": "system"
+      },
+      "id": 1,
+      "durationMs": 2477
+    },
+    {
+      "kind": "narration",
+      "label": "cue-1",
+      "startMs": 2784,
+      "endMs": 14224,
+      "durationMs": 11440,
+      "data": {
+        "cueIndex": 1,
+        "text": "Beyond single-page audits, sitedr map crawls entire multi-site networks with Playwright and compiles a self-contained interactive report. Let's open the published Cognotik Crawl Map.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 2
+    },
+    {
+      "kind": "click",
+      "label": "Open Cognotik Crawl Map",
+      "startMs": 3418,
+      "endMs": 4420,
+      "point": {
+        "x": 1013.5,
+        "y": 166.1,
+        "normX": 0.7038,
+        "normY": 0.1661
+      },
+      "box": {
+        "x": 885,
+        "y": 146.1,
+        "width": 257.1,
+        "height": 40,
+        "normX": 0.6146,
+        "normY": 0.1461,
+        "normWidth": 0.1785,
+        "normHeight": 0.04
+      },
+      "target": {
+        "tag": "a",
+        "className": "sd-btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold",
+        "text": "Open Cognotik Crawl Map"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 2784
+      },
+      "id": 3,
+      "durationMs": 1002
+    },
+    {
+      "kind": "marker",
+      "label": "crawl-map-loaded",
+      "startMs": 14701,
+      "endMs": 14701,
+      "id": 4,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "crawl-map-overview",
+      "startMs": 14725,
+      "endMs": 16853,
+      "data": {
+        "slug": "crawl-map-overview",
+        "narrative": "Full-site crawl map KPI summary, runtime alerts, and searchable page table.",
+        "imageRelPath": "screenshots/01-crawl-map-overview.webp",
+        "index": 1
+      },
+      "id": 5,
+      "durationMs": 2128
+    },
+    {
+      "kind": "narration",
+      "label": "cue-2",
+      "startMs": 16853,
+      "endMs": 29173,
+      "durationMs": 12320,
+      "data": {
+        "cueIndex": 2,
+        "text": "At the top, KPI cards summarize total sites, pages, captured snapshots, network assets, and runtime warnings—followed by a clickable summary of every console and HTTP error.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 6
+    },
+    {
+      "kind": "narration",
+      "label": "cue-3",
+      "startMs": 29658,
+      "endMs": 42618,
+      "durationMs": 12960,
+      "data": {
+        "cueIndex": 3,
+        "text": "Filter the page-level map by site, category, or search term, then click any row to inspect its Playwright snapshot, Google SERP and social previews, icon probe, and network waterfall.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 7
+    },
+    {
+      "kind": "click",
+      "label": "searchInput",
+      "startMs": 30565,
+      "endMs": 30813,
+      "point": {
+        "x": 232.8,
+        "y": 624.5,
+        "normX": 0.1617,
+        "normY": 0.6245
+      },
+      "box": {
+        "x": 39,
+        "y": 608,
+        "width": 387.6,
+        "height": 33,
+        "normX": 0.0271,
+        "normY": 0.608,
+        "normWidth": 0.2692,
+        "normHeight": 0.033
+      },
+      "target": {
+        "tag": "input",
+        "id": "searchInput",
+        "className": "search-input"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 29719
+      },
+      "id": 8,
+      "durationMs": 248
+    },
+    {
+      "kind": "type",
+      "label": "searchInput",
+      "startMs": 30813,
+      "endMs": 31297,
+      "point": {
+        "x": 232.8,
+        "y": 624.5,
+        "normX": 0.1617,
+        "normY": 0.6245
+      },
+      "box": {
+        "x": 39,
+        "y": 608,
+        "width": 387.6,
+        "height": 33,
+        "normX": 0.0271,
+        "normY": 0.608,
+        "normWidth": 0.2692,
+        "normHeight": 0.033
+      },
+      "target": {
+        "tag": "input",
+        "id": "searchInput",
+        "className": "search-input"
+      },
+      "data": {
+        "text": "sitedr.cognotik.com"
+      },
+      "id": 9,
+      "durationMs": 484
+    },
+    {
+      "kind": "click",
+      "label": "▾ Site Doctor — Website Visibility, Identity & Exposure Inspector https://sitedr",
+      "startMs": 32002,
+      "endMs": 32636,
+      "point": {
+        "x": 720,
+        "y": 780.2,
+        "normX": 0.5,
+        "normY": 0.7802
+      },
+      "box": {
+        "x": 25,
+        "y": 736.8,
+        "width": 1390,
+        "height": 86.8,
+        "normX": 0.0174,
+        "normY": 0.7368,
+        "normWidth": 0.9653,
+        "normHeight": 0.0868
+      },
+      "target": {
+        "tag": "tr",
+        "className": "data-row",
+        "text": "▾ Site Doctor — Website Visibility, Identity & Exposure Inspector https://sitedr"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 31312
+      },
+      "id": 10,
+      "durationMs": 634
+    },
+    {
+      "kind": "marker",
+      "label": "page-detail-expanded",
+      "startMs": 43091,
+      "endMs": 43091,
+      "id": 11,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "page-detail-drawer",
+      "startMs": 43110,
+      "endMs": 44189,
+      "data": {
+        "slug": "page-detail-drawer",
+        "narrative": "Expanded page detail with Playwright snapshot, SERP/social previews, and network waterfall.",
+        "imageRelPath": "screenshots/02-page-detail-drawer.webp",
+        "index": 2
+      },
+      "id": 12,
+      "durationMs": 1079
+    },
+    {
+      "kind": "narration",
+      "label": "cue-4",
+      "startMs": 44189,
+      "endMs": 54669,
+      "durationMs": 10480,
+      "data": {
+        "cueIndex": 4,
+        "text": "Switch to the 3D Site Map tab to explore how domains link together in an interactive Three.js layout, complete with per-site health rollups and inter-page link graphs.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 13
+    },
+    {
+      "kind": "click",
+      "label": "3D Site Map & Sites",
+      "startMs": 44957,
+      "endMs": 46080,
+      "point": {
+        "x": 216,
+        "y": 500.5,
+        "normX": 0.15,
+        "normY": 0.5005
+      },
+      "box": {
+        "x": 147,
+        "y": 485.5,
+        "width": 137.9,
+        "height": 30,
+        "normX": 0.1021,
+        "normY": 0.4855,
+        "normWidth": 0.0957,
+        "normHeight": 0.03
+      },
+      "target": {
+        "tag": "button",
+        "className": "btn",
+        "text": "3D Site Map & Sites"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 44238
+      },
+      "id": 14,
+      "durationMs": 1123
+    },
+    {
+      "kind": "click",
+      "label": "graphResetCamBtn",
+      "startMs": 48594,
+      "endMs": 49188,
+      "point": {
+        "x": 1345.7,
+        "y": 568.5,
+        "normX": 0.9345,
+        "normY": 0.5685
+      },
+      "box": {
+        "x": 1292.4,
+        "y": 553.5,
+        "width": 106.6,
+        "height": 30,
+        "normX": 0.8975,
+        "normY": 0.5535,
+        "normWidth": 0.074,
+        "normHeight": 0.03
+      },
+      "target": {
+        "tag": "button",
+        "id": "graphResetCamBtn",
+        "className": "btn",
+        "text": "Reset Camera"
+      },
+      "data": {
+        "button": "left",
+        "glideStartMs": 47337
+      },
+      "id": 15,
+      "durationMs": 594
+    },
+    {
+      "kind": "marker",
+      "label": "3d-site-graph",
+      "startMs": 55142,
+      "endMs": 55142,
+      "id": 16,
+      "durationMs": 0
+    },
+    {
+      "kind": "screenshot",
+      "label": "3d-site-map",
+      "startMs": 55160,
+      "endMs": 57578,
+      "data": {
+        "slug": "3d-site-map",
+        "narrative": "Interactive Three.js 3D Site Map visualizing inter-domain relationships.",
+        "imageRelPath": "screenshots/03-3d-site-map.webp",
+        "index": 3
+      },
+      "id": 17,
+      "durationMs": 2418
+    },
+    {
+      "kind": "narration",
+      "label": "cue-5",
+      "startMs": 57578,
+      "endMs": 68538,
+      "durationMs": 10960,
+      "data": {
+        "cueIndex": 5,
+        "text": "Because sitedr map writes both JSON and standalone HTML, you can archive crawls, re-render reports with from-json, and publish them anywhere with zero backend.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 18
+    },
+    {
+      "kind": "splash_outro",
+      "label": "Explore Site Doctor · Visibility & Exposure Inspector",
+      "startMs": 69041,
+      "endMs": 72931,
+      "box": {
+        "x": 168.4,
+        "y": 203.7,
+        "width": 1103.2,
+        "height": 628.6,
+        "normX": 0.1169,
+        "normY": 0.2037,
+        "normWidth": 0.7661,
+        "normHeight": 0.6286
+      },
+      "data": {
+        "heading": "Explore Site Doctor · Visibility & Exposure Inspector",
+        "repoUrl": "https://sitedr.cognotik.com/",
+        "installCmd": "./install.sh && sitedr serve --port 7880",
+        "theme": "dark",
+        "qrBox": {
+          "x": 945.6,
+          "y": 377.6,
+          "width": 254.1,
+          "height": 280.7,
+          "normX": 0.6566,
+          "normY": 0.3776,
+          "normWidth": 0.1765,
+          "normHeight": 0.2807
+        }
+      },
+      "id": 19,
+      "durationMs": 3890
+    }
+  ]
+}

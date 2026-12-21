@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "slug": "02-social-previews-and-observers",
-  "title": "Episode 2 — Social Preview Studio & 5-Persona Observers",
+  "title": "Episode 2 — Search & Social Preview Studio & 5-Persona Observers",
   "projectName": "Site Doctor",
-  "generatedAt": "2026-12-19T21:16:10.716Z",
+  "generatedAt": "2026-12-21T19:58:51.978Z",
   "theme": "dark",
   "stats": {
     "sectionsTotal": 1,
@@ -18,13 +18,13 @@
     "ttsProvider": "elevenlabs",
     "ttsVoice": "eVbXsk380msCd98VvvmQ",
     "ttsModel": "eleven_v4",
-    "durationSec": 72.76,
+    "durationSec": 76.2,
     "cueCount": 6
   },
   "timelineRelPath": "timeline.json",
   "sections": [
     {
-      "title": "Episode 2: Social Preview Studio and External Observer Simulator",
+      "title": "Episode 2: Search & Social Preview Studio and External Observer Simulator",
       "status": "passed",
       "entries": [
         {
@@ -58,7 +58,7 @@
           "alt": "External Observer Simulator inspecting the Privacy Inspector persona."
         }
       ],
-      "durationMs": 72386
+      "durationMs": 76236
     }
   ]
 }

@@ -3,7 +3,7 @@
   "slug": "03-findings-and-discovery",
   "title": "Episode 3 — Root-Cause Findings, Sitemap Diff & Templates",
   "projectName": "Site Doctor",
-  "generatedAt": "2026-12-19T21:17:28.421Z",
+  "generatedAt": "2026-12-21T19:56:11.359Z",
   "theme": "dark",
   "stats": {
     "sectionsTotal": 1,
@@ -11,16 +11,7 @@
     "sectionsFailed": 0,
     "screenshots": 4
   },
-  "video": {
-    "videoRelPath": "video.mp4",
-    "srtRelPath": "video.srt",
-    "vttRelPath": "video.vtt",
-    "ttsProvider": "elevenlabs",
-    "ttsVoice": "eVbXsk380msCd98VvvmQ",
-    "ttsModel": "eleven_v4",
-    "durationSec": 60.2,
-    "cueCount": 5
-  },
+  "video": null,
   "timelineRelPath": "timeline.json",
   "sections": [
     {
@@ -52,7 +43,7 @@
           "alt": "Drilling down from a finding directly into the representative page preview."
         }
       ],
-      "durationMs": 59797
+      "durationMs": 7558
     }
   ]
 }

@@ -3,93 +3,40 @@
   "slug": "04-robots-and-ai-policy",
   "title": "Episode 4 — Interactive Robots.txt & AI Crawler Matrix",
   "projectName": "Site Doctor",
-  "generatedAt": "2026-12-19T21:18:51.186Z",
-  "clockOriginEpochMs": 1797715062329,
+  "generatedAt": "2026-12-21T19:56:16.447Z",
+  "clockOriginEpochMs": 1797882971424,
   "viewport": {
     "width": 1440,
     "height": 1000
   },
   "video": {
-    "videoRelPath": "video.mp4",
-    "srtRelPath": "video.srt",
-    "vttRelPath": "video.vtt",
-    "durationMs": 63640,
-    "rawVideoDurationMs": 63120
+    "durationMs": 5023
   },
   "segments": {
-    "introSplash": {
-      "startMs": 2,
-      "endMs": 2465,
-      "durationMs": 2463,
-      "label": "Robots & AI Agent Policy"
-    },
+    "introSplash": null,
     "gameplay": {
-      "startMs": 2465,
-      "endMs": 59320,
-      "durationMs": 56855,
+      "startMs": 0,
+      "endMs": 5023,
+      "durationMs": 5023,
       "label": "gameplay"
     },
-    "outroSplash": {
-      "startMs": 59320,
-      "endMs": 63181,
-      "durationMs": 3861,
-      "label": "Explore Site Doctor · Visibility & Exposure Inspector"
-    },
+    "outroSplash": null,
     "sections": [
       {
         "title": "Episode 4: RFC 9309 robots.txt evaluator, AI matrix, and /llms.txt inspector",
         "status": "passed",
         "startMs": 0,
-        "endMs": 63183,
-        "durationMs": 63240
+        "endMs": 5005,
+        "durationMs": 5036
       }
     ]
   },
   "events": [
     {
-      "kind": "splash_intro",
-      "label": "Robots & AI Agent Policy",
-      "startMs": 2,
-      "endMs": 2465,
-      "box": {
-        "x": 168.4,
-        "y": 313.7,
-        "width": 1103.2,
-        "height": 408.5,
-        "normX": 0.1169,
-        "normY": 0.3137,
-        "normWidth": 0.7661,
-        "normHeight": 0.4085
-      },
-      "data": {
-        "badge": "Episode 4",
-        "title": "Robots & AI Agent Policy",
-        "subtitle": "Test RFC 9309 longest-match rules live, audit AI training vs. search bots, and inspect /llms.txt.",
-        "commands": ["RFC 9309", "AI Matrix", "/llms.txt"],
-        "theme": "system"
-      },
-      "id": 1,
-      "durationMs": 2463
-    },
-    {
-      "kind": "narration",
-      "label": "cue-1",
-      "startMs": 2759,
-      "endMs": 13719,
-      "durationMs": 10960,
-      "data": {
-        "cueIndex": 1,
-        "text": "Site Doctor includes an RFC 9309 robots.txt simulator and an AI crawler policy matrix so you can verify exact bot access before shipping.",
-        "mode": "speakDuring",
-        "provider": "elevenlabs"
-      },
-      "id": 2
-    },
-    {
       "kind": "click",
       "label": "Robots & AI Agents",
-      "startMs": 3503,
-      "endMs": 4103,
+      "startMs": 249,
+      "endMs": 332,
       "point": {
         "x": 675.3,
         "y": 223,
@@ -112,53 +59,38 @@
         "text": "Robots & AI Agents"
       },
       "data": {
-        "button": "left",
-        "glideStartMs": 2759
+        "button": "left"
       },
-      "id": 3,
-      "durationMs": 600
+      "id": 1,
+      "durationMs": 83
     },
     {
       "kind": "marker",
       "label": "robots-tab",
-      "startMs": 14181,
-      "endMs": 14181,
-      "id": 4,
+      "startMs": 341,
+      "endMs": 341,
+      "id": 2,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "robots-initial",
-      "startMs": 14190,
-      "endMs": 14961,
+      "startMs": 348,
+      "endMs": 1291,
       "data": {
         "slug": "robots-initial",
         "narrative": "Interactive RFC 9309 robots.txt simulator with line-numbered match highlight.",
         "imageRelPath": "screenshots/01-robots-initial.webp",
         "index": 1
       },
-      "id": 5,
-      "durationMs": 771
-    },
-    {
-      "kind": "narration",
-      "label": "cue-2",
-      "startMs": 14962,
-      "endMs": 25282,
-      "durationMs": 10320,
-      "data": {
-        "cueIndex": 2,
-        "text": "Select a crawler user-agent such as OAI-SearchBot and enter any path. The engine evaluates longest-match rules and highlights the exact winning line number.",
-        "mode": "speakDuring",
-        "provider": "elevenlabs"
-      },
-      "id": 6
+      "id": 3,
+      "durationMs": 943
     },
     {
       "kind": "select",
       "label": "select",
-      "startMs": 14962,
-      "endMs": 16206,
+      "startMs": 1291,
+      "endMs": 1323,
       "point": {
         "x": 314,
         "y": 378.5,
@@ -183,46 +115,14 @@
       "data": {
         "value": "OAI-SearchBot"
       },
-      "id": 7,
-      "durationMs": 1244
-    },
-    {
-      "kind": "click",
-      "label": "click",
-      "startMs": 16958,
-      "endMs": 17174,
-      "point": {
-        "x": 923,
-        "y": 378,
-        "normX": 0.641,
-        "normY": 0.378
-      },
-      "box": {
-        "x": 523,
-        "y": 361,
-        "width": 800,
-        "height": 34,
-        "normX": 0.3632,
-        "normY": 0.361,
-        "normWidth": 0.5556,
-        "normHeight": 0.034
-      },
-      "target": {
-        "tag": "input",
-        "className": "sd-input w-full px-3 py-2 text-xs"
-      },
-      "data": {
-        "button": "left",
-        "glideStartMs": 16228
-      },
-      "id": 8,
-      "durationMs": 216
+      "id": 4,
+      "durationMs": 32
     },
     {
       "kind": "type",
       "label": "fill",
-      "startMs": 17174,
-      "endMs": 17653,
+      "startMs": 1323,
+      "endMs": 1362,
       "point": {
         "x": 923,
         "y": 378,
@@ -246,46 +146,14 @@
       "data": {
         "text": "/admin/export"
       },
-      "id": 9,
-      "durationMs": 479
-    },
-    {
-      "kind": "click",
-      "label": "click",
-      "startMs": 19008,
-      "endMs": 19204,
-      "point": {
-        "x": 923,
-        "y": 378,
-        "normX": 0.641,
-        "normY": 0.378
-      },
-      "box": {
-        "x": 523,
-        "y": 361,
-        "width": 800,
-        "height": 34,
-        "normX": 0.3632,
-        "normY": 0.361,
-        "normWidth": 0.5556,
-        "normHeight": 0.034
-      },
-      "target": {
-        "tag": "input",
-        "className": "sd-input w-full px-3 py-2 text-xs"
-      },
-      "data": {
-        "button": "left",
-        "glideStartMs": 18381
-      },
-      "id": 10,
-      "durationMs": 196
+      "id": 5,
+      "durationMs": 39
     },
     {
       "kind": "type",
       "label": "fill",
-      "startMs": 19204,
-      "endMs": 19680,
+      "startMs": 1362,
+      "endMs": 1406,
       "point": {
         "x": 923,
         "y": 378,
@@ -309,83 +177,36 @@
       "data": {
         "text": "/articles/getting-started"
       },
-      "id": 11,
-      "durationMs": 476
+      "id": 6,
+      "durationMs": 44
     },
     {
       "kind": "marker",
       "label": "robots-agent-tested",
-      "startMs": 25744,
-      "endMs": 25744,
-      "id": 12,
+      "startMs": 1406,
+      "endMs": 1406,
+      "id": 7,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "robots-oai-search",
-      "startMs": 25752,
-      "endMs": 26508,
+      "startMs": 1411,
+      "endMs": 2261,
       "data": {
         "slug": "robots-oai-search",
         "narrative": "Evaluating OAI-SearchBot against /articles/getting-started.",
         "imageRelPath": "screenshots/02-robots-oai-search.webp",
         "index": 2
       },
-      "id": 13,
-      "durationMs": 756
-    },
-    {
-      "kind": "narration",
-      "label": "cue-3",
-      "startMs": 26509,
-      "endMs": 35389,
-      "durationMs": 8880,
-      "data": {
-        "cueIndex": 3,
-        "text": "Edit robots.txt live in the sandbox to separate AI training crawlers from AI search bots, and watch the verdict flip immediately.",
-        "mode": "speakDuring",
-        "provider": "elevenlabs"
-      },
-      "id": 14
-    },
-    {
-      "kind": "click",
-      "label": "# Clinic Demo Site robots.txt User-agent: GPTBot Disallow: / User-agent: ClaudeB",
-      "startMs": 27284,
-      "endMs": 27488,
-      "point": {
-        "x": 414.5,
-        "y": 610,
-        "normX": 0.2878,
-        "normY": 0.61
-      },
-      "box": {
-        "x": 117,
-        "y": 509,
-        "width": 595,
-        "height": 202,
-        "normX": 0.0813,
-        "normY": 0.509,
-        "normWidth": 0.4132,
-        "normHeight": 0.202
-      },
-      "target": {
-        "tag": "textarea",
-        "className": "sd-input w-full p-3 font-mono text-xs",
-        "text": "# Clinic Demo Site robots.txt User-agent: GPTBot Disallow: / User-agent: ClaudeB"
-      },
-      "data": {
-        "button": "left",
-        "glideStartMs": 26525
-      },
-      "id": 15,
-      "durationMs": 204
+      "id": 8,
+      "durationMs": 850
     },
     {
       "kind": "type",
       "label": "fill",
-      "startMs": 27488,
-      "endMs": 27919,
+      "startMs": 2261,
+      "endMs": 2297,
       "point": {
         "x": 414.5,
         "y": 610,
@@ -410,86 +231,58 @@
       "data": {
         "text": "User-agent: GPTBot\nDisallow: /\n\nUser-agent: OAI-SearchBot\nAllow: /articles/\nDisallow: /admin/\n\nUser-agent: *\nAllow: /"
       },
-      "id": 16,
-      "durationMs": 431
+      "id": 9,
+      "durationMs": 36
     },
     {
       "kind": "marker",
       "label": "robots-live-edited",
-      "startMs": 35851,
-      "endMs": 35851,
-      "id": 17,
+      "startMs": 2309,
+      "endMs": 2309,
+      "id": 10,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "robots-live-edit",
-      "startMs": 35861,
-      "endMs": 36615,
+      "startMs": 2315,
+      "endMs": 3192,
       "data": {
         "slug": "robots-live-edit",
         "narrative": "Live robots.txt edit allowing OAI-SearchBot on /articles/ while blocking GPTBot.",
         "imageRelPath": "screenshots/03-robots-live-edit.webp",
         "index": 3
       },
-      "id": 18,
-      "durationMs": 754
-    },
-    {
-      "kind": "narration",
-      "label": "cue-4",
-      "startMs": 36648,
-      "endMs": 46248,
-      "durationMs": 9600,
-      "data": {
-        "cueIndex": 4,
-        "text": "The AI and External Crawler Policy Matrix summarizes every major bot and flags sensitive paths accidentally advertised in robots.txt.",
-        "mode": "say",
-        "provider": "elevenlabs"
-      },
-      "id": 19
+      "id": 11,
+      "durationMs": 877
     },
     {
       "kind": "marker",
       "label": "ai-matrix",
-      "startMs": 46705,
-      "endMs": 46705,
-      "id": 20,
+      "startMs": 3218,
+      "endMs": 3218,
+      "id": 12,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "ai-crawler-matrix",
-      "startMs": 46711,
-      "endMs": 47461,
+      "startMs": 3224,
+      "endMs": 4033,
       "data": {
         "slug": "ai-crawler-matrix",
         "narrative": "AI & External Crawler Policy Matrix with sensitive path advisory.",
         "imageRelPath": "screenshots/04-ai-crawler-matrix.webp",
         "index": 4
       },
-      "id": 21,
-      "durationMs": 750
-    },
-    {
-      "kind": "narration",
-      "label": "cue-5",
-      "startMs": 47461,
-      "endMs": 58101,
-      "durationMs": 10640,
-      "data": {
-        "cueIndex": 5,
-        "text": "Switching to the healthy reference snapshot also lets you inspect a curated /llms.txt manifest, including estimated token count and indexed documentation links.",
-        "mode": "speakDuring",
-        "provider": "elevenlabs"
-      },
-      "id": 22
+      "id": 13,
+      "durationMs": 809
     },
     {
       "kind": "click",
       "label": "Cognotik Reference (healthy)",
-      "startMs": 48242,
-      "endMs": 48847,
+      "startMs": 4052,
+      "endMs": 4108,
       "point": {
         "x": 524.9,
         "y": 151.5,
@@ -512,67 +305,32 @@
         "text": "Cognotik Reference (healthy)"
       },
       "data": {
-        "button": "left",
-        "glideStartMs": 47495
+        "button": "left"
       },
-      "id": 23,
-      "durationMs": 605
+      "id": 14,
+      "durationMs": 56
     },
     {
       "kind": "marker",
       "label": "llms-txt-inspected",
-      "startMs": 58568,
-      "endMs": 58568,
-      "id": 24,
+      "startMs": 4143,
+      "endMs": 4143,
+      "id": 15,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "llms-txt-inspector",
-      "startMs": 58578,
-      "endMs": 59313,
+      "startMs": 4148,
+      "endMs": 5004,
       "data": {
         "slug": "llms-txt-inspector",
         "narrative": "Parsed /llms.txt roadmap with token estimate and indexed links.",
         "imageRelPath": "screenshots/05-llms-txt-inspector.webp",
         "index": 5
       },
-      "id": 25,
-      "durationMs": 735
-    },
-    {
-      "kind": "splash_outro",
-      "label": "Explore Site Doctor · Visibility & Exposure Inspector",
-      "startMs": 59320,
-      "endMs": 63181,
-      "box": {
-        "x": 168.4,
-        "y": 203.7,
-        "width": 1103.2,
-        "height": 628.6,
-        "normX": 0.1169,
-        "normY": 0.2037,
-        "normWidth": 0.7661,
-        "normHeight": 0.6286
-      },
-      "data": {
-        "heading": "Explore Site Doctor · Visibility & Exposure Inspector",
-        "repoUrl": "https://sitedr.cognotik.com/",
-        "installCmd": "./install.sh && sitedr serve --port 7880",
-        "theme": "dark",
-        "qrBox": {
-          "x": 945.6,
-          "y": 377.6,
-          "width": 254.1,
-          "height": 280.7,
-          "normX": 0.6566,
-          "normY": 0.3776,
-          "normWidth": 0.1765,
-          "normHeight": 0.2807
-        }
-      },
-      "id": 26,
-      "durationMs": 3861
+      "id": 16,
+      "durationMs": 856
     }
   ]
 }

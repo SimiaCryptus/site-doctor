@@ -1,0 +1,22 @@
+WEBVTT
+
+1
+00:00:02.784 --> 00:00:14.224
+Beyond single-page audits, sitedr map crawls entire multi-site networks with Playwright and compiles a self-contained interactive report. Let's open the published Cognotik Crawl Map.
+
+2
+00:00:16.853 --> 00:00:29.173
+At the top, KPI cards summarize total sites, pages, captured snapshots, network assets, and runtime warnings—followed by a clickable summary of every console and HTTP error.
+
+3
+00:00:29.658 --> 00:00:42.618
+Filter the page-level map by site, category, or search term, then click any row to inspect its Playwright snapshot, Google SERP and social previews, icon probe, and network waterfall.
+
+4
+00:00:44.189 --> 00:00:54.669
+Switch to the 3D Site Map tab to explore how domains link together in an interactive Three.js layout, complete with per-site health rollups and inter-page link graphs.
+
+5
+00:00:57.578 --> 00:01:08.538
+Because sitedr map writes both JSON and standalone HTML, you can archive crawls, re-render reports with from-json, and publish them anywhere with zero backend.
+

@@ -1,15 +1,11 @@
 {
   "schemaVersion": 1,
   "projectName": "Site Doctor",
-  "generatedAt": "2026-12-19T21:20:12.888Z",
+  "generatedAt": "2026-12-21T20:00:35.765Z",
   "episodes": [
     {
       "slug": "01-cli-and-launch",
       "title": "Episode 1 — CLI Quickstart & Local Server Launch",
-      "duration": "62.4s",
-      "durationSec": 62.44,
-      "provider": "elevenlabs",
-      "cueCount": 6,
       "hasVideo": true,
       "hasSrt": true,
       "hasVtt": true,
@@ -19,9 +15,9 @@
     },
     {
       "slug": "02-social-previews-and-observers",
-      "title": "Episode 2 — Social Preview Studio & 5-Persona Observers",
-      "duration": "72.8s",
-      "durationSec": 72.76,
+      "title": "Episode 2 — Search & Social Preview Studio & 5-Persona Observers",
+      "duration": "76.2s",
+      "durationSec": 76.2,
       "provider": "elevenlabs",
       "cueCount": 6,
       "hasVideo": true,
@@ -34,10 +30,6 @@
     {
       "slug": "03-findings-and-discovery",
       "title": "Episode 3 — Root-Cause Findings, Sitemap Diff & Templates",
-      "duration": "60.2s",
-      "durationSec": 60.2,
-      "provider": "elevenlabs",
-      "cueCount": 5,
       "hasVideo": true,
       "hasSrt": true,
       "hasVtt": true,
@@ -48,10 +40,6 @@
     {
       "slug": "04-robots-and-ai-policy",
       "title": "Episode 4 — Interactive Robots.txt & AI Crawler Matrix",
-      "duration": "63.6s",
-      "durationSec": 63.64,
-      "provider": "elevenlabs",
-      "cueCount": 5,
       "hasVideo": true,
       "hasSrt": true,
       "hasVtt": true,
@@ -62,8 +50,18 @@
     {
       "slug": "05-paste-html-and-ci-diff",
       "title": "Episode 5 — Offline HTML Sandbox & CI Regression Diff",
-      "duration": "57.8s",
-      "durationSec": 57.8,
+      "hasVideo": true,
+      "hasSrt": true,
+      "hasVtt": true,
+      "hasReport": true,
+      "hasManifest": true,
+      "hasTimeline": true
+    },
+    {
+      "slug": "06-crawl-map-and-3d-graph",
+      "title": "Episode 6 — Full-Site Crawl Map & 3D Site Graph",
+      "duration": "73.3s",
+      "durationSec": 73.28,
       "provider": "elevenlabs",
       "cueCount": 5,
       "hasVideo": true,

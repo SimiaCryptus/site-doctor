@@ -3,7 +3,7 @@
   "slug": "01-cli-and-launch",
   "title": "Episode 1 — CLI Quickstart & Local Server Launch",
   "projectName": "Site Doctor",
-  "generatedAt": "2026-12-19T21:14:08.865Z",
+  "generatedAt": "2026-12-21T19:55:57.775Z",
   "theme": "dark",
   "stats": {
     "sectionsTotal": 1,
@@ -11,16 +11,7 @@
     "sectionsFailed": 0,
     "screenshots": 5
   },
-  "video": {
-    "videoRelPath": "video.mp4",
-    "srtRelPath": "video.srt",
-    "vttRelPath": "video.vtt",
-    "ttsProvider": "elevenlabs",
-    "ttsVoice": "eVbXsk380msCd98VvvmQ",
-    "ttsModel": "eleven_v4",
-    "durationSec": 62.44,
-    "cueCount": 6
-  },
+  "video": null,
   "timelineRelPath": "timeline.json",
   "sections": [
     {
@@ -39,7 +30,7 @@
         },
         {
           "kind": "command",
-          "text": "sitedr preview http://127.0.0.1:41903"
+          "text": "sitedr preview http://127.0.0.1:46187"
         },
         {
           "kind": "screenshot",
@@ -49,7 +40,7 @@
         },
         {
           "kind": "command",
-          "text": "sitedr serve --port 44619 --db ./sitedr.db"
+          "text": "sitedr serve --port 46021 --db ./sitedr.db"
         },
         {
           "kind": "screenshot",
@@ -70,7 +61,7 @@
           "alt": "Live URL inspection rendered by the local Rust server."
         }
       ],
-      "durationMs": 62253
+      "durationMs": 6825
     }
   ]
 }
