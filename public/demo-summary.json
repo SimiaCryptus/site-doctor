@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-20T16:22:43.820Z",
-  "totalSites": 50,
+  "totalSites": 23,
   "totalPages": 725,
   "snapshotsCaptured": 725,
   "totalAssets": 22181,
@@ -9,5 +9,5 @@
   "httpErrorPages": 4,
   "webringCount": 4,
   "linkedCount": 17,
-  "githubPagesCount": 29
+  "githubPagesCount": 2
 }

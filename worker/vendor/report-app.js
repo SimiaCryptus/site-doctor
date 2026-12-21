@@ -2147,7 +2147,15 @@ function renderSites() {
         '</a></div>' +
         (s.repoSlug
           ? '<div class="dim" style="font-size:11px">' + esc(s.repoSlug) + '</div>'
-          : '') +
+          : Array.isArray(s.repoSlugs) && s.repoSlugs.length > 0
+            ? '<div class="dim" style="font-size:11px">' +
+              esc(s.repoSlugs.length + ' GitHub Pages repo' + (s.repoSlugs.length === 1 ? '' : 's')) +
+              '</div>'
+            : Array.isArray(s.seedUrls) && s.seedUrls.length > 1
+              ? '<div class="dim" style="font-size:11px">' +
+                esc(s.seedUrls.length + ' project paths') +
+                '</div>'
+              : '') +
         '</td>' +
         '<td>' +
         catBadge(s.category) +

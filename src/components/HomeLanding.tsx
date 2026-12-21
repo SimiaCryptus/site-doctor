@@ -26,7 +26,7 @@ interface DemoSummary {
 }
 
 const FALLBACK_SUMMARY: DemoSummary = {
-  totalSites: 48,
+  totalSites: 23,
   totalPages: 816,
   snapshotsCaptured: 815,
   totalAssets: 21984,
@@ -34,8 +34,8 @@ const FALLBACK_SUMMARY: DemoSummary = {
   pagesWithConsoleWarnings: 22,
   httpErrorPages: 28,
   webringCount: 4,
-  linkedCount: 15,
-  githubPagesCount: 29,
+  linkedCount: 17,
+  githubPagesCount: 2,
 };
 
 interface HomeLandingProps {

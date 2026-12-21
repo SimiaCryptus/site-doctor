@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { collapseGithubPagesSites } from "../worker/site-grouping.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const uberrepoRoot = path.resolve(root, "../../..");
@@ -75,7 +76,7 @@ if (fs.existsSync(snapshotsSrc)) {
 }
 
 // Write lightweight demo-summary.json for HomeLanding.tsx
-const report = JSON.parse(fs.readFileSync(jsonSrc, "utf8"));
+const report = collapseGithubPagesSites(JSON.parse(fs.readFileSync(jsonSrc, "utf8")));
 const totalAssets =
   report.summary?.totalAssets ??
   (report.pages || []).reduce(

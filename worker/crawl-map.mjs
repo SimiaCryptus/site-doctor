@@ -26,6 +26,12 @@ import {
   captureAnnotatedDom,
   parseViewportsSpec,
 } from './dom-annotator.mjs';
+import {
+  collapseGithubPagesSites,
+  isGithubPagesHost,
+  mergeFindingGroups,
+  mergeSitedrSummaries,
+} from './site-grouping.mjs';
 
 const iconProber = createIconProber();
 
@@ -260,7 +266,7 @@ function normalizePageUrl(rawUrl, allowDomains = []) {
     const u = new URL(rawUrl);
     if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
     u.hash = '';
-    if (matchesAllowedDomain(u.hostname, allowDomains)) {
+    if (matchesAllowedDomain(u.hostname, allowDomains) || isGithubPagesHost(u.hostname)) {
       u.protocol = 'https:';
     }
     if (u.pathname.endsWith('/index.html')) {
@@ -299,17 +305,40 @@ function makeSiteDescriptor(rawUrl, { category = 'seed', label = null, modulePat
   const u = new URL(rawUrl);
   const host = u.hostname.toLowerCase();
   const hostWithPort = u.host.toLowerCase();
+  if (isGithubPagesHost(host)) {
+    const domainKey = `https://${hostWithPort}/`;
+    let basePath = u.pathname || '/';
+    if (!basePath.endsWith('/')) basePath += '/';
+    const seedEntry = `https://${hostWithPort}${basePath}`;
+    return {
+      key: domainKey,
+      seedUrl: domainKey,
+      seedUrls: [seedEntry],
+      host,
+      scopePrefix: '/',
+      category: matchesAllowedDomain(host, allowDomains) ? category : category === 'seed' ? 'github-pages' : category,
+      label: hostWithPort,
+      modulePath: modulePath || null,
+      modulePaths: modulePath ? [modulePath] : [],
+      repoSlug: repoSlug || null,
+      repoSlugs: repoSlug ? [repoSlug] : [],
+      discoveredFrom: [...discoveredFrom],
+    };
+  }
   if (matchesAllowedDomain(host, allowDomains) || u.pathname === '/' || u.pathname === '') {
     const key = `${u.protocol === 'http:' && !matchesAllowedDomain(host, allowDomains) ? 'http:' : 'https:'}//${hostWithPort}/`;
     return {
       key,
       seedUrl: key,
+      seedUrls: [key],
       host,
       scopePrefix: '/',
       category,
       label: label || hostWithPort,
       modulePath,
+      modulePaths: modulePath ? [modulePath] : [],
       repoSlug,
+      repoSlugs: repoSlug ? [repoSlug] : [],
       discoveredFrom: [...discoveredFrom],
     };
   }
@@ -319,12 +348,15 @@ function makeSiteDescriptor(rawUrl, { category = 'seed', label = null, modulePat
   return {
     key,
     seedUrl: key,
+    seedUrls: [key],
     host,
     scopePrefix: basePath,
     category,
     label: label || `${hostWithPort}${basePath}`,
     modulePath,
+    modulePaths: modulePath ? [modulePath] : [],
     repoSlug,
+    repoSlugs: repoSlug ? [repoSlug] : [],
     discoveredFrom: [...discoveredFrom],
   };
 }
@@ -349,8 +381,25 @@ function loadSeedSites(opts) {
   const upsert = (desc) => {
     const existing = sitesByKey.get(desc.key);
     if (existing) {
-      if (!existing.repoSlug && desc.repoSlug) existing.repoSlug = desc.repoSlug;
-      if (!existing.modulePath && desc.modulePath) existing.modulePath = desc.modulePath;
+      if (!Array.isArray(existing.seedUrls)) existing.seedUrls = [existing.seedUrl];
+      for (const su of desc.seedUrls || [desc.seedUrl]) {
+        if (su && !existing.seedUrls.includes(su)) existing.seedUrls.push(su);
+      }
+      if (!Array.isArray(existing.modulePaths)) existing.modulePaths = existing.modulePath ? [existing.modulePath] : [];
+      for (const mp of desc.modulePaths || (desc.modulePath ? [desc.modulePath] : [])) {
+        if (mp && !existing.modulePaths.includes(mp)) existing.modulePaths.push(mp);
+      }
+      if (!Array.isArray(existing.repoSlugs)) existing.repoSlugs = existing.repoSlug ? [existing.repoSlug] : [];
+      for (const rs of desc.repoSlugs || (desc.repoSlug ? [desc.repoSlug] : [])) {
+        if (rs && !existing.repoSlugs.includes(rs)) existing.repoSlugs.push(rs);
+      }
+      if (isGithubPagesHost(existing.host)) {
+        existing.modulePath = existing.modulePaths.length === 1 ? existing.modulePaths[0] : null;
+        existing.repoSlug = existing.repoSlugs.length === 1 ? existing.repoSlugs[0] : null;
+      } else {
+        if (!existing.repoSlug && desc.repoSlug) existing.repoSlug = desc.repoSlug;
+        if (!existing.modulePath && desc.modulePath) existing.modulePath = desc.modulePath;
+      }
       for (const src of desc.discoveredFrom) {
         if (!existing.discoveredFrom.includes(src)) existing.discoveredFrom.push(src);
       }
@@ -1321,7 +1370,8 @@ async function main() {
   }
 
   if (opts.fromJson) {
-    const report = JSON.parse(fs.readFileSync(opts.fromJson, 'utf8'));
+    const rawReport = JSON.parse(fs.readFileSync(opts.fromJson, 'utf8'));
+    const report = collapseGithubPagesSites(rawReport);
     const html = renderCrawlHtmlReport(report, { title: opts.title, homeUrl: opts.homeUrl });
     fs.mkdirSync(path.dirname(opts.output), { recursive: true });
     fs.writeFileSync(opts.output, html, 'utf8');
@@ -1354,7 +1404,10 @@ async function main() {
       (s) =>
         s.seedUrl.toLowerCase().includes(needle) ||
         s.host.toLowerCase().includes(needle) ||
-        (s.label || '').toLowerCase().includes(needle)
+        (s.label || '').toLowerCase().includes(needle) ||
+        (s.seedUrls || []).some((u) => u.toLowerCase().includes(needle)) ||
+        (s.modulePaths || []).some((m) => m.toLowerCase().includes(needle)) ||
+        (s.repoSlugs || []).some((r) => r.toLowerCase().includes(needle))
     );
   }
 
@@ -1415,108 +1468,155 @@ async function main() {
       siteIndex += wave.length;
 
       const waveAudits = await mapPool(wave, opts.siteConcurrency, async (site) => {
-        console.log(`${c.cyan}▸${c.reset} [${site.category}] Crawling ${c.bold}${site.seedUrl}${c.reset} with sitedr...`);
-        const audit = await runSitedrAudit(opts.sitedrBin, site.seedUrl, {
-          maxPages: opts.maxPages,
-          maxDepth: opts.maxDepth,
-          maxQueryVariants: opts.maxQueryVariants,
+        const crawlSeeds = Array.isArray(site.seedUrls) && site.seedUrls.length > 0 ? site.seedUrls : [site.seedUrl];
+        if (crawlSeeds.length === 1) {
+          console.log(`${c.cyan}▸${c.reset} [${site.category}] Crawling ${c.bold}${crawlSeeds[0]}${c.reset} with sitedr...`);
+          const audit = await runSitedrAudit(opts.sitedrBin, crawlSeeds[0], {
+            maxPages: opts.maxPages,
+            maxDepth: opts.maxDepth,
+            maxQueryVariants: opts.maxQueryVariants,
+          });
+          return { site, audits: [{ subSeed: crawlSeeds[0], audit }] };
+        }
+        console.log(
+          `${c.cyan}▸${c.reset} [${site.category}] Crawling ${c.bold}${site.seedUrl}${c.reset} (${crawlSeeds.length} project path(s)) with sitedr...`
+        );
+        const audits = await mapPool(crawlSeeds, opts.siteConcurrency, async (subSeed) => {
+          console.log(`  ${c.dim}▸ ${subSeed}${c.reset}`);
+          const audit = await runSitedrAudit(opts.sitedrBin, subSeed, {
+            maxPages: opts.maxPages,
+            maxDepth: opts.maxDepth,
+            maxQueryVariants: opts.maxQueryVariants,
+          });
+          return { subSeed, audit };
         });
-        return { site, audit };
+        return { site, audits };
       });
 
-      for (const { site, audit } of waveAudits) {
+      for (const { site, audits } of waveAudits) {
         const siteSlug = slugifySite(site.key);
         const sitePagesByKey = new Map();
         const allowQuery = createQueryVariantTracker(opts.maxQueryVariants);
 
-        let sitedrSiteSummary = null;
-        let robotsStatus = null;
+        const sitedrSummaries = [];
+        const findingGroupsList = [];
+        const robotsStatuses = [];
         let hasLlmsTxt = false;
         let sitemapUrlCount = 0;
-        let findingGroups = [];
-        let crawlError = null;
+        const crawlErrors = [];
+        let succeededAudits = 0;
 
-        if (audit.ok && audit.report) {
-          const r = audit.report;
-          sitedrSiteSummary = r.summary || null;
-          robotsStatus = r.robots?.status ?? null;
-          hasLlmsTxt = Boolean(r.ai_agents?.llms_txt?.present);
-          sitemapUrlCount = r.sitemap_diff?.sitemap_url_count ?? 0;
-          findingGroups = (r.finding_groups || []).slice(0, 40).map((g) => ({
-            id: g.rule_id || g.id,
-            domain: g.domain,
-            severity: g.severity,
-            scope: g.scope,
-            title: g.title,
-            affectedCount: g.affected_count ?? (g.affected_urls || []).length,
-            fix: g.remediation || g.fix || null,
-          }));
+        for (const { subSeed, audit } of audits) {
+          if (audit.ok && audit.report) {
+            succeededAudits++;
+            const r = audit.report;
+            if (r.summary) sitedrSummaries.push(r.summary);
+            if (r.robots?.status != null) robotsStatuses.push(r.robots.status);
+            if (r.ai_agents?.llms_txt?.present) hasLlmsTxt = true;
+            sitemapUrlCount += r.sitemap_diff?.sitemap_url_count ?? 0;
+            findingGroupsList.push(
+              (r.finding_groups || []).slice(0, 40).map((g) => ({
+                id: g.rule_id || g.id,
+                domain: g.domain,
+                severity: g.severity,
+                scope: g.scope,
+                title: g.title,
+                affectedCount: g.affected_count ?? (g.affected_urls || []).length,
+                fix: g.remediation || g.fix || null,
+              }))
+            );
 
-          for (const rawPage of r.pages || []) {
-            const pUrl = normalizePageUrl(rawPage.final_url || rawPage.url, opts.allowDomains);
-            if (!pUrl || !isHtmlLikeUrl(pUrl)) continue;
-            if (!isInSiteScope(pUrl, site)) continue;
-            if (!allowQuery(pUrl)) continue;
-            const k = pageKey(pUrl, opts.allowDomains);
-            if (!sitePagesByKey.has(k)) {
-              const sd = summarizeSitedrPage(rawPage, opts.allowDomains);
-              for (const h of sd.linkedHosts) enqueueAllowedHost(h, site.key);
-              sitePagesByKey.set(k, {
-                siteKey: site.key,
-                siteHost: site.host,
-                siteCategory: site.category,
-                siteLabel: site.label,
-                url: rawPage.url,
-                finalUrl: pUrl,
-                httpStatus: rawPage.status ?? 0,
-                discoveredVia: 'sitedr-bfs',
-                sitedr: sd,
-                playwright: null,
-              });
+            for (const rawPage of r.pages || []) {
+              const pUrl = normalizePageUrl(rawPage.final_url || rawPage.url, opts.allowDomains);
+              if (!pUrl || !isHtmlLikeUrl(pUrl)) continue;
+              if (!isInSiteScope(pUrl, site)) continue;
+              if (!allowQuery(pUrl)) continue;
+              const k = pageKey(pUrl, opts.allowDomains);
+              if (!sitePagesByKey.has(k)) {
+                const sd = summarizeSitedrPage(rawPage, opts.allowDomains);
+                for (const h of sd.linkedHosts) enqueueAllowedHost(h, site.key);
+                sitePagesByKey.set(k, {
+                  siteKey: site.key,
+                  siteHost: site.host,
+                  siteCategory: site.category,
+                  siteLabel: site.label,
+                  url: rawPage.url,
+                  finalUrl: pUrl,
+                  httpStatus: rawPage.status ?? 0,
+                  discoveredVia: 'sitedr-bfs',
+                  sitedr: sd,
+                  playwright: null,
+                });
+              }
             }
-          }
 
-          if (opts.includeSitemapOrphans && opts.maxOrphans > 0) {
-            const orphanCandidates = (r.sitemap_diff?.orphans_in_sitemap_only || [])
-              .map((u) => normalizePageUrl(u, opts.allowDomains))
-              .filter(
-                (u) => u && isHtmlLikeUrl(u) && isInSiteScope(u, site) && !sitePagesByKey.has(pageKey(u, opts.allowDomains)) && allowQuery(u)
-              )
-              .slice(0, Math.min(opts.maxOrphans, Math.max(0, opts.maxPages - sitePagesByKey.size)));
+            if (opts.includeSitemapOrphans && opts.maxOrphans > 0) {
+              const orphanCandidates = (r.sitemap_diff?.orphans_in_sitemap_only || [])
+                .map((u) => normalizePageUrl(u, opts.allowDomains))
+                .filter(
+                  (u) => u && isHtmlLikeUrl(u) && isInSiteScope(u, site) && !sitePagesByKey.has(pageKey(u, opts.allowDomains)) && allowQuery(u)
+                )
+                .slice(0, Math.min(opts.maxOrphans, Math.max(0, opts.maxPages - sitePagesByKey.size)));
 
-            if (orphanCandidates.length > 0) {
-              const orphanResults = await mapPool(orphanCandidates, 4, async (u) => ({
-                url: u,
-                res: await runSitedrPreview(opts.sitedrBin, u),
-              }));
-              for (const { url, res } of orphanResults) {
-                if (res.ok && res.page) {
-                  const pUrl = normalizePageUrl(res.page.final_url || url, opts.allowDomains) || url;
-                  const k = pageKey(pUrl, opts.allowDomains);
-                  if (!sitePagesByKey.has(k)) {
-                    const sd = summarizeSitedrPage(res.page, opts.allowDomains);
-                    for (const h of sd.linkedHosts) enqueueAllowedHost(h, site.key);
-                    sitePagesByKey.set(k, {
-                      siteKey: site.key,
-                      siteHost: site.host,
-                      siteCategory: site.category,
-                      siteLabel: site.label,
-                      url,
-                      finalUrl: pUrl,
-                      httpStatus: res.page.status ?? 0,
-                      discoveredVia: 'sitemap-orphan',
-                      sitedr: sd,
-                      playwright: null,
-                    });
+              if (orphanCandidates.length > 0) {
+                const orphanResults = await mapPool(orphanCandidates, 4, async (u) => ({
+                  url: u,
+                  res: await runSitedrPreview(opts.sitedrBin, u),
+                }));
+                for (const { url, res } of orphanResults) {
+                  if (res.ok && res.page) {
+                    const pUrl = normalizePageUrl(res.page.final_url || url, opts.allowDomains) || url;
+                    const k = pageKey(pUrl, opts.allowDomains);
+                    if (!sitePagesByKey.has(k)) {
+                      const sd = summarizeSitedrPage(res.page, opts.allowDomains);
+                      for (const h of sd.linkedHosts) enqueueAllowedHost(h, site.key);
+                      sitePagesByKey.set(k, {
+                        siteKey: site.key,
+                        siteHost: site.host,
+                        siteCategory: site.category,
+                        siteLabel: site.label,
+                        url,
+                        finalUrl: pUrl,
+                        httpStatus: res.page.status ?? 0,
+                        discoveredVia: 'sitemap-orphan',
+                        sitedr: sd,
+                        playwright: null,
+                      });
+                    }
                   }
                 }
               }
             }
+          } else {
+            const errMsg = audit.error || 'sitedr audit failed';
+            crawlErrors.push(errMsg);
+            console.log(`  ${c.red}✗ sitedr failed for ${subSeed}: ${errMsg}${c.reset}`);
+            const fk = pageKey(subSeed, opts.allowDomains);
+            if (!sitePagesByKey.has(fk)) {
+              sitePagesByKey.set(fk, {
+                siteKey: site.key,
+                siteHost: site.host,
+                siteCategory: site.category,
+                siteLabel: site.label,
+                url: subSeed,
+                finalUrl: subSeed,
+                httpStatus: 0,
+                discoveredVia: 'seed-fallback',
+                sitedr: null,
+                playwright: null,
+              });
+            }
           }
-        } else {
-          crawlError = audit.error || 'sitedr audit failed';
-          console.log(`  ${c.red}✗ sitedr failed for ${site.seedUrl}: ${crawlError}${c.reset}`);
         }
+
+        const sitedrSiteSummary = mergeSitedrSummaries(sitedrSummaries);
+        const robotsStatus = robotsStatuses.includes(200)
+          ? 200
+          : robotsStatuses.length > 0
+            ? robotsStatuses[0]
+            : null;
+        const findingGroups = mergeFindingGroups(findingGroupsList, 40);
+        const crawlError = succeededAudits === 0 && crawlErrors.length > 0 ? crawlErrors.join('; ') : null;
 
         if (sitePagesByKey.size === 0) {
           sitePagesByKey.set(pageKey(site.seedUrl, opts.allowDomains), {
@@ -1689,12 +1789,15 @@ async function main() {
         siteResults.push({
           key: site.key,
           seedUrl: site.seedUrl,
+          ...(Array.isArray(site.seedUrls) && site.seedUrls.length > 0 ? { seedUrls: [...site.seedUrls].sort() } : {}),
           host: site.host,
           scopePrefix: site.scopePrefix,
           category: site.category,
           label: site.label,
           modulePath: site.modulePath,
+          ...(Array.isArray(site.modulePaths) && site.modulePaths.length > 0 ? { modulePaths: [...site.modulePaths].sort() } : {}),
           repoSlug: site.repoSlug,
+          ...(Array.isArray(site.repoSlugs) && site.repoSlugs.length > 0 ? { repoSlugs: [...site.repoSlugs].sort() } : {}),
           discoveredFrom: site.discoveredFrom,
           crawlError,
           robotsStatus,
