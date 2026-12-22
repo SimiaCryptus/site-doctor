@@ -1,0 +1,3 @@
+# robots.txt for Site Doctor (https://sitedr.cognotik.com)
+User-agent: *
+Allow: /

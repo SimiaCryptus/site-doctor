@@ -1962,6 +1962,7 @@ name = "sitedr-crawl"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "brotli-decompressor",
  "chrono",
  "flate2",
  "imagesize",

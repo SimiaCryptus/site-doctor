@@ -31,7 +31,36 @@ if (!fs.existsSync(jsonSrc)) {
   process.exit(0);
 }
 
+const DEAD_HOSTS = new Set(["gitscope.cognotik.com", "hosted.cognotik.com"]);
+
+function stripDeadHosts(report) {
+  const isDeadUrl = (u) => {
+    if (!u || typeof u !== "string") return false;
+    try {
+      return DEAD_HOSTS.has(new URL(u).hostname.toLowerCase());
+    } catch {
+      return [...DEAD_HOSTS].some((h) => u.includes(h));
+    }
+  };
+  const out = structuredClone(report);
+  if (Array.isArray(out.sites)) {
+    out.sites = out.sites.filter((s) => !DEAD_HOSTS.has(String(s.host || "").toLowerCase()) && !isDeadUrl(s.siteKey));
+  }
+  if (Array.isArray(out.pages)) {
+    out.pages = out.pages.filter((p) => !DEAD_HOSTS.has(String(p.siteHost || "").toLowerCase()) && !isDeadUrl(p.url) && !isDeadUrl(p.finalUrl));
+  }
+  if (Array.isArray(out.siteEdges)) {
+    out.siteEdges = out.siteEdges.filter((e) => !isDeadUrl(e.from) && !isDeadUrl(e.to));
+  }
+  return out;
+}
+
 fs.mkdirSync(demoDir, { recursive: true });
+
+// Sanitize staged report JSON (remove dead DNS hosts like gitscope/hosted)
+const cleanedReport = stripDeadHosts(collapseGithubPagesSites(JSON.parse(fs.readFileSync(jsonSrc, "utf8"))));
+const stagedJsonPath = path.join(demoDir, ".staged-site-map.json");
+fs.writeFileSync(stagedJsonPath, JSON.stringify(cleanedReport), "utf8");
 
 // Re-render HTML using our first-class `sitedr map --from-json` (or worker fallback)
 const sitedrBin = path.join(root, "target", "release", "sitedr");
@@ -41,7 +70,7 @@ if (fs.existsSync(sitedrBin)) {
     [
       "map",
       "--from-json",
-      jsonSrc,
+      stagedJsonPath,
       "--title",
       "Cognotik Webring Full-Site Crawl Map (Site Doctor Demo)",
       "--home-url",
@@ -57,7 +86,7 @@ if (fs.existsSync(sitedrBin)) {
     [
       path.join(root, "worker", "crawl-map.mjs"),
       "--from-json",
-      jsonSrc,
+      stagedJsonPath,
       "--title",
       "Cognotik Webring Full-Site Crawl Map (Site Doctor Demo)",
       "--home-url",
@@ -68,15 +97,54 @@ if (fs.existsSync(sitedrBin)) {
     { stdio: "inherit" },
   );
 }
+fs.rmSync(stagedJsonPath, { force: true });
 
-// Copy snapshots into dist/demos/cognotik-crawl/snapshots/
+// Ensure SEO metadata (description, canonical, og:image) is present in the staged demo HTML
+const demoCanonical = "https://sitedr.cognotik.com/demos/cognotik-crawl/";
+const demoOgImage = "https://tools.cognotik.com/companion/site-doctor/og-image.png";
+const demoDesc = "Interactive Site Doctor full-site crawl map of the Cognotik Webring with page health, SEO diagnostics, social previews, link graph, and visual snapshots.";
+if (fs.existsSync(demoHtmlOut)) {
+  let demoHtml = fs.readFileSync(demoHtmlOut, "utf8");
+  const headInject = [];
+  if (!/<meta\s+name="description"/i.test(demoHtml)) {
+    headInject.push(`  <meta name="description" content="${demoDesc}" />`);
+  }
+  if (!/<link\s+rel="canonical"/i.test(demoHtml)) {
+    headInject.push(`  <link rel="canonical" href="${demoCanonical}" />`);
+  }
+  if (!/<meta\s+property="og:image"/i.test(demoHtml)) {
+    headInject.push(`  <meta property="og:type" content="website" />`);
+    headInject.push(`  <meta property="og:title" content="Cognotik Webring Full-Site Crawl Map (Site Doctor Demo)" />`);
+    headInject.push(`  <meta property="og:description" content="${demoDesc}" />`);
+    headInject.push(`  <meta property="og:url" content="${demoCanonical}" />`);
+    headInject.push(`  <meta property="og:image" content="${demoOgImage}" />`);
+    headInject.push(`  <meta name="twitter:card" content="summary_large_image" />`);
+    headInject.push(`  <meta name="twitter:image" content="${demoOgImage}" />`);
+  }
+  if (headInject.length > 0) {
+    demoHtml = demoHtml.replace("</title>", `</title>\n${headInject.join("\n")}`);
+    fs.writeFileSync(demoHtmlOut, demoHtml, "utf8");
+  }
+}
+
+// Sync updated vendor assets (e.g. lazy-loading report-app.js)
+const vendorSrc = path.join(root, "worker", "vendor");
+const vendorOut = path.join(demoDir, "vendor");
+if (fs.existsSync(vendorSrc)) {
+  fs.cpSync(vendorSrc, vendorOut, { recursive: true, force: true });
+}
+
+// Copy snapshots into dist/demos/cognotik-crawl/snapshots/ (excluding dead hosts)
 if (fs.existsSync(snapshotsSrc)) {
   console.log(`Copying snapshots from ${snapshotsSrc} -> ${demoSnapOut}...`);
   fs.cpSync(snapshotsSrc, demoSnapOut, { recursive: true, force: true });
+  for (const deadDir of ["gitscope-cognotik-com", "hosted-cognotik-com"]) {
+    fs.rmSync(path.join(demoSnapOut, deadDir), { recursive: true, force: true });
+  }
 }
 
 // Write lightweight demo-summary.json for HomeLanding.tsx
-const report = collapseGithubPagesSites(JSON.parse(fs.readFileSync(jsonSrc, "utf8")));
+const report = cleanedReport;
 const totalAssets =
   report.summary?.totalAssets ??
   (report.pages || []).reduce(

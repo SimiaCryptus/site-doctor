@@ -1938,7 +1938,7 @@ async function main() {
     };
   });
 
-  const report = {
+  const rawReport = {
     meta: {
       title: opts.title || 'Site Doctor — Page-Level Site Map Report',
       homeUrl: opts.homeUrl || null,
@@ -1960,6 +1960,8 @@ async function main() {
     pageEdges,
     pages: compactPages,
   };
+
+  const report = collapseGithubPagesSites(rawReport);
 
   fs.mkdirSync(path.dirname(opts.json), { recursive: true });
   fs.writeFileSync(opts.json, JSON.stringify(report, null, 2), 'utf8');

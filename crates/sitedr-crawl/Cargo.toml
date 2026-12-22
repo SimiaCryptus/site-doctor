@@ -7,6 +7,7 @@ description = "Native async HTTP/TLS transport, sitemap discovery, and polite BF
 
 [dependencies]
 anyhow.workspace = true
+brotli-decompressor.workspace = true
 chrono.workspace = true
 flate2.workspace = true
 imagesize.workspace = true

@@ -80,7 +80,15 @@ pub fn analyze_http_and_tls(page: &PageEvidence, extracted: &ExtractedHtml) -> V
     // Response header checks (compression, caching, CORS)
     if !page.headers.is_empty() {
         let encoding = header_values(page, "content-encoding");
-        if encoding.is_empty() && page.html.len() > 2048 {
+        let is_compressed = encoding.iter().any(|v| {
+            v.split(',').any(|tok| {
+                matches!(
+                    tok.trim().to_ascii_lowercase().as_str(),
+                    "br" | "gzip" | "x-gzip" | "deflate" | "zstd"
+                )
+            })
+        });
+        if !is_compressed && page.html.len() > 2048 {
             diags.push(Diagnostic {
                 rule_id: "http.uncompressed_html".into(),
                 domain: DiagnosticDomain::HttpTls,
@@ -184,4 +192,62 @@ pub fn analyze_http_and_tls(page: &PageEvidence, extracted: &ExtractedHtml) -> V
     }
 
     diags
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::html::extract_html;
+    use std::collections::BTreeMap;
+
+    fn make_page(content_encoding: Option<&str>, body_len: usize) -> PageEvidence {
+        let mut headers = BTreeMap::new();
+        headers.insert(
+            "content-type".into(),
+            vec!["text/html; charset=utf-8".into()],
+        );
+        if let Some(enc) = content_encoding {
+            headers.insert("content-encoding".into(), vec![enc.into()]);
+        }
+        let html = format!(
+            "<!doctype html><html><body>{}</body></html>",
+            "a".repeat(body_len)
+        );
+        PageEvidence {
+            url: "https://example.com/".into(),
+            final_url: "https://example.com/".into(),
+            status: 200,
+            headers,
+            redirect_chain: vec![],
+            html,
+            fetch_duration_ms: 10,
+            depth: 0,
+            image_probes: BTreeMap::new(),
+            tls: None,
+            rendered: None,
+        }
+    }
+
+    #[test]
+    fn uncompressed_html_respects_content_encoding() {
+        for enc in ["gzip", "br", "deflate", "zstd", "gzip, br"] {
+            let page = make_page(Some(enc), 4000);
+            let extracted = extract_html(&page.final_url, &page.html);
+            let diags = analyze_http_and_tls(&page, &extracted);
+            assert!(
+                !diags.iter().any(|d| d.rule_id == "http.uncompressed_html"),
+                "unexpected http.uncompressed_html for Content-Encoding: {enc}"
+            );
+        }
+
+        for enc in [None, Some("identity")] {
+            let page = make_page(enc, 4000);
+            let extracted = extract_html(&page.final_url, &page.html);
+            let diags = analyze_http_and_tls(&page, &extracted);
+            assert!(
+                diags.iter().any(|d| d.rule_id == "http.uncompressed_html"),
+                "expected http.uncompressed_html for Content-Encoding: {enc:?}"
+            );
+        }
+    }
 }

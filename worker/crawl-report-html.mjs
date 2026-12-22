@@ -26,6 +26,15 @@ function safeJsonEmbed(data) {
 export function renderCrawlHtmlReport(report, options = {}) {
   const title = options.title || report.meta?.title || 'Site Doctor — Page-Level Site Map Report';
   const homeUrl = options.homeUrl || report.meta?.homeUrl || null;
+  const description =
+    options.description ||
+    report.meta?.description ||
+    'Interactive Site Doctor full-site crawl map with page health, SEO diagnostics, social previews, link graph, and visual snapshots.';
+  const canonical = options.canonical || report.meta?.canonical || null;
+  const ogImage =
+    options.ogImage ||
+    report.meta?.ogImage ||
+    'https://tools.cognotik.com/companion/site-doctor/og-image.png';
   const embeddedData = safeJsonEmbed(report);
 
   return `<!DOCTYPE html>
@@ -34,6 +43,17 @@ export function renderCrawlHtmlReport(report, options = {}) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(title)}</title>
+  <meta name="description" content="${escapeHtml(description)}" />
+  ${canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}" />` : ''}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="${escapeHtml(title)}" />
+  <meta property="og:description" content="${escapeHtml(description)}" />
+  ${canonical ? `<meta property="og:url" content="${escapeHtml(canonical)}" />` : ''}
+  <meta property="og:image" content="${escapeHtml(ogImage)}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escapeHtml(title)}" />
+  <meta name="twitter:description" content="${escapeHtml(description)}" />
+  <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20fill%3D%22none%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22512%22%20y2%3D%22512%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f172a%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230c4a6e%22%2F%3E%20%3C%2FlinearGradient%3E%20%3ClinearGradient%20id%3D%22accent%22%20x1%3D%2296%22%20y1%3D%2296%22%20x2%3D%22416%22%20y2%3D%22416%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2322d3ee%22%2F%3E%20%3C%2FlinearGradient%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url(%23bg)%22%2F%3E%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22154%22%20stroke%3D%22url(%23accent)%22%20stroke-width%3D%2220%22%20stroke-opacity%3D%220.35%22%2F%3E%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22102%22%20stroke%3D%22url(%23accent)%22%20stroke-width%3D%2218%22%2F%3E%20%3Cpath%20d%3D%22M256%20176v160M176%20256h160%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%2226%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Ccircle%20cx%3D%22364%22%20cy%3D%22148%22%20r%3D%2224%22%20fill%3D%22%2334d399%22%2F%3E%20%3C%2Fsvg%3E" />
   <style>
     :root {
