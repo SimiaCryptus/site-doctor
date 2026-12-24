@@ -50,9 +50,9 @@ export const RobotsAiPanel: React.FC<Props> = ({ engine, robots, aiAgents }) => 
   const lines = rawRobots.split("\n");
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Interactive Robots.txt Simulator */}
-      <section className="sd-card p-5">
+      <section className="sd-card min-w-0 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold">Interactive Robots &amp; Crawler Policy Tester</h2>
@@ -63,8 +63,8 @@ export const RobotsAiPanel: React.FC<Props> = ({ engine, robots, aiAgents }) => 
           <span className="sd-pill px-2.5 py-0.5 text-[11px] font-medium">Established Standard · RFC 9309</span>
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <label className="block text-xs">
+        <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
+          <label className="block min-w-0 text-xs">
             <span className="mb-1 block font-medium" style={{ color: "var(--text-muted)" }}>
               Crawler User-Agent
             </span>
@@ -81,7 +81,7 @@ export const RobotsAiPanel: React.FC<Props> = ({ engine, robots, aiAgents }) => 
             </select>
           </label>
 
-          <label className="block text-xs sm:col-span-2">
+          <label className="block min-w-0 text-xs sm:col-span-2">
             <span className="mb-1 block font-medium" style={{ color: "var(--text-muted)" }}>
               Target URL or Path
             </span>
@@ -108,7 +108,7 @@ export const RobotsAiPanel: React.FC<Props> = ({ engine, robots, aiAgents }) => 
             ) : (
               <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
             )}
-            <div>
+            <div className="min-w-0">
               <div className="font-semibold">
                 {evalResult.allowed ? "ALLOWED" : "DISALLOWED"} for <code>{evalResult.user_agent}</code> on{" "}
                 <code>{evalResult.url_path}</code>
@@ -118,8 +118,8 @@ export const RobotsAiPanel: React.FC<Props> = ({ engine, robots, aiAgents }) => 
           </div>
         )}
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div>
+        <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
+          <div className="min-w-0">
             <div className="mb-1 text-xs font-medium" style={{ color: "var(--text-muted)" }}>
               Editable robots.txt
             </div>
@@ -135,7 +135,7 @@ export const RobotsAiPanel: React.FC<Props> = ({ engine, robots, aiAgents }) => 
               className="sd-input w-full p-3 font-mono text-xs"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="mb-1 text-xs font-medium" style={{ color: "var(--text-muted)" }}>
               Line-Numbered Rule Match Highlight
             </div>
@@ -164,7 +164,7 @@ export const RobotsAiPanel: React.FC<Props> = ({ engine, robots, aiAgents }) => 
       </section>
 
       {/* AI Crawler Matrix */}
-      <section className="sd-card p-5">
+      <section className="sd-card min-w-0 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Bot className="h-5 w-5" style={{ color: "var(--accent)" }} />
@@ -230,7 +230,7 @@ export const RobotsAiPanel: React.FC<Props> = ({ engine, robots, aiAgents }) => 
       </section>
 
       {/* llms.txt Inspector */}
-      <section className="sd-card p-5">
+      <section className="sd-card min-w-0 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <FileText className="h-5 w-5" style={{ color: "var(--accent)" }} />

@@ -33,9 +33,9 @@ export const SocialPreviewStudio: React.FC<Props> = ({ page }) => {
   const socialCards = page.social.cards.filter((c) => c !== googleCard);
 
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+    <section className="min-w-0 space-y-4">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h2 className="text-lg font-semibold">Search &amp; Social Preview Studio</h2>
           <p className="text-xs" style={{ color: "var(--text-muted)" }}>
             Simulated Google SERP snippet and social link cards rendered from parsed metadata for <code>{page.final_url}</code>.
@@ -83,7 +83,7 @@ export const SocialPreviewStudio: React.FC<Props> = ({ page }) => {
       )}
 
       <div
-        className={`grid gap-4 ${
+        className={`grid min-w-0 gap-4 ${
           device === "mobile" ? "mx-auto max-w-md grid-cols-1" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
         }`}
       >
@@ -92,7 +92,7 @@ export const SocialPreviewStudio: React.FC<Props> = ({ page }) => {
         ))}
       </div>
 
-      <div className="sd-card p-4">
+      <div className="sd-card min-w-0 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold">Recommended Social Meta Tag Snippet</h3>
@@ -286,7 +286,7 @@ const SocialCard: React.FC<{ card: SocialCardPreview; showSafeZone: boolean }> =
 
   return (
     <article
-      className="sd-card flex flex-col overflow-hidden"
+      className="sd-card flex min-w-0 flex-col overflow-hidden"
       style={
         isDiscord || isSlack
           ? { borderLeft: `4px solid ${card.accent_color || "#38bdf8"}` }

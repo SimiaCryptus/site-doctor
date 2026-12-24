@@ -53,6 +53,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
     <dialog
       ref={ref}
       onClose={onClose}
+      aria-labelledby="about-modal-title"
       className="sd-card m-auto w-full max-w-lg p-6 text-left shadow-2xl"
       style={{ color: "var(--text)" }}
     >
@@ -60,7 +61,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({
         <div className="flex items-center gap-3">
           <img src="./favicon.svg" alt="Site Doctor" className="h-10 w-10 rounded-lg" />
           <div>
-            <h2 className="text-lg font-bold">Site Doctor</h2>
+            <h2 id="about-modal-title" className="text-lg font-bold">Site Doctor</h2>
             <p className="text-xs" style={{ color: "var(--text-muted)" }}>
               v0.1.0 · MIT OR Apache-2.0 · SimiaCryptus
             </p>

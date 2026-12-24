@@ -43,8 +43,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         borderColor: "var(--border)",
       }}
     >
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex min-w-0 max-w-7xl flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={onGoHome}
@@ -85,7 +85,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           </a>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span
             className="sd-pill inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium"
             title={

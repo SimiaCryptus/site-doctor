@@ -71,17 +71,17 @@ export const HomeLanding: React.FC<HomeLandingProps> = ({
   }, []);
 
   return (
-    <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+    <main className="mx-auto max-w-6xl min-w-0 space-y-8 px-4 py-8" aria-label="Site Doctor Home">
       {/* Hero */}
       <section
-        className="sd-card relative overflow-hidden p-6 sm:p-8"
+        className="sd-card relative min-w-0 overflow-hidden p-6 sm:p-8"
         style={{
           background:
             "radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%), var(--surface)",
         }}
       >
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl space-y-3">
+        <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 max-w-2xl space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="sd-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold">
                 <Globe className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />
@@ -165,8 +165,8 @@ export const HomeLanding: React.FC<HomeLandingProps> = ({
           className="sd-card group block p-6 transition hover:border-sky-400/70"
           style={{ textDecoration: "none", color: "inherit" }}
         >
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-            <div className="space-y-2.5">
+          <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   className="sd-pill inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold"
@@ -233,12 +233,12 @@ export const HomeLanding: React.FC<HomeLandingProps> = ({
           Interactive WASM Studio Demos
         </h2>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid min-w-0 gap-4 md:grid-cols-3">
           {/* Clinic Demo */}
           <button
             type="button"
             onClick={() => onSelectSample("clinic")}
-            className="sd-card group flex flex-col justify-between p-5 text-left transition hover:border-amber-400/70"
+            className="sd-card group flex min-w-0 flex-col justify-between p-5 text-left transition hover:border-amber-400/70"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
@@ -272,7 +272,7 @@ export const HomeLanding: React.FC<HomeLandingProps> = ({
           <button
             type="button"
             onClick={() => onSelectSample("healthy")}
-            className="sd-card group flex flex-col justify-between p-5 text-left transition hover:border-emerald-400/70"
+            className="sd-card group flex min-w-0 flex-col justify-between p-5 text-left transition hover:border-emerald-400/70"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
@@ -306,7 +306,7 @@ export const HomeLanding: React.FC<HomeLandingProps> = ({
           <button
             type="button"
             onClick={onOpenPasteHtml}
-            className="sd-card group flex flex-col justify-between p-5 text-left transition hover:border-sky-400/70"
+            className="sd-card group flex min-w-0 flex-col justify-between p-5 text-left transition hover:border-sky-400/70"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">

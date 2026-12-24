@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Bot, Eye, Globe, Search, Share2, ShieldAlert } from "lucide-react";
 import type { ObserverPersona, ObserverView } from "../types";
 
@@ -16,16 +16,38 @@ const PERSONA_ICONS: Record<ObserverPersona, React.ReactNode> = {
 
 export const ObserverSimulator: React.FC<Props> = ({ observers }) => {
   const [selected, setSelected] = useState<ObserverPersona>("search_engine");
+  const tabRefs = useRef<Partial<Record<ObserverPersona, HTMLButtonElement | null>>>({});
   const active = observers.find((o) => o.persona === selected) ?? observers[0];
 
   if (!active) return null;
 
+  const handlePersonaKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) => {
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % observers.length;
+    } else if (e.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + observers.length) % observers.length;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = observers.length - 1;
+    }
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const nextPersona = observers[nextIndex].persona;
+    setSelected(nextPersona);
+    tabRefs.current[nextPersona]?.focus();
+  };
+
   return (
-    <section className="sd-card p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Eye className="h-5 w-5" style={{ color: "var(--accent)" }} />
-          <div>
+    <section className="sd-card min-w-0 p-5">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <Eye className="h-5 w-5 shrink-0" style={{ color: "var(--accent)" }} />
+          <div className="min-w-0">
             <h2 className="text-base font-semibold">External Observer Simulator</h2>
             <p className="text-xs" style={{ color: "var(--text-muted)" }}>
               Select an external perspective to inspect how it discovers and interprets this page.
@@ -34,15 +56,28 @@ export const ObserverSimulator: React.FC<Props> = ({ observers }) => {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {observers.map((o) => {
+      <div
+        role="tablist"
+        aria-label="Observer personas"
+        className="sd-tablist mt-4 flex min-w-0 flex-nowrap gap-2 pb-1"
+      >
+        {observers.map((o, idx) => {
           const isSelected = o.persona === active.persona;
           return (
             <button
               key={o.persona}
+              ref={(el) => {
+                tabRefs.current[o.persona] = el;
+              }}
+              id={`observer-tab-${o.persona}`}
               type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-controls="observer-panel-active"
+              tabIndex={isSelected ? 0 : -1}
               onClick={() => setSelected(o.persona)}
-              className={`sd-pill inline-flex cursor-pointer items-center gap-2 px-3 py-1.5 text-xs font-medium transition ${
+              onKeyDown={(e) => handlePersonaKeyDown(e, idx)}
+              className={`sd-pill inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap px-3 py-1.5 text-xs font-medium transition ${
                 isSelected ? "border-sky-400 bg-sky-500/20 text-sky-300" : "hover:opacity-80"
               }`}
             >
@@ -54,11 +89,15 @@ export const ObserverSimulator: React.FC<Props> = ({ observers }) => {
       </div>
 
       <div
-        className="mt-4 rounded-xl border p-4"
+        id="observer-panel-active"
+        role="tabpanel"
+        aria-labelledby={`observer-tab-${active.persona}`}
+        tabIndex={0}
+        className="mt-4 min-w-0 rounded-xl border p-4 outline-none"
         style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
+        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
+          <div className="min-w-0">
             <span className="text-xs uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
               {active.agent_name}
             </span>
@@ -66,11 +105,11 @@ export const ObserverSimulator: React.FC<Props> = ({ observers }) => {
           </div>
         </div>
 
-        <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+        <dl className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
           {active.highlights.map(([k, v]) => (
             <div
               key={k}
-              className="rounded-lg border p-3"
+              className="min-w-0 rounded-lg border p-3"
               style={{ borderColor: "var(--border)", background: "var(--surface)" }}
             >
               <dt className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>

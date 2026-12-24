@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Activity,
   Bot,
@@ -21,6 +21,13 @@ import { HomeLanding } from "./components/HomeLanding";
 
 type TabId = "previews" | "findings" | "robots_ai" | "paste_html";
 type ViewMode = "home" | "studio";
+
+const STUDIO_TAB_ORDER: readonly TabId[] = [
+  "previews",
+  "findings",
+  "robots_ai",
+  "paste_html",
+];
 
 export const App: React.FC = () => {
   const [viewMode, setViewMode] = useState<ViewMode>(() => {
@@ -52,6 +59,28 @@ export const App: React.FC = () => {
   // Paste HTML sandbox state
   const [customUrl, setCustomUrl] = useState("https://my-site.example.com/");
   const [customHtml, setCustomHtml] = useState(CLINIC_DEMO_SITE.pages[0].html);
+  const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
+
+  const handleStudioTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) => {
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % STUDIO_TAB_ORDER.length;
+    } else if (e.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + STUDIO_TAB_ORDER.length) % STUDIO_TAB_ORDER.length;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = STUDIO_TAB_ORDER.length - 1;
+    }
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const nextTab = STUDIO_TAB_ORDER[nextIndex];
+    setActiveTab(nextTab);
+    tabRefs.current[nextTab]?.focus();
+  };
 
   // PWA install prompt
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -361,8 +390,21 @@ export const App: React.FC = () => {
     URL.revokeObjectURL(a.href);
   };
 
+  const studioTabs: Array<{ id: TabId; label: string; icon: React.ReactNode }> = [
+    { id: "previews", label: "Social Previews & Observers", icon: <Share2 className="h-4 w-4 shrink-0" /> },
+    {
+      id: "findings",
+      label: `Site-Wide Findings & Discovery (${
+        (report?.summary.total_errors ?? 0) + (report?.summary.total_warnings ?? 0)
+      })`,
+      icon: <Activity className="h-4 w-4 shrink-0" />,
+    },
+    { id: "robots_ai", label: "Robots & AI Agents", icon: <Bot className="h-4 w-4 shrink-0" /> },
+    { id: "paste_html", label: "Paste HTML Sandbox", icon: <Code2 className="h-4 w-4 shrink-0" /> },
+  ];
+
   return (
-    <div className="min-h-screen pb-14">
+    <div className="sd-app-shell">
       <TopBar
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
@@ -401,16 +443,16 @@ export const App: React.FC = () => {
           }}
         />
       ) : (
-      <main className="mx-auto max-w-7xl space-y-6 px-4 pt-5">
+      <main className="mx-auto max-w-7xl min-w-0 space-y-6 px-4 pt-5" aria-label="Workspace">
         {/* URL & Sample Control Bar */}
-        <section className="sd-card p-4">
-          <div className="flex flex-wrap items-center gap-2.5">
+        <section className="sd-card min-w-0 p-4">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
             <input
               type="url"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://example.com/"
-              className="sd-input min-w-[240px] flex-1 px-3 py-2 text-sm"
+              className="sd-input min-w-0 flex-1 basis-[240px] px-3 py-2 text-sm"
             />
             <button
               type="button"
@@ -466,12 +508,12 @@ export const App: React.FC = () => {
             </div>
 
             {report && report.pages.length > 1 && (
-              <label className="flex items-center gap-2">
-                <span style={{ color: "var(--text-muted)" }}>Active Page:</span>
+              <label className="flex min-w-0 max-w-full items-center gap-2">
+                <span className="shrink-0" style={{ color: "var(--text-muted)" }}>Active Page:</span>
                 <select
                   value={activePage?.final_url ?? ""}
                   onChange={(e) => setActivePageUrl(e.target.value)}
-                  className="sd-input px-2 py-1 text-xs"
+                  className="sd-input min-w-0 max-w-full px-2 py-1 text-xs"
                 >
                   {report.pages.map((p) => (
                     <option key={p.final_url} value={p.final_url}>
@@ -496,64 +538,103 @@ export const App: React.FC = () => {
         </section>
 
         {/* Primary View Tabs */}
-        <nav className="flex flex-wrap gap-2">
-          {[
-            { id: "previews" as const, label: "Social Previews & Observers", icon: <Share2 className="h-4 w-4" /> },
-            {
-              id: "findings" as const,
-              label: `Site-Wide Findings & Discovery (${
-                (report?.summary.total_errors ?? 0) + (report?.summary.total_warnings ?? 0)
-              })`,
-              icon: <Activity className="h-4 w-4" />,
-            },
-            { id: "robots_ai" as const, label: "Robots & AI Agents", icon: <Bot className="h-4 w-4" /> },
-            { id: "paste_html" as const, label: "Paste HTML Sandbox", icon: <Code2 className="h-4 w-4" /> },
-          ].map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setActiveTab(t.id)}
-              className={`sd-pill inline-flex cursor-pointer items-center gap-2 px-3.5 py-2 text-xs font-semibold transition ${
-                activeTab === t.id
-                  ? "border-sky-400 bg-sky-500/20 text-sky-300"
-                  : "hover:opacity-80"
-              }`}
-            >
-              {t.icon}
-              <span>{t.label}</span>
-            </button>
-          ))}
-        </nav>
+        <div
+          role="tablist"
+          aria-label="Studio views"
+          className="sd-tablist flex min-w-0 flex-nowrap gap-2 pb-1"
+        >
+          {studioTabs.map((t, idx) => {
+            const isSelected = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                ref={(el) => {
+                  tabRefs.current[t.id] = el;
+                }}
+                id={`studio-tab-${t.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-controls={`studio-panel-${t.id}`}
+                tabIndex={isSelected ? 0 : -1}
+                onClick={() => setActiveTab(t.id)}
+                onKeyDown={(e) => handleStudioTabKeyDown(e, idx)}
+                className={`sd-pill inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap px-3.5 py-2 text-xs font-semibold transition ${
+                  isSelected
+                    ? "border-sky-400 bg-sky-500/20 text-sky-300"
+                    : "hover:opacity-80"
+                }`}
+              >
+                {t.icon}
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
 
-        {/* Active View Body */}
-        {activeTab === "previews" && activePage && (
-          <div className="space-y-6">
-            <SocialPreviewStudio page={activePage} />
-            <ObserverSimulator observers={activePage.observers} />
-          </div>
-        )}
+        {/* Active View Bodies (kept mounted to preserve tab state) */}
+        <div
+          id="studio-panel-previews"
+          role="tabpanel"
+          aria-labelledby="studio-tab-previews"
+          hidden={activeTab !== "previews"}
+          tabIndex={0}
+          className="min-w-0 space-y-6 outline-none"
+        >
+          {activePage && (
+            <>
+              <SocialPreviewStudio page={activePage} />
+              <ObserverSimulator observers={activePage.observers} />
+            </>
+          )}
+        </div>
 
-        {activeTab === "findings" && report && (
-          <FindingsAndDiscovery
-            report={report}
-            onSelectPage={(url) => {
-              setActivePageUrl(url);
-              setActiveTab("previews");
-            }}
-          />
-        )}
+        <div
+          id="studio-panel-findings"
+          role="tabpanel"
+          aria-labelledby="studio-tab-findings"
+          hidden={activeTab !== "findings"}
+          tabIndex={0}
+          className="min-w-0 outline-none"
+        >
+          {report && (
+            <FindingsAndDiscovery
+              report={report}
+              onSelectPage={(url) => {
+                setActivePageUrl(url);
+                setActiveTab("previews");
+              }}
+            />
+          )}
+        </div>
 
-        {activeTab === "robots_ai" && report && engine && (
-          <RobotsAiPanel
-            key={`${report.run_id}:${report.seed_url}`}
-            engine={engine}
-            robots={report.robots}
-            aiAgents={report.ai_agents}
-          />
-        )}
+        <div
+          id="studio-panel-robots_ai"
+          role="tabpanel"
+          aria-labelledby="studio-tab-robots_ai"
+          hidden={activeTab !== "robots_ai"}
+          tabIndex={0}
+          className="min-w-0 outline-none"
+        >
+          {report && engine && (
+            <RobotsAiPanel
+              key={`${report.run_id}:${report.seed_url}`}
+              engine={engine}
+              robots={report.robots}
+              aiAgents={report.ai_agents}
+            />
+          )}
+        </div>
 
-        {activeTab === "paste_html" && (
-          <section className="sd-card space-y-3 p-5">
+        <div
+          id="studio-panel-paste_html"
+          role="tabpanel"
+          aria-labelledby="studio-tab-paste_html"
+          hidden={activeTab !== "paste_html"}
+          tabIndex={0}
+          className="min-w-0 outline-none"
+        >
+          <section className="sd-card min-w-0 space-y-3 p-5">
             <div>
               <h2 className="text-base font-semibold">Paste Raw HTML (100% Offline WASM Analysis)</h2>
               <p className="text-xs" style={{ color: "var(--text-muted)" }}>
@@ -581,7 +662,7 @@ export const App: React.FC = () => {
               <Play className="h-3.5 w-3.5" /> Analyze HTML &amp; Render Previews
             </button>
           </section>
-        )}
+        </div>
       </main>
       )}
 

@@ -48,9 +48,9 @@ export const FindingsAndDiscovery: React.FC<Props> = ({ report, onSelectPage }) 
   const renderedPages = report.pages.filter((p) => p.rendered);
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Clickable Domain Summary Bar (No arbitrary 73/100 score!) */}
-      <section className="sd-card p-5">
+      <section className="sd-card min-w-0 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold">Site-Wide Diagnostic Summary</h2>
@@ -124,8 +124,8 @@ export const FindingsAndDiscovery: React.FC<Props> = ({ report, onSelectPage }) 
                 className="rounded-xl border p-4"
                 style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}
               >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex items-start gap-2.5">
+                <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-start gap-2.5">
                     {g.severity === "error" ? (
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
                     ) : g.severity === "warning" ? (
@@ -133,7 +133,7 @@ export const FindingsAndDiscovery: React.FC<Props> = ({ report, onSelectPage }) 
                     ) : (
                       <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
                     )}
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-sm font-semibold">{g.title}</h3>
                         <span className="sd-pill px-2 py-0.5 text-[10px] font-medium">
@@ -168,8 +168,8 @@ export const FindingsAndDiscovery: React.FC<Props> = ({ report, onSelectPage }) 
       </section>
 
       {/* Sitemap vs. Link Graph Reconciliation & Template Clusters */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="sd-card p-5">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-2">
+        <section className="sd-card min-w-0 p-5">
           <div className="flex items-center gap-2">
             <Network className="h-5 w-5" style={{ color: "var(--accent)" }} />
             <h2 className="text-base font-semibold">Sitemap vs. Internal Link Graph</h2>
@@ -231,7 +231,7 @@ export const FindingsAndDiscovery: React.FC<Props> = ({ report, onSelectPage }) 
           </div>
         </section>
 
-        <section className="sd-card p-5">
+        <section className="sd-card min-w-0 p-5">
           <div className="flex items-center gap-2">
             <Layers className="h-5 w-5" style={{ color: "var(--accent)" }} />
             <h2 className="text-base font-semibold">Structural Template Clusters</h2>
@@ -270,8 +270,8 @@ export const FindingsAndDiscovery: React.FC<Props> = ({ report, onSelectPage }) 
       </div>
 
       {/* TLS Certificate & Mobile Rendered Compatibility */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="sd-card p-5">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-2">
+        <section className="sd-card min-w-0 p-5">
           <div className="flex items-center gap-2">
             <Lock className="h-5 w-5" style={{ color: "var(--accent)" }} />
             <h2 className="text-base font-semibold">TLS &amp; Certificate Diagnostics</h2>
@@ -308,7 +308,7 @@ export const FindingsAndDiscovery: React.FC<Props> = ({ report, onSelectPage }) 
           )}
         </section>
 
-        <section className="sd-card p-5">
+        <section className="sd-card min-w-0 p-5">
           <div className="flex items-center gap-2">
             <Smartphone className="h-5 w-5" style={{ color: "var(--accent)" }} />
             <h2 className="text-base font-semibold">Mobile Compatibility &amp; Rendered Evidence</h2>
