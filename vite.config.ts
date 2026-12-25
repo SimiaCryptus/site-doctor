@@ -1,8 +1,26 @@
+import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+
+function copyDocsPlugin(outDir: string): Plugin {
+  return {
+    name: "copy-docs-to-dist",
+    closeBundle() {
+      const srcDir = path.resolve(import.meta.dirname, "docs");
+      if (!existsSync(srcDir)) return;
+      const destDir = path.resolve(import.meta.dirname, outDir, "docs");
+      mkdirSync(destDir, { recursive: true });
+      for (const file of readdirSync(srcDir)) {
+        if (file.endsWith(".md")) {
+          copyFileSync(path.join(srcDir, file), path.join(destDir, file));
+        }
+      }
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const isServerMode =
@@ -35,6 +53,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwind(),
+      copyDocsPlugin(outDir),
       ...(!isServerMode
         ? [
             VitePWA({
@@ -65,7 +84,7 @@ export default defineConfig(({ mode }) => {
                 maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
                 globPatterns: ["**/*.{js,css,html,svg,png,wasm}"],
                 globIgnores: ["demos/**"],
-                navigateFallbackDenylist: [/^\/demos\//],
+                navigateFallbackDenylist: [/^\/demos\//, /\.md$/, /\.txt$/],
               },
             }),
           ]

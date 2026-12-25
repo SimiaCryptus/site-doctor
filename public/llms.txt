@@ -1,0 +1,15 @@
+# Site Doctor
+
+> Website visibility, identity, exposure, and compatibility inspector. Debug how search engines, social platforms, AI crawlers, privacy auditors, and mobile visitors see your site.
+
+## Main Pages
+
+- [Site Doctor Inspector](https://sitedr.cognotik.com/): Interactive WASM-powered SEO, Open Graph, robots.txt, llms.txt, security header, and compatibility inspector.
+- [Cognotik Crawl Demo](https://sitedr.cognotik.com/demos/cognotik-crawl/): Live interactive crawl report demonstrating Site Doctor across the Cognotik Web Ring.
+- [Tool Overview](https://tools.cognotik.com/site-doctor/): Standalone overview on Cognotik Tools.
+- [Demo Series](https://tools.cognotik.com/site-doctor/demos/): Narrated Playwright walkthrough episodes.
+
+## Related
+
+- [Cognotik Tools Hub](https://tools.cognotik.com/): Directory of all Cognotik open-source browser tools.
+- [Source Repository](https://github.com/Simiacryptus/site-doctor): Open-source repository for Site Doctor.

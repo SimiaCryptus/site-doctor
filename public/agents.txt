@@ -1,0 +1,25 @@
+# Site Doctor — Agent Guide
+
+> Website visibility, identity, exposure, and compatibility inspector. Audit how search engines, social platforms, AI crawlers, privacy auditors, and mobile visitors see any site via the native `sitedr` CLI, local HTTP API, or offline WebAssembly PWA.
+
+## Agent Onboarding
+
+- [Agent Onboarding Reference (Markdown)](https://sitedr.cognotik.com/docs/onboarding.md): Repository structure, `sitedr` CLI binary, pure-Rust/WASM core, quality gates, and local server API endpoints (`/api/v1/health`, `/api/v1/inspect`, `/api/v1/audits`, `/api/v1/robots/test`).
+
+## Agent Entry Points
+
+- [Site Doctor Inspector](https://sitedr.cognotik.com/): Interactive WASM-powered SEO, Open Graph, `robots.txt`, `llms.txt`, security header, and compatibility inspector.
+- [Cognotik Crawl Demo](https://sitedr.cognotik.com/demos/cognotik-crawl/): Live interactive crawl report demonstrating Site Doctor across the Cognotik Web Ring.
+
+## Documentation
+
+- [Data Model](https://sitedr.cognotik.com/docs/model.md): Observation, audit finding, and crawl graph data model.
+- [Format Specification](https://sitedr.cognotik.com/docs/format.md): JSON audit report and inspection output schemas.
+- [Architecture](https://sitedr.cognotik.com/docs/architecture.md): Pure-Rust analysis core, crawler, WASM bundle, and local server mode.
+- [Embedding Guide](https://sitedr.cognotik.com/docs/embedding.md): Embedding Site Doctor reports and widgets.
+
+## Related
+
+- [llms.txt](https://sitedr.cognotik.com/llms.txt): Site discovery index for LLMs.
+- [Tool Overview](https://tools.cognotik.com/site-doctor/): Standalone overview and demo series on Cognotik Tools.
+- [Source Repository](https://github.com/Simiacryptus/site-doctor): Open-source repository for Site Doctor.
