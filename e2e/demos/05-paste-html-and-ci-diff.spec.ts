@@ -75,8 +75,9 @@ defineEpisode(
       await demo.capture(page, "paste-html-sandbox", "Offline Paste HTML Sandbox view.");
 
       await narrator.speakDuring(page, NARRATION.analyzeDraft, async () => {
-        const baseUrlInput = page.locator("section input[type='url']").last();
-        const htmlArea = page.locator("textarea").first();
+        const pastePanel = page.locator("#studio-panel-paste_html");
+        const baseUrlInput = pastePanel.locator("input[type='url']");
+        const htmlArea = pastePanel.locator("textarea");
         await demoFill(page, baseUrlInput, "https://acme-edge.example.com/launch", paced, 300);
         await demoFill(page, htmlArea, SAMPLE_DRAFT_HTML, paced, 350);
         await demoClick(

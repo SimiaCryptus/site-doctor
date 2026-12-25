@@ -1,11 +1,15 @@
 {
   "schemaVersion": 1,
   "projectName": "Site Doctor",
-  "generatedAt": "2026-12-21T20:00:35.765Z",
+  "generatedAt": "2026-12-25T14:41:40.884Z",
   "episodes": [
     {
       "slug": "01-cli-and-launch",
       "title": "Episode 1 — CLI Quickstart & Local Server Launch",
+      "duration": "63.1s",
+      "durationSec": 63.08,
+      "provider": "elevenlabs",
+      "cueCount": 6,
       "hasVideo": true,
       "hasSrt": true,
       "hasVtt": true,
@@ -16,8 +20,8 @@
     {
       "slug": "02-social-previews-and-observers",
       "title": "Episode 2 — Search & Social Preview Studio & 5-Persona Observers",
-      "duration": "76.2s",
-      "durationSec": 76.2,
+      "duration": "77.2s",
+      "durationSec": 77.16,
       "provider": "elevenlabs",
       "cueCount": 6,
       "hasVideo": true,
@@ -30,6 +34,10 @@
     {
       "slug": "03-findings-and-discovery",
       "title": "Episode 3 — Root-Cause Findings, Sitemap Diff & Templates",
+      "duration": "61.1s",
+      "durationSec": 61.08,
+      "provider": "elevenlabs",
+      "cueCount": 5,
       "hasVideo": true,
       "hasSrt": true,
       "hasVtt": true,
@@ -40,6 +48,10 @@
     {
       "slug": "04-robots-and-ai-policy",
       "title": "Episode 4 — Interactive Robots.txt & AI Crawler Matrix",
+      "duration": "63.9s",
+      "durationSec": 63.92,
+      "provider": "elevenlabs",
+      "cueCount": 5,
       "hasVideo": true,
       "hasSrt": true,
       "hasVtt": true,
@@ -50,6 +62,10 @@
     {
       "slug": "05-paste-html-and-ci-diff",
       "title": "Episode 5 — Offline HTML Sandbox & CI Regression Diff",
+      "duration": "58.0s",
+      "durationSec": 57.96,
+      "provider": "elevenlabs",
+      "cueCount": 5,
       "hasVideo": true,
       "hasSrt": true,
       "hasVtt": true,
@@ -60,8 +76,8 @@
     {
       "slug": "06-crawl-map-and-3d-graph",
       "title": "Episode 6 — Full-Site Crawl Map & 3D Site Graph",
-      "duration": "73.3s",
-      "durationSec": 73.28,
+      "duration": "71.8s",
+      "durationSec": 71.76,
       "provider": "elevenlabs",
       "cueCount": 5,
       "hasVideo": true,

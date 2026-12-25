@@ -1,26 +1,26 @@
 WEBVTT
 
 1
-00:00:02.961 --> 00:00:12.321
+00:00:02.970 --> 00:00:12.330
 Welcome to Site Doctor. From the home screen you can explore published crawl maps or launch built-in snapshots directly in the offline WebAssembly studio.
 
 2
-00:00:13.427 --> 00:00:20.707
+00:00:13.414 --> 00:00:20.694
 Let's open the Clinic Demo Site, which intentionally includes common SEO, social, and privacy defects.
 
 3
-00:00:22.329 --> 00:00:38.569
+00:00:22.592 --> 00:00:38.832
 Search and Social Preview Studio renders a live Google SERP snippet alongside link cards for X, Open Graph, LinkedIn, Discord, and Slack. Toggle Desktop and Mobile layouts, or enable the 1080 by 600 safe-zone overlay.
 
 4
-00:00:40.018 --> 00:00:48.738
+00:00:40.420 --> 00:00:49.140
 Switch to the Cognotik Reference snapshot to compare against a healthy baseline with verified preview images, clean metadata, and zero card warnings.
 
 5
-00:00:50.234 --> 00:01:03.034
+00:00:50.803 --> 00:01:03.603
 Below the cards, the External Observer Simulator projects five distinct perspectives from the same evidence: Search Engine, Social Platform, AI Crawler, Privacy Inspector, and Ordinary Visitor.
 
 6
-00:01:04.516 --> 00:01:11.796
+00:01:05.089 --> 00:01:12.369
 Every verdict shows exact highlights and agent-readable body text so you can see your site the way external systems do.
 

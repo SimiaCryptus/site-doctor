@@ -1,22 +1,22 @@
 WEBVTT
 
 1
-00:00:02.780 --> 00:00:11.820
+00:00:02.823 --> 00:00:11.863
 Instead of an opaque 73 out of 100 SEO score, Site Doctor organizes findings by diagnostic domain and root-cause scope.
 
 2
-00:00:13.606 --> 00:00:22.806
+00:00:14.101 --> 00:00:23.301
 Click any domain card, such as Social or Discovery, to isolate findings in that category, then clear the filter to view the full site summary.
 
 3
-00:00:23.270 --> 00:00:30.630
+00:00:23.773 --> 00:00:31.133
 Filter by scope to separate site-wide configuration bugs from shared template issues that affect multiple pages at once.
 
 4
-00:00:32.444 --> 00:00:44.364
+00:00:33.118 --> 00:00:45.038
 Further down, Site Doctor reconciles sitemap.xml against the real internal link graph to flag orphan pages, missing URLs, and dirty entries alongside structural template clusters.
 
 5
-00:00:46.175 --> 00:00:54.575
+00:00:47.040 --> 00:00:55.440
 Clicking Inspect on any finding jumps directly to the representative page in the Social Preview Studio so you can verify the exact evidence.
 

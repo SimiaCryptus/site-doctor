@@ -118,14 +118,14 @@ defineEpisode(
     await narrator.speakDuring(page, NARRATION.observers, async () => {
       await demoClick(
         page,
-        page.getByRole("button", { name: /AI Crawler/i }),
+        page.getByRole("tab", { name: /AI Crawler/i }),
         paced,
         500,
       );
       if (paced) await page.waitForTimeout(900);
       await demoClick(
         page,
-        page.getByRole("button", { name: /Privacy Inspector/i }),
+        page.getByRole("tab", { name: /Privacy Inspector/i }),
         paced,
         500,
       );

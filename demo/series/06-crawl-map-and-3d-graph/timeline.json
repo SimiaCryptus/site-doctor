@@ -3,8 +3,8 @@
   "slug": "06-crawl-map-and-3d-graph",
   "title": "Episode 6 — Full-Site Crawl Map & 3D Site Graph",
   "projectName": "Site Doctor",
-  "generatedAt": "2026-12-21T20:00:27.792Z",
-  "clockOriginEpochMs": 1797883148253,
+  "generatedAt": "2026-12-25T14:41:40.665Z",
+  "clockOriginEpochMs": 1798209623142,
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -13,26 +13,26 @@
     "videoRelPath": "video.mp4",
     "srtRelPath": "video.srt",
     "vttRelPath": "video.vtt",
-    "durationMs": 73280,
-    "rawVideoDurationMs": 72760
+    "durationMs": 71760,
+    "rawVideoDurationMs": 71240
   },
   "segments": {
     "introSplash": {
       "startMs": 3,
-      "endMs": 2480,
-      "durationMs": 2477,
+      "endMs": 2469,
+      "durationMs": 2466,
       "label": "Crawl Map & 3D Site Graph"
     },
     "gameplay": {
-      "startMs": 2480,
-      "endMs": 69041,
-      "durationMs": 66561,
+      "startMs": 2469,
+      "endMs": 67512,
+      "durationMs": 65043,
       "label": "gameplay"
     },
     "outroSplash": {
-      "startMs": 69041,
-      "endMs": 72931,
-      "durationMs": 3890,
+      "startMs": 67512,
+      "endMs": 71377,
+      "durationMs": 3865,
       "label": "Explore Site Doctor · Visibility & Exposure Inspector"
     },
     "sections": [
@@ -40,8 +40,8 @@
         "title": "Episode 6: Interactive full-site crawl map, page details, and 3D Three.js site graph",
         "status": "passed",
         "startMs": 0,
-        "endMs": 72933,
-        "durationMs": 72991
+        "endMs": 71379,
+        "durationMs": 71436
       }
     ]
   },
@@ -50,32 +50,36 @@
       "kind": "splash_intro",
       "label": "Crawl Map & 3D Site Graph",
       "startMs": 3,
-      "endMs": 2480,
+      "endMs": 2469,
       "box": {
-        "x": 165.1,
-        "y": 305.5,
-        "width": 1109.7,
-        "height": 410.9,
-        "normX": 0.1147,
-        "normY": 0.3055,
-        "normWidth": 0.7706,
-        "normHeight": 0.4109
+        "x": 166.1,
+        "y": 308,
+        "width": 1107.8,
+        "height": 410.2,
+        "normX": 0.1154,
+        "normY": 0.308,
+        "normWidth": 0.7693,
+        "normHeight": 0.4102
       },
       "data": {
         "badge": "Episode 6",
         "title": "Crawl Map & 3D Site Graph",
         "subtitle": "Inspect multi-site Playwright snapshots, SERP & social previews, network waterfalls, and an interactive Three.js link graph.",
-        "commands": ["sitedr map", "Page-Level Map", "3D Site Graph"],
+        "commands": [
+          "sitedr map",
+          "Page-Level Map",
+          "3D Site Graph"
+        ],
         "theme": "system"
       },
       "id": 1,
-      "durationMs": 2477
+      "durationMs": 2466
     },
     {
       "kind": "narration",
       "label": "cue-1",
-      "startMs": 2784,
-      "endMs": 14224,
+      "startMs": 2802,
+      "endMs": 14242,
       "durationMs": 11440,
       "data": {
         "cueIndex": 1,
@@ -88,8 +92,8 @@
     {
       "kind": "click",
       "label": "Open Cognotik Crawl Map",
-      "startMs": 3418,
-      "endMs": 4420,
+      "startMs": 3437,
+      "endMs": 4167,
       "point": {
         "x": 1013.5,
         "y": 166.1,
@@ -113,24 +117,24 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 2784
+        "glideStartMs": 2802
       },
       "id": 3,
-      "durationMs": 1002
+      "durationMs": 730
     },
     {
       "kind": "marker",
       "label": "crawl-map-loaded",
-      "startMs": 14701,
-      "endMs": 14701,
+      "startMs": 14713,
+      "endMs": 14713,
       "id": 4,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "crawl-map-overview",
-      "startMs": 14725,
-      "endMs": 16853,
+      "startMs": 14737,
+      "endMs": 16702,
       "data": {
         "slug": "crawl-map-overview",
         "narrative": "Full-site crawl map KPI summary, runtime alerts, and searchable page table.",
@@ -138,13 +142,13 @@
         "index": 1
       },
       "id": 5,
-      "durationMs": 2128
+      "durationMs": 1965
     },
     {
       "kind": "narration",
       "label": "cue-2",
-      "startMs": 16853,
-      "endMs": 29173,
+      "startMs": 16702,
+      "endMs": 29022,
       "durationMs": 12320,
       "data": {
         "cueIndex": 2,
@@ -157,8 +161,8 @@
     {
       "kind": "narration",
       "label": "cue-3",
-      "startMs": 29658,
-      "endMs": 42618,
+      "startMs": 29503,
+      "endMs": 42463,
       "durationMs": 12960,
       "data": {
         "cueIndex": 3,
@@ -171,22 +175,22 @@
     {
       "kind": "click",
       "label": "searchInput",
-      "startMs": 30565,
-      "endMs": 30813,
+      "startMs": 30325,
+      "endMs": 30553,
       "point": {
-        "x": 232.8,
-        "y": 624.5,
-        "normX": 0.1617,
-        "normY": 0.6245
+        "x": 175.1,
+        "y": 474.5,
+        "normX": 0.1216,
+        "normY": 0.4745
       },
       "box": {
         "x": 39,
-        "y": 608,
-        "width": 387.6,
+        "y": 458,
+        "width": 272.3,
         "height": 33,
         "normX": 0.0271,
-        "normY": 0.608,
-        "normWidth": 0.2692,
+        "normY": 0.458,
+        "normWidth": 0.1891,
         "normHeight": 0.033
       },
       "target": {
@@ -196,30 +200,30 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 29719
+        "glideStartMs": 29564
       },
       "id": 8,
-      "durationMs": 248
+      "durationMs": 228
     },
     {
       "kind": "type",
       "label": "searchInput",
-      "startMs": 30813,
-      "endMs": 31297,
+      "startMs": 30553,
+      "endMs": 31014,
       "point": {
-        "x": 232.8,
-        "y": 624.5,
-        "normX": 0.1617,
-        "normY": 0.6245
+        "x": 175.1,
+        "y": 474.5,
+        "normX": 0.1216,
+        "normY": 0.4745
       },
       "box": {
         "x": 39,
-        "y": 608,
-        "width": 387.6,
+        "y": 458,
+        "width": 272.3,
         "height": 33,
         "normX": 0.0271,
-        "normY": 0.608,
-        "normWidth": 0.2692,
+        "normY": 0.458,
+        "normWidth": 0.1891,
         "normHeight": 0.033
       },
       "target": {
@@ -231,54 +235,54 @@
         "text": "sitedr.cognotik.com"
       },
       "id": 9,
-      "durationMs": 484
+      "durationMs": 461
     },
     {
       "kind": "click",
-      "label": "▾ Site Doctor — Website Visibility, Identity & Exposure Inspector https://sitedr",
-      "startMs": 32002,
-      "endMs": 32636,
+      "label": "none • ○ (untitled) https://cognotik.com/ Linked Domain blacklisted-link ERR n/a",
+      "startMs": 31679,
+      "endMs": 32252,
       "point": {
         "x": 720,
-        "y": 780.2,
+        "y": 600.2,
         "normX": 0.5,
-        "normY": 0.7802
+        "normY": 0.6002
       },
       "box": {
         "x": 25,
-        "y": 736.8,
+        "y": 558.6,
         "width": 1390,
-        "height": 86.8,
+        "height": 83.2,
         "normX": 0.0174,
-        "normY": 0.7368,
+        "normY": 0.5586,
         "normWidth": 0.9653,
-        "normHeight": 0.0868
+        "normHeight": 0.0832
       },
       "target": {
         "tag": "tr",
         "className": "data-row",
-        "text": "▾ Site Doctor — Website Visibility, Identity & Exposure Inspector https://sitedr"
+        "text": "none • ○ (untitled) https://cognotik.com/ Linked Domain blacklisted-link ERR n/a"
       },
       "data": {
         "button": "left",
-        "glideStartMs": 31312
+        "glideStartMs": 31025
       },
       "id": 10,
-      "durationMs": 634
+      "durationMs": 573
     },
     {
       "kind": "marker",
       "label": "page-detail-expanded",
-      "startMs": 43091,
-      "endMs": 43091,
+      "startMs": 42930,
+      "endMs": 42930,
       "id": 11,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "page-detail-drawer",
-      "startMs": 43110,
-      "endMs": 44189,
+      "startMs": 42939,
+      "endMs": 43534,
       "data": {
         "slug": "page-detail-drawer",
         "narrative": "Expanded page detail with Playwright snapshot, SERP/social previews, and network waterfall.",
@@ -286,13 +290,13 @@
         "index": 2
       },
       "id": 12,
-      "durationMs": 1079
+      "durationMs": 595
     },
     {
       "kind": "narration",
       "label": "cue-4",
-      "startMs": 44189,
-      "endMs": 54669,
+      "startMs": 43534,
+      "endMs": 54014,
       "durationMs": 10480,
       "data": {
         "cueIndex": 4,
@@ -305,21 +309,21 @@
     {
       "kind": "click",
       "label": "3D Site Map & Sites",
-      "startMs": 44957,
-      "endMs": 46080,
+      "startMs": 44307,
+      "endMs": 44887,
       "point": {
         "x": 216,
-        "y": 500.5,
+        "y": 404.5,
         "normX": 0.15,
-        "normY": 0.5005
+        "normY": 0.4045
       },
       "box": {
         "x": 147,
-        "y": 485.5,
+        "y": 389.5,
         "width": 137.9,
         "height": 30,
         "normX": 0.1021,
-        "normY": 0.4855,
+        "normY": 0.3895,
         "normWidth": 0.0957,
         "normHeight": 0.03
       },
@@ -330,29 +334,29 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 44238
+        "glideStartMs": 43587
       },
       "id": 14,
-      "durationMs": 1123
+      "durationMs": 580
     },
     {
       "kind": "click",
       "label": "graphResetCamBtn",
-      "startMs": 48594,
-      "endMs": 49188,
+      "startMs": 46996,
+      "endMs": 47544,
       "point": {
         "x": 1345.7,
-        "y": 568.5,
+        "y": 472.5,
         "normX": 0.9345,
-        "normY": 0.5685
+        "normY": 0.4725
       },
       "box": {
         "x": 1292.4,
-        "y": 553.5,
+        "y": 457.5,
         "width": 106.6,
         "height": 30,
         "normX": 0.8975,
-        "normY": 0.5535,
+        "normY": 0.4575,
         "normWidth": 0.074,
         "normHeight": 0.03
       },
@@ -364,24 +368,24 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 47337
+        "glideStartMs": 46108
       },
       "id": 15,
-      "durationMs": 594
+      "durationMs": 548
     },
     {
       "kind": "marker",
       "label": "3d-site-graph",
-      "startMs": 55142,
-      "endMs": 55142,
+      "startMs": 54476,
+      "endMs": 54476,
       "id": 16,
       "durationMs": 0
     },
     {
       "kind": "screenshot",
       "label": "3d-site-map",
-      "startMs": 55160,
-      "endMs": 57578,
+      "startMs": 54485,
+      "endMs": 56082,
       "data": {
         "slug": "3d-site-map",
         "narrative": "Interactive Three.js 3D Site Map visualizing inter-domain relationships.",
@@ -389,13 +393,13 @@
         "index": 3
       },
       "id": 17,
-      "durationMs": 2418
+      "durationMs": 1597
     },
     {
       "kind": "narration",
       "label": "cue-5",
-      "startMs": 57578,
-      "endMs": 68538,
+      "startMs": 56082,
+      "endMs": 67042,
       "durationMs": 10960,
       "data": {
         "cueIndex": 5,
@@ -408,8 +412,8 @@
     {
       "kind": "splash_outro",
       "label": "Explore Site Doctor · Visibility & Exposure Inspector",
-      "startMs": 69041,
-      "endMs": 72931,
+      "startMs": 67512,
+      "endMs": 71377,
       "box": {
         "x": 168.4,
         "y": 203.7,
@@ -437,7 +441,7 @@
         }
       },
       "id": 19,
-      "durationMs": 3890
+      "durationMs": 3865
     }
   ]
 }

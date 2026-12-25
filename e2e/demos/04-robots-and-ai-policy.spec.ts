@@ -40,13 +40,13 @@ defineEpisode(
 
     await page.goto(`${appUrl}?sample=clinic`);
     await expect(
-      page.getByRole("button", { name: /Robots & AI Agents/i }),
+      page.getByRole("tab", { name: /Robots & AI Agents/i }),
     ).toBeVisible({ timeout: 15_000 });
 
     await narrator.speakDuring(page, NARRATION.intro, async () => {
       await demoClick(
         page,
-        page.getByRole("button", { name: /Robots & AI Agents/i }),
+        page.getByRole("tab", { name: /Robots & AI Agents/i }),
         paced,
         500,
       );
@@ -77,7 +77,7 @@ defineEpisode(
     );
 
     await narrator.speakDuring(page, NARRATION.editRules, async () => {
-      const robotsArea = page.locator("textarea").first();
+      const robotsArea = page.locator("#studio-panel-robots_ai textarea");
       const updatedRules = [
         "User-agent: GPTBot",
         "Disallow: /",

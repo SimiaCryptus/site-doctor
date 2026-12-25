@@ -3,7 +3,7 @@
   "slug": "06-crawl-map-and-3d-graph",
   "title": "Episode 6 — Full-Site Crawl Map & 3D Site Graph",
   "projectName": "Site Doctor",
-  "generatedAt": "2026-12-21T20:00:27.794Z",
+  "generatedAt": "2026-12-25T14:41:40.667Z",
   "theme": "dark",
   "stats": {
     "sectionsTotal": 1,
@@ -18,7 +18,7 @@
     "ttsProvider": "elevenlabs",
     "ttsVoice": "eVbXsk380msCd98VvvmQ",
     "ttsModel": "eleven_v4",
-    "durationSec": 73.28,
+    "durationSec": 71.76,
     "cueCount": 5
   },
   "timelineRelPath": "timeline.json",
@@ -46,7 +46,7 @@
           "alt": "Interactive Three.js 3D Site Map visualizing inter-domain relationships."
         }
       ],
-      "durationMs": 72991
+      "durationMs": 71436
     }
   ]
 }

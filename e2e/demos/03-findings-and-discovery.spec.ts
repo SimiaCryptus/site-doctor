@@ -38,13 +38,13 @@ defineEpisode(
 
     await page.goto(`${appUrl}?sample=clinic`);
     await expect(
-      page.getByRole("button", { name: /Site-Wide Findings & Discovery/i }),
+      page.getByRole("tab", { name: /Site-Wide Findings & Discovery/i }),
     ).toBeVisible({ timeout: 15_000 });
 
     await narrator.speakDuring(page, NARRATION.intro, async () => {
       await demoClick(
         page,
-        page.getByRole("button", { name: /Site-Wide Findings & Discovery/i }),
+        page.getByRole("tab", { name: /Site-Wide Findings & Discovery/i }),
         paced,
         500,
       );
